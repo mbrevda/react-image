@@ -1,4 +1,4 @@
-import {Suspense} from 'react'
+import {startTransition, useState} from 'react'
 import {hydrateRoot} from 'react-dom/client'
 import {renderToString} from 'react-dom/server'
 import {expect, test, vi} from 'vite-plus/test'
@@ -6,6 +6,7 @@ import {page} from 'vite-plus/test/browser'
 import {render} from 'vitest-browser-react'
 import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
 import {Img} from '#src/index.ts'
+import hideConsoleError from '#src/test-fixtures/hideConsoleError.ts'
 import red from '#src/test-fixtures/red.ts'
 
 test('img shows the image after it loads', async () => {
@@ -25,25 +26,14 @@ test('img shows the Unloader when no Source loads', async () => {
       src={['/does-not-exist.png']}
       alt='missing'
       unloader={<span>failed</span>}
+      container={(children) => <figure>{children}</figure>}
     />,
   )
 
   await expect.element(screen.getByText('failed')).toBeVisible()
-})
 
-test('img with useSuspense sends a Load failure to the error boundary', async () => {
-  // React writes the caught error to the console. It is expected.
-  using _consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
-
-  const screen = await render(
-    <ErrorBoundary onError={<span>caught</span>}>
-      <Suspense fallback={<span>loading</span>}>
-        <Img src='/does-not-exist-2.png' alt='' useSuspense />
-      </Suspense>
-    </ErrorBoundary>,
-  )
-
-  await expect.element(screen.getByText('caught')).toBeVisible()
+  // The container wraps only the loaded image.
+  expect(screen.getByRole('figure').query()).toBeNull()
 })
 
 test('img hydrates the server output with no mismatch', async () => {
@@ -81,4 +71,192 @@ test('img shows the URL that a function Source gives', async () => {
   await expect
     .element(screen.getByAltText('blob'))
     .toHaveAttribute('src', expect.stringMatching(/^blob:/u))
+})
+
+test('img gives crossOrigin and ref to the <img>', async () => {
+  const refs: unknown[] = []
+
+  const screen = await render(
+    <Img
+      src={`${red}#cross-origin`}
+      alt='cors'
+      crossOrigin=''
+      ref={(element) => {
+        refs.push(element)
+      }}
+    />,
+  )
+
+  const image = screen.getByAltText('cors')
+
+  await expect.element(image).toHaveAttribute('crossorigin', '')
+  expect(refs).toStrictEqual([image.element()])
+})
+
+test('img puts the loaded image in the container', async () => {
+  const screen = await render(
+    <Img
+      src={`${red}#container`}
+      alt='contained'
+      container={(children) => <figure>{children}</figure>}
+    />,
+  )
+
+  await expect
+    .element(screen.getByRole('figure').getByAltText('contained'))
+    .toBeVisible()
+})
+
+test('img shows the Unloader and does not use the error boundary', async () => {
+  using consoleError = vi.spyOn(console, 'error')
+
+  const screen = await render(
+    <ErrorBoundary onError={<span>caught</span>}>
+      <Img src='/does-not-exist-3.png' alt='' unloader={<span>failed</span>} />
+    </ErrorBoundary>,
+  )
+
+  await expect.element(screen.getByText('failed')).toBeVisible()
+  expect(consoleError).not.toHaveBeenCalled()
+})
+
+test('img shows the Loader when a new Source loads in a transition', async () => {
+  let finish: (url: string) => void = () => undefined
+  // oxlint-disable-next-line promise/avoid-new -- a load that the test ends
+  const newUrl = new Promise<string>((resolve) => {
+    finish = resolve
+  })
+  const slow = async (): Promise<string> => newUrl
+  let changeSrc: () => void = () => undefined
+
+  function Gallery(): React.JSX.Element {
+    const [gallerySrc, setGallerySrc] = useState<
+      string | (() => Promise<string>)
+    >(`${red}#old`)
+    changeSrc = (): void => setGallerySrc(() => slow)
+    return <Img src={gallerySrc} alt='gallery' loader={<span>loading</span>} />
+  }
+
+  const screen = await render(<Gallery />)
+
+  await expect
+    .element(screen.getByAltText('gallery'))
+    .toHaveAttribute('src', `${red}#old`)
+
+  startTransition(() => changeSrc())
+
+  // A transition does not keep the old image. The Loader shows.
+  await expect.element(screen.getByText('loading')).toBeVisible()
+
+  finish(`${red}#new`)
+
+  await expect
+    .element(screen.getByAltText('gallery'))
+    .toHaveAttribute('src', `${red}#new`)
+  expect(screen.getByText('loading').query()).toBeNull()
+})
+
+test('img warns once when each commit has a new function Source', async () => {
+  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  let rerender: () => void = () => undefined
+
+  function Unstable(): React.JSX.Element {
+    const [count, setCount] = useState(0)
+    rerender = (): void => setCount((value) => value + 1)
+    // A new function at each render. This is the error that the warning finds.
+    const inline = async (): Promise<string> => `${red}#unstable`
+    return <Img src={inline} alt={`unstable ${count}`} />
+  }
+
+  await render(<Unstable />)
+  // Four commits after the first, each with a new function.
+  for (const step of [1, 2, 3, 4]) {
+    rerender()
+
+    // oxlint-disable-next-line eslint/no-await-in-loop -- one commit at a time
+    await expect.element(page.getByAltText(`unstable ${step}`)).toBeVisible()
+  }
+
+  expect(warn).toHaveBeenCalledOnce()
+  expect(warn.mock.calls[0]?.[0]).toMatch(/function Source changes/u)
+})
+
+test('img shows the Loader when a new Source loads with no transition', async () => {
+  let finish: (url: string) => void = () => undefined
+  // oxlint-disable-next-line promise/avoid-new -- a load that the test ends
+  const newUrl = new Promise<string>((resolve) => {
+    finish = resolve
+  })
+  const slow = async (): Promise<string> => newUrl
+  let changeSrc: () => void = () => undefined
+
+  function Gallery(): React.JSX.Element {
+    const [gallerySrc, setGallerySrc] = useState<
+      string | (() => Promise<string>)
+    >(`${red}#before`)
+    changeSrc = (): void => setGallerySrc(() => slow)
+    return <Img src={gallerySrc} alt='gallery' loader={<span>loading</span>} />
+  }
+
+  const screen = await render(<Gallery />)
+
+  await expect
+    .element(screen.getByAltText('gallery'))
+    .toHaveAttribute('src', `${red}#before`)
+
+  changeSrc()
+
+  // While the new Source loads, the Loader shows.
+  await expect.element(screen.getByText('loading')).toBeVisible()
+
+  finish(`${red}#after`)
+
+  await expect
+    .element(screen.getByAltText('gallery'))
+    .toHaveAttribute('src', `${red}#after`)
+})
+
+test('img uses crossOrigin in the cache key', async () => {
+  const counted = vi.fn(async (): Promise<string> => `${red}#cors-key`)
+
+  const screen = await render(
+    <>
+      <Img src={counted} alt='empty' crossOrigin='' />
+      <Img src={counted} alt='anonymous' crossOrigin='anonymous' />
+    </>,
+  )
+
+  await expect.element(screen.getByAltText('anonymous')).toBeVisible()
+
+  // `""` and "anonymous" are the same. The function runs one time.
+  expect(counted).toHaveBeenCalledOnce()
+
+  await screen.rerender(
+    <>
+      <Img src={counted} alt='empty' crossOrigin='' />
+      <Img src={counted} alt='anonymous' crossOrigin='anonymous' />
+      <Img src={counted} alt='none' />
+    </>,
+  )
+
+  await expect.element(screen.getByAltText('none')).toBeVisible()
+
+  // A load with no crossOrigin is a different load.
+  expect(counted).toHaveBeenCalledTimes(2)
+})
+
+test('img does not catch an error from the container', async () => {
+  using _consoleError = hideConsoleError('container error')
+
+  function throwError(): never {
+    throw new Error('container error')
+  }
+
+  const screen = await render(
+    <ErrorBoundary onError={<span>caught</span>}>
+      <Img src={`${red}#throws`} alt='' container={throwError} />
+    </ErrorBoundary>,
+  )
+
+  await expect.element(screen.getByText('caught')).toBeVisible()
 })

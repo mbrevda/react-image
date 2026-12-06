@@ -1,8 +1,14 @@
 import {expect, test, vi} from 'vite-plus/test'
-import type {markRead, trackLoad} from '#src/warnUnstableSource.ts'
+import type {
+  CommitHistory,
+  checkCommit,
+  markRead,
+  trackLoad,
+} from '#src/warnUnstableSource.ts'
 
 // Each test gets a new copy of the module, because the module keeps state.
 async function freshModule(): Promise<{
+  checkCommit: typeof checkCommit
   markRead: typeof markRead
   trackLoad: typeof trackLoad
 }> {
@@ -99,6 +105,63 @@ test('bound functions do not warn', async () => {
     trackLoad([makeSource().bind(undefined)], load)
     // oxlint-disable-next-line no-await-in-loop
     await load
+  }
+
+  expect(warn).not.toHaveBeenCalled()
+})
+
+const newHistory = (): CommitHistory => ({changedAt: 0, count: 0, sources: []})
+
+test('fast commits with new functions warn one time', async () => {
+  const {checkCommit} = await freshModule()
+  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const history = newHistory()
+
+  for (let commit = 0; commit < 6; commit += 1) {
+    checkCommit(history, [makeSource()])
+  }
+
+  expect(warn).toHaveBeenCalledOnce()
+  expect(history.sources).toStrictEqual([])
+})
+
+test('a commit with the same function resets the count', async () => {
+  const {checkCommit} = await freshModule()
+  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const history = newHistory()
+
+  for (let commit = 0; commit < 6; commit += 1) {
+    const source = makeSource()
+    checkCommit(history, [source])
+    checkCommit(history, [source])
+  }
+
+  expect(warn).not.toHaveBeenCalled()
+})
+
+test('slow commits with new functions do not warn', async () => {
+  const {checkCommit} = await freshModule()
+  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  let now = 0
+  using _now = vi.spyOn(Date, 'now').mockImplementation(() => now)
+  const history = newHistory()
+
+  // For example, `useCallback` with a new id each few seconds.
+  for (let commit = 0; commit < 6; commit += 1) {
+    checkCommit(history, [makeSource()])
+    now += 5000
+  }
+
+  expect(warn).not.toHaveBeenCalled()
+})
+
+test('commits with bound functions do not warn', async () => {
+  const {checkCommit} = await freshModule()
+  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const history = newHistory()
+
+  for (let commit = 0; commit < 6; commit += 1) {
+    checkCommit(history, [makeSource().bind(undefined)])
   }
 
   expect(warn).not.toHaveBeenCalled()

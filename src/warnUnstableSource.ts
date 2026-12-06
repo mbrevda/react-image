@@ -21,6 +21,15 @@ const loadKeys = new WeakMap<Promise<unknown>, string[]>()
 const readLoads = new WeakSet<Promise<unknown>>()
 let warned = false
 
+function warn(): void {
+  if (warned) return
+  warned = true
+  records.clear()
+  console.warn(
+    'react-image: a function Source changes on each render, so the image loads again and again. Make the function one time: put it at module scope, or use `useCallback` in a component that does not suspend.',
+  )
+}
+
 /** Each function Source, with its record key. Bound functions have no code,
  * so they have no key. */
 function functionsOf(
@@ -77,11 +86,7 @@ function trackLoad(sources: readonly unknown[], load: Promise<unknown>): void {
     }
     record.count += 1
     if (record.count >= LOOPS_BEFORE_WARNING) {
-      warned = true
-      records.clear()
-      console.warn(
-        'react-image: a function Source changes on each render, so the image loads again and again. Make the function one time: put it at module scope, or use `useCallback` in a component that does not suspend.',
-      )
+      warn()
       return
     }
   }
@@ -105,4 +110,64 @@ function markRead(load: Promise<unknown>): void {
   }
 }
 
-export {markRead, trackLoad}
+/** True when a function Source at a position has a new identity, but the
+ * same code. */
+function hasNewFunction(
+  previous: readonly unknown[],
+  next: readonly unknown[],
+): boolean {
+  return next.some((source, index) => {
+    const old = previous[index]
+    return (
+      typeof source === 'function' &&
+      typeof old === 'function' &&
+      source !== old &&
+      String(source) === String(old) &&
+      !String(source).includes('[native code]')
+    )
+  })
+}
+
+type CommitHistory = {
+  count: number
+  /** The time of the last commit with a new function. */
+  changedAt: number
+  sources: readonly unknown[]
+}
+
+/**
+ * In development, finds a component that gets a new function Source at each
+ * commit. Call it in an effect after each commit, with the Sources of that
+ * commit.
+ *
+ * A component that changes the function on purpose, for example with
+ * `useCallback` and a new id, can also change it at each commit. But a person
+ * does not usually change the id again and again in less than
+ * `RETRY_WINDOW_MS`. Thus only fast changes count.
+ */
+function checkCommit(
+  history: CommitHistory,
+  sources: readonly unknown[],
+): void {
+  if (warned) {
+    history.sources = []
+    return
+  }
+  if (!isDevelopment()) return
+  const now = Date.now()
+  if (!hasNewFunction(history.sources, sources)) {
+    history.count = 0
+  } else {
+    const fast = now - history.changedAt <= RETRY_WINDOW_MS
+    history.count = fast ? history.count + 1 : 1
+    history.changedAt = now
+  }
+  history.sources = sources
+  if (history.count >= LOOPS_BEFORE_WARNING) {
+    warn()
+    history.sources = []
+  }
+}
+
+export {checkCommit, markRead, trackLoad}
+export type {CommitHistory}

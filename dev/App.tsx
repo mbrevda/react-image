@@ -124,8 +124,8 @@ const ReuseCache = ({renderId}: {renderId: number}) => {
       <br />
       <ErrorBoundary>
         <Suspense fallback={<div>Loading... (Suspense fallback)</div>}>
-          <Img style={{margin: '10px', width: 100}} src={src} useSuspense />
-          <Img style={{margin: '10px', width: 100}} src={src} useSuspense />
+          <Img style={{margin: '10px', width: 100}} src={src} />
+          <Img style={{margin: '10px', width: 100}} src={src} />
         </Suspense>
       </ErrorBoundary>
     </div>
@@ -296,7 +296,7 @@ function App() {
                 <Img
                   style={{width: 100}}
                   src={`/delay/${rand2 * 1000}/https://picsum.photos/200`}
-                  useSuspense
+                  loader={<div>Loading... (Img Loader)</div>}
                 />
               </Suspense>
             </ErrorBoundary>
@@ -308,7 +308,7 @@ function App() {
                 <Img
                   style={{width: 100}}
                   src='http://127.0.0.1/non-existant-image.jpg'
-                  useSuspense
+                  unloader={<div>✅ test passed</div>}
                 />
               </Suspense>
             </ErrorBoundary>
