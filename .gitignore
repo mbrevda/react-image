@@ -18,5 +18,6 @@ screenshots/
 storybook-static/
 # Astro writes generated types here.
 packages/site/.astro/
+.wrangler/
 # Storybook writes this log when it fails.
 debug-storybook.log

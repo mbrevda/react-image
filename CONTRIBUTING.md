@@ -58,6 +58,8 @@ The site uses the library source in `packages/react-image/src`, not the npm pack
 
 Write the docs in [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org).
 
+CI puts the site on Cloudflare Workers (`wrangler.jsonc`). A push to `master` changes the production site. A push to a different branch makes a preview URL. The URL is in the summary of the workflow run. A push from a fork does not make a preview, because the Cloudflare secrets are not available. Previews start to operate after the first push to `master`, because the workflow run for that push makes the Worker.
+
 ### Test cases
 
 The test cases are Storybook stories in `packages/react-image/tests/cases/*.stories.tsx`. Each story is also a test, in Chromium, Firefox and WebKit. The `play` function of the story has the assertions.
