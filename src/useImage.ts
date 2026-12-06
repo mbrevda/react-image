@@ -1,4 +1,4 @@
-import type {CrossOrigin, Load} from '#src/cache.ts'
+import type {CrossOrigin, Source} from '#src/cache.ts'
 import isDevelopment from '#src/isDevelopment.ts'
 import useLoadResult from '#src/useLoadResult.ts'
 
@@ -51,19 +51,17 @@ function makeResult(src: string): UseImageResult {
  */
 export default function useImage({
   srcList,
-  imgPromise,
   decode = true,
   crossOrigin,
 }: useImageProps): UseImageResult {
-  const result = useLoadResult({crossOrigin, decode, imgPromise, srcList})
+  const result = useLoadResult({crossOrigin, decode, srcList})
   if (result.status === 'failed') throw result.error
   return makeResult(result.src)
 }
 
 export type useImageProps = {
-  srcList: string | string[]
-  /** @deprecated Function Sources replace this option. */
-  imgPromise?: Load
+  /** A Source, or a list of Sources to try in order. */
+  srcList: Source | readonly Source[]
   decode?: boolean
   crossOrigin?: CrossOrigin
 }

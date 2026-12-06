@@ -66,3 +66,19 @@ test('img hydrates the server output with no mismatch', async () => {
     root.remove()
   }
 })
+
+test('img shows the URL that a function Source gives', async () => {
+  // Load with `fetch`, for example to send a header. Then show a blob URL.
+  async function fetchBlob({signal}: {signal: AbortSignal}): Promise<string> {
+    const response = await fetch(red, {signal})
+    return URL.createObjectURL(await response.blob())
+  }
+
+  const screen = await render(
+    <Img src={fetchBlob} alt='blob' loader={<span>loading</span>} />,
+  )
+
+  await expect
+    .element(screen.getByAltText('blob'))
+    .toHaveAttribute('src', expect.stringMatching(/^blob:/u))
+})

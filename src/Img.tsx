@@ -22,7 +22,7 @@ type ImgContentProps = Required<
     'container' | 'decode' | 'unloader' | 'unloaderContainer' | 'useSuspense'
   >
 > &
-  Pick<ImgProps, 'crossorigin' | 'imgPromise' | 'src'> & {
+  Pick<ImgProps, 'crossorigin' | 'src'> & {
     imgProps: ImgHTMLAttributes<HTMLImageElement>
     ref: Ref<HTMLImageElement>
   }
@@ -31,7 +31,6 @@ type ImgContentProps = Required<
  * Unloader. */
 function ImgContent({
   src: srcList,
-  imgPromise,
   decode,
   crossorigin,
   container,
@@ -41,12 +40,7 @@ function ImgContent({
   imgProps,
   ref,
 }: ImgContentProps): JSX.Element {
-  const result = useLoadResult({
-    crossOrigin: crossorigin,
-    decode,
-    imgPromise,
-    srcList,
-  })
+  const result = useLoadResult({crossOrigin: crossorigin, decode, srcList})
 
   // Show the image when it is loaded.
   if (result.status === 'loaded') {
@@ -69,7 +63,6 @@ function Img(
     container = passthroughContainer,
     loaderContainer = passthroughContainer,
     unloaderContainer = passthroughContainer,
-    imgPromise,
     crossorigin,
     useSuspense = false,
     ...imgProps // Img gives all other props to the <img> element.
@@ -88,7 +81,6 @@ function Img(
       container={container}
       crossorigin={crossorigin}
       decode={decode}
-      imgPromise={imgPromise}
       imgProps={imgProps}
       ref={ref}
       src={src}

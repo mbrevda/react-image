@@ -1,16 +1,16 @@
 import {use} from 'react'
 import {
   type CrossOrigin,
-  type Load,
   type LoadResult,
+  type Source,
   getEntry,
   normalizeSources,
 } from '#src/cache.ts'
 import imagePromiseFactory from '#src/imagePromiseFactory.ts'
+import {markRead} from '#src/warnUnstableSource.ts'
 
 type LoadResultOptions = {
-  srcList: string | string[]
-  imgPromise: Load | undefined
+  srcList: Source | readonly Source[]
   decode: boolean
   crossOrigin: CrossOrigin | undefined
 }
@@ -32,16 +32,17 @@ class ServerRenderError extends Error {
  */
 export default function useLoadResult({
   srcList,
-  imgPromise,
   decode,
   crossOrigin,
 }: LoadResultOptions): LoadResult {
   if (typeof window === 'undefined') throw new ServerRenderError()
 
   const sources = normalizeSources(srcList)
-  const load = imgPromise ?? imagePromiseFactory({crossOrigin, decode})
+  const load = imagePromiseFactory({crossOrigin, decode})
   const entry = getEntry(sources, {crossOrigin, decode}, load)
   // Each render must call use(). If a render after the load does not call
   // it, React logs an error.
-  return use(entry.promise)
+  const result = use(entry.promise)
+  markRead(entry.promise)
+  return result
 }
