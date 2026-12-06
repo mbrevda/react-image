@@ -92,6 +92,9 @@ export default defineConfig({
           'vitest/prefer-called-times': 'off',
           'vitest/prefer-describe-function-title': 'off',
           'vitest/prefer-expect-assertions': 'off',
+          // `toBe(false)` is stricter than `toBeFalsy()`.
+          'vitest/prefer-to-be-falsy': 'off',
+          'vitest/prefer-to-be-truthy': 'off',
           'vitest/require-hook': 'off',
           'vitest/require-mock-type-parameters': 'off',
           'vitest/require-test-timeout': 'off',
