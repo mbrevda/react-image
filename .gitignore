@@ -28,5 +28,6 @@ skills-lock.json
 packages/site/.astro/
 # The examples check writes each docs code block here. Refer to CONTRIBUTING.md.
 packages/site/.examples/
+.wrangler/
 # Storybook writes this log when it fails.
 debug-storybook.log
