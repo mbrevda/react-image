@@ -42,9 +42,6 @@
     "#tests/*": "./tests/*",
     "#dev/*": "./dev/*"
   },
-  "scripts": {
-    "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false"
-  },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
     "@argos-ci/storybook": "7.1.2",
@@ -57,7 +54,6 @@
     "publint": "0.3.25",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "semver": "7.8.4",
     "storybook": "10.6.8",
     "vitest-browser-react": "2.3.0"
   },

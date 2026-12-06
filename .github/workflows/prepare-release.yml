@@ -1,0 +1,54 @@
+name: Prepare release
+
+# Start this workflow manually when you want to make a release. It opens the
+# release pull request, or updates it with the new commits. Then Pullfrog
+# writes the changelog. Examine the pull request, and merge it to release.
+on: workflow_dispatch
+
+permissions: {}
+
+# Two runs must not change the release pull request at the same time.
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  # release-please writes the next version and the changelog entries from the
+  # commit messages.
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      pr: ${{ steps.release.outputs.pr }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          # A pull request from GITHUB_TOKEN does not start CI. With a
+          # different token, CI runs on the release pull request.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
+
+  # Pullfrog rewrites the new changelog entries for users of the package.
+  changelog:
+    runs-on: ubuntu-latest
+    needs: release-please
+    if: ${{ needs.release-please.outputs.pr }}
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: ask Pullfrog to write the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+          NUMBER: ${{ fromJSON(needs.release-please.outputs.pr).number }}
+        run: |
+          gh workflow run pullfrog.yml --repo "$GITHUB_REPOSITORY" --ref master \
+            -f name="Write the changelog of #$NUMBER" \
+            -f prompt="Fetch the branch $BRANCH and its commit history. Edit packages/react-image/CHANGELOG.md on that branch (pull request #$NUMBER). Change only the newest version section. Rewrite each entry for users of the package, in ASD-STE100 Simplified Technical English. Keep each commit link, each issue link and the version heading. Do not add facts that are not in the commits. Do not change other files. Push one commit to $BRANCH with the message 'docs: write the changelog'. Then put the same new entries in the body of pull request #$NUMBER, because release-please makes the GitHub release notes from that body. Keep the other text and the structure of the body."

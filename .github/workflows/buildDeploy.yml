@@ -191,36 +191,3 @@ jobs:
             if (entry?.preview_alias_url) console.log(`- Preview: ${entry.preview_alias_url}`)
             if (entry?.preview_url) console.log(`- Version: ${entry.preview_url}`)
           ' "$output" >> "$GITHUB_STEP_SUMMARY"
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: [lint, test]
-    if: ${{ github.ref_name == 'master' }}
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VER }}
-          cache: npm
-      - run: npm ci
-
-      - name: setup .npmrc
-        run: npm config set //registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
-
-      # The build artifact has only the test cases. Thus, build the package
-      # again.
-      - name: build the package
-        run: npm run build:lib
-
-      - name: check if package is newer than the published version
-        id: checkPublish
-        run: echo "shouldPublish=$(npm run -s isNewerThanPublished -w react-image)" >> "$GITHUB_OUTPUT"
-
-      - name: publish release package if needed
-        if: steps.checkPublish.outputs.shouldPublish == 'true'
-        run: npm publish ./dist/react-image
