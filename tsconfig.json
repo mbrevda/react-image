@@ -1,19 +1,18 @@
 {
   "compilerOptions": {
-    "declaration": true, // emit declerations
-    "declarationDir": "./dist", // to this dir
-    "outDir": "./dist", // but all other code to this dir
-    "sourceMap": true, // allow sourcemap support
-    "strictNullChecks": true, // enable strict null checks as a best practice
-    // "module": "es6", // specify module code generation
-    "jsx": "react", // use typescript to transpile jsx to js
-    "allowJs": true, // allow a partial TypeScript and JavaScript codebase
-    "allowSyntheticDefaultImports": true,
-    // Include typings from built-in lib declarations
-    "lib": ["es6", "es2019", "dom"],
-    "target": "esnext",
-    "skipLibCheck": true
+    "target": "es2022",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite-plus/client"]
   },
-  "include": ["*/**/*.ts", "*/**/*.tsx"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src", "dev", "vite.config.ts"]
 }

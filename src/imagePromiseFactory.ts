@@ -1,6 +1,12 @@
 // returns a Promisized version of Image() api
-export default ({decode = true, crossOrigin = ''}) =>
-  (src): Promise<void> => {
+export default ({
+    decode = true,
+    crossOrigin = '',
+  }: {
+    decode?: boolean
+    crossOrigin?: string
+  }): ((src: string) => Promise<void>) =>
+  (src: string): Promise<void> => {
     return new Promise((resolve, reject) => {
       const i = new Image()
       if (crossOrigin) i.crossOrigin = crossOrigin

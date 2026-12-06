@@ -13,13 +13,13 @@ export class ErrorBoundary extends Component implements ErrorBoundary {
   }
   onError: React.ReactNode
 
-  constructor(props) {
+  constructor(props: ErrorBoundary['props']) {
     super(props)
     this.state = {hasError: false, error: null}
     this.onError = props.onError
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: Error) {
     // Update state so the next render will show the fallback UI.
     return {hasError: error, error}
   }

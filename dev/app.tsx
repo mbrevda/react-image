@@ -10,12 +10,11 @@ import {Img, useImage} from '../src/index'
 import {ErrorBoundary} from './ErrorBoundry'
 
 navigator.serviceWorker.register('/sw.js', {scope: './'})
-new EventSource('/esbuild').addEventListener('change', () => location.reload())
 
-const randSeconds = (min, max) =>
+const randSeconds = (min: number, max: number) =>
   Math.floor(Math.random() * (max - min + 1) + min)
 
-function Timer({delay}) {
+function Timer({delay}: {delay: number}) {
   const [startTime, setStartTime] = useState(Date.now())
   const [elapsedTime, setElapsedTime] = useState(0)
   const maxTimeReached = elapsedTime / 1000 > delay
@@ -42,7 +41,7 @@ function Timer({delay}) {
   )
 }
 
-function GlobalTimer({until}) {
+function GlobalTimer({until}: {until: number}) {
   const [startTime] = useState(Date.now())
   const [elapsedTime, setElapsedTime] = useState(0)
   const maxTimeReached = elapsedTime / 1000 - 2 > until
@@ -75,7 +74,7 @@ function GlobalTimer({until}) {
   )
 }
 
-const HooksLegacyExample = ({rand}) => {
+const HooksLegacyExample = ({rand}: {rand: number}) => {
   const {src, isLoading, error} = useImage({
     srcList: [
       'https://www.example.com/non-existant-image.jpg',
@@ -98,7 +97,7 @@ const HooksLegacyExample = ({rand}) => {
   )
 }
 
-const HooksSuspenseExample = ({rand}) => {
+const HooksSuspenseExample = ({rand}: {rand: number}) => {
   const {src} = useImage({
     srcList: [
       'https://www.example.com/foo.png',
@@ -113,7 +112,7 @@ const HooksSuspenseExample = ({rand}) => {
   )
 }
 
-const ReuseCache = ({renderId}) => {
+const ReuseCache = ({renderId}: {renderId: number}) => {
   const src = `https://picsum.photos/200?rand=${renderId}`
   const [networkCalls, setNetworkCalls] = useState(0)
 
@@ -164,7 +163,7 @@ const ReuseCache = ({renderId}) => {
   )
 }
 
-function ChangeSrc({renderId}) {
+function ChangeSrc({renderId}: {renderId: number}) {
   const getSrc = () => {
     const rand = randSeconds(500, 900)
     return `https://picsum.photos/200?rand=${rand}`

@@ -1,5 +1,6 @@
-import React, {forwardRef} from 'react'
-import useImage, {useImageProps} from './useImage'
+import {forwardRef, type JSX, type ReactNode, type ForwardedRef} from 'react'
+import type React from 'react'
+import useImage, {type useImageProps} from './useImage'
 import imagePromiseFactory from './imagePromiseFactory'
 
 export type ImgProps = Omit<
@@ -20,7 +21,7 @@ export type ImgProps = Omit<
     unloaderContainer?: (children: React.ReactNode) => JSX.Element
   }
 
-const passthroughContainer = (x) => x
+const passthroughContainer = (x: ReactNode): JSX.Element => <>{x}</>
 
 function Img(
   {
@@ -36,7 +37,7 @@ function Img(
     useSuspense = false,
     ...imgProps // anything else will be passed to the <img> element
   }: ImgProps,
-  ref,
+  ref: ForwardedRef<HTMLImageElement>,
 ): JSX.Element | null {
   imgPromise =
     imgPromise || imagePromiseFactory({decode, crossOrigin: crossorigin})
@@ -60,4 +61,8 @@ function Img(
   return null
 }
 
-export default forwardRef<HTMLImageElement, ImgProps>(Img)
+const ForwardedImg: React.ForwardRefExoticComponent<
+  ImgProps & React.RefAttributes<HTMLImageElement>
+> = forwardRef<HTMLImageElement, ImgProps>(Img)
+
+export default ForwardedImg
