@@ -1,12 +1,17 @@
 {
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "automerge": true,
-  "automergeType": "branch-push",
-  "enabled": true,
-  "extends": [":base"],
-  "platformAutomerge": true,
-  "rebaseStalePrs": true,
-  "recreateClosed": true,
+  "automergeType": "branch",
+  "minimumReleaseAge": "7 days",
+  "rebaseWhen": "behind-base-branch",
+  "recreateWhen": "always",
   "semanticCommits": "enabled",
   "timezone": "UTC",
-  "transitiveRemediation": true
+  "packageRules": [
+    {
+      "matchFileNames": [".github/workflows/pullfrog.yml"],
+      "enabled": false
+    }
+  ]
 }

@@ -5,7 +5,6 @@
   "scripts": {
     "build": "node build.js && npm run build:types && mv dist/src/*.d.ts dist",
     "build:types": "tsc -p tsconfig.json --emitDeclarationOnly",
-    "codecov": "codecov",
     "dev": "NODE_ENV=development node --watch build.js",
     "pretty": "prettier \"**/*.{?(cj|mj|t|j)s?(on|on5|x),y?(a)ml,graphql,md,css}\"  --write",
     "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false",
@@ -59,7 +58,6 @@
     "@types/jest": "30.0.0",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
-    "codecov": "3.8.3",
     "esbuild": "0.28.1",
     "esbuild-jest": "0.5.0",
     "esbuild-jest-transform": "2.0.0",

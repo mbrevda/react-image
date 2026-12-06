@@ -2,9 +2,12 @@ name: Build and Deploy
 
 on: push
 
+permissions:
+  contents: read
+
 env:
   CI: true
-  NODE_VER: 20
+  NODE_VER: 26
   NETLIFY_SITE_ID: 89194942-bd48-4c23-a181-7e489c17eabc
 
 jobs:
@@ -12,12 +15,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VER }}
+          cache: npm
 
-      - uses: bahmutov/npm-install@v1
+      - run: npm ci
 
       - name: prettier
         run: npx prettier '**/*.{js?(on|x),ts?(x),y?(a)ml,graphql,md,css}' --check
@@ -29,11 +35,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VER }}
-      - uses: bahmutov/npm-install@v1
+          cache: npm
+      - run: npm ci
 
       - name: build
         run: npm run build
@@ -42,13 +51,13 @@ jobs:
         run: npm version --no-git-tag-version 0.0.0-${{ github.sha }} && npm pack
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build
           path: dist
 
       - name: Upload package
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: react-image-0.0.0-${{ github.sha }}.tgz
           path: react-image-0.0.0-${{ github.sha }}.tgz
@@ -56,19 +65,25 @@ jobs:
   test:
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
+      deployments: write
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VER }}
-      - uses: bahmutov/npm-install@v1
+          cache: npm
+      - run: npm ci
 
       - name: test
         run: npm test
 
       - name: download build artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build
           path: dist
@@ -83,7 +98,7 @@ jobs:
           echo "GIT_SHORT_REVISION=$(echo ${GITHUB_SHA} | cut -c1-7)" | tee -a $GITHUB_ENV
 
       - name: Deploy visual tests to Netlify
-        uses: nwtgck/actions-netlify@v4
+        uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0.0
         id: deploy-to-netlify
         with:
           publish-dir: dist/dev
@@ -107,11 +122,14 @@ jobs:
     if: ${{ github.ref_name == 'master' }}
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VER }}
-      - uses: bahmutov/npm-install@v1
+          cache: npm
+      - run: npm ci
 
       - name: setup .npmrc
         run: npm config set //registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN
@@ -119,14 +137,14 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: download build artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build
           path: dist
 
       - name: check if package is newer than the published version
         id: checkPublish
-        run: echo "::set-output name=shouldPublish::`npm run -s isNewerThanPublished`"
+        run: echo "shouldPublish=$(npm run -s isNewerThanPublished)" >> "$GITHUB_OUTPUT"
 
       - name: publish release package if needed
         if: steps.checkPublish.outputs.shouldPublish == 'true'
