@@ -44,6 +44,19 @@ jobs:
       - name: build
         run: npm run build
 
+      # The checks in `vp pack` do not run the package. This step imports the
+      # package by its name, through the `exports` map. It also makes sure that
+      # the first line is the 'use client' directive.
+      - name: check the built package
+        run: |
+          test "$(head -n 1 dist/lib/index.js)" = "'use client'"
+          node --input-type=module -e "const m = await import('react-image'); if (!m.Img) process.exit(1)"
+
+      # `vp pack` writes the `exports` map to package.json. The committed file
+      # must already be correct, because npm publishes the committed file.
+      - name: check that package.json is up to date
+        run: git diff --exit-code package.json
+
       - name: build package
         run: npm version --no-git-tag-version 0.0.0-${{ github.sha }} && npm pack
 
