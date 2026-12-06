@@ -118,4 +118,25 @@ describe('getEntry', () => {
 
     expect(entry.result).toBeUndefined()
   })
+
+  test('a settled entry promise has the fields that use() reads', async () => {
+    // With these fields, `use()` gives the value in each render after the
+    // load, and does not suspend again.
+    const src = url('fields')
+    const entry = getEntry([src], options, async () => {})
+
+    expect(entry.promise).not.toHaveProperty('status')
+
+    await entry.promise
+
+    expect(entry.promise).toMatchObject({
+      status: 'fulfilled',
+      value: {src, status: 'loaded'},
+    })
+
+    expect(getEntry([], options, async () => {}).promise).toMatchObject({
+      status: 'fulfilled',
+      value: {status: 'failed'},
+    })
+  })
 })

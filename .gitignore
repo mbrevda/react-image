@@ -12,3 +12,4 @@ tags
 *.tgz
 jsSrc/
 .vite-hooks/_
+.vitest/

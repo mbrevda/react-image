@@ -74,29 +74,6 @@ function GlobalTimer({until}: {until: number}) {
   )
 }
 
-const HooksLegacyExample = ({rand}: {rand: number}) => {
-  const {src, isLoading, error} = useImage({
-    srcList: [
-      'https://www.example.com/non-existant-image.jpg',
-      `/delay/${rand * 1000}/https://picsum.photos/200`, // will be loaded
-    ],
-    useSuspense: false,
-  })
-
-  return (
-    <div>
-      <h3>Using hooks Legacy</h3>
-      <Timer delay={rand} />
-      {isLoading && <div>Loading...</div>}
-      {error ? <div>Error! {String(error)}</div> : null}
-      {src && <img src={src} />}
-      {!isLoading && !error && !src && (
-        <div>Nothing to show - thats not good!</div>
-      )}
-    </div>
-  )
-}
-
 const HooksSuspenseExample = ({rand}: {rand: number}) => {
   const {src} = useImage({
     srcList: [
@@ -349,11 +326,6 @@ function App() {
                 </Suspense>
               </ErrorBoundary>
             </div>
-          </div>
-          <div className='testCase'>
-            <ErrorBoundary>
-              <HooksLegacyExample rand={rand4} />
-            </ErrorBoundary>
           </div>
         </div>
       </div>
