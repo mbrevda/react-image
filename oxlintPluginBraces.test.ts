@@ -4,9 +4,6 @@ import {describe, test} from 'vite-plus/test'
 // oxlint-disable-next-line eslint/no-restricted-imports
 import plugin from './oxlintPluginBraces.ts'
 
-// RuleTester makes the tests at the top level of the file.
-// oxlint-disable vitest/require-hook
-
 RuleTester.describe = describe
 RuleTester.it = test
 

@@ -1,12 +1,12 @@
 import {useState} from 'react'
+import {
+  type CrossOrigin,
+  type Load,
+  cacheKey,
+  getEntry,
+  normalizeSources,
+} from '#src/cache.ts'
 import imagePromiseFactory from '#src/imagePromiseFactory.ts'
-
-type CacheEntry = {
-  promise: Promise<string>
-  cache: 'pending' | 'resolved' | 'rejected'
-  error: unknown
-  src?: string
-}
 
 type UseImageResult = {
   src: string | undefined
@@ -14,84 +14,62 @@ type UseImageResult = {
   error: unknown
 }
 
-const cache = new Map<string, CacheEntry>()
+/** The error that `useImage` throws on the server. React then sends the
+ * nearest Suspense fallback and renders that part again in the browser. */
+class ServerRenderError extends Error {
+  public override name = 'ServerRenderError'
 
-function updateEntry(key: string, update: Partial<CacheEntry>): void {
-  const entry = cache.get(key)
-  if (entry) cache.set(key, {...entry, ...update})
-}
-
-/** Tries each Source in order and resolves with the first that loads. */
-async function promiseFind(
-  sources: string[],
-  load: (src: string) => Promise<void>,
-): Promise<string> {
-  let lastError: unknown = new Error('No Source to load')
-  for (const src of sources) {
-    try {
-      // The Sources must load one at a time, in order.
-      // oxlint-disable-next-line no-await-in-loop
-      await load(src)
-      return src
-    } catch (err) {
-      lastError = err
-    }
+  public constructor() {
+    super('react-image: images load only in the browser')
   }
-  throw lastError
 }
+
+const isServer = (): boolean => typeof window === 'undefined'
 
 export default function useImage({
   srcList,
-  imgPromise = imagePromiseFactory({decode: true}),
+  imgPromise,
+  decode = true,
+  crossOrigin,
   useSuspense = true,
 }: useImageProps): UseImageResult {
   const [, setIsSettled] = useState<string | false>(false)
-  const sourceList = (Array.isArray(srcList) ? srcList : [srcList]).filter(
-    Boolean,
-  )
-  const sourceKey = sourceList.join('')
 
-  let entry = cache.get(sourceKey)
-  if (!entry) {
-    // Create a promise that tries each Source until one loads.
-    entry = {
-      cache: 'pending',
-      error: null,
-      promise: promiseFind(sourceList, imgPromise),
-    }
-    cache.set(sourceKey, entry)
+  // The server never loads images.
+  if (isServer()) {
+    if (useSuspense) throw new ServerRenderError()
+    return {error: null, isLoading: true, src: undefined}
   }
 
-  if (entry.cache === 'resolved') {
-    return {error: null, isLoading: false, src: entry.src}
+  const sources = normalizeSources(srcList)
+  const load: Load = imgPromise ?? imagePromiseFactory({crossOrigin, decode})
+  const entry = getEntry(sources, {crossOrigin, decode}, load)
+  const {result} = entry
+
+  if (result?.status === 'loaded') {
+    return {error: null, isLoading: false, src: result.src}
   }
 
-  if (entry.cache === 'rejected') {
-    if (useSuspense) throw entry.error
-    return {error: entry.error, isLoading: false, src: undefined}
+  if (result?.status === 'failed') {
+    if (useSuspense) throw result.error
+    return {error: result.error, isLoading: false, src: undefined}
   }
-
-  // When the promise settles, update the cache. Without Suspense, also
-  // update the state to cause a new render.
-  const settle = (): void => {
-    if (!useSuspense) setIsSettled(sourceKey)
-  }
-  entry.promise
-    .then((src) => {
-      updateEntry(sourceKey, {cache: 'resolved', src})
-      settle()
-    })
-    .catch((err: unknown) => {
-      updateEntry(sourceKey, {cache: 'rejected', error: err})
-      settle()
-    })
 
   if (useSuspense) throw entry.promise
+
+  // Without Suspense, update the state to cause a new render when the load
+  // settles. The next pull request removes this mode.
+  entry.promise
+    .then(() => setIsSettled(cacheKey(sources, {crossOrigin, decode})))
+    .catch(() => undefined)
   return {error: null, isLoading: true, src: undefined}
 }
 
 export type useImageProps = {
   srcList: string | string[]
+  /** @deprecated Function Sources replace this option. */
   imgPromise?: (src: string) => Promise<void>
+  decode?: boolean
+  crossOrigin?: CrossOrigin
   useSuspense?: boolean
 }

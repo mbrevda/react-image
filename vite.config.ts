@@ -79,9 +79,16 @@ export default defineConfig({
         files: ['src/**/*.test.{ts,tsx}', 'oxlintPluginBraces.test.ts'],
         plugins: ['vitest'],
         rules: {
+          'eslint/no-empty-function': 'off',
+          // Tests use `test`, also in `describe`, and string titles.
+          'vitest/consistent-test-it': 'off',
           // Tests import `test` and `expect` from 'vite-plus/test'.
           'vitest/no-importing-vitest-globals': 'off',
+          'vitest/prefer-called-times': 'off',
+          'vitest/prefer-describe-function-title': 'off',
           'vitest/prefer-expect-assertions': 'off',
+          'vitest/require-hook': 'off',
+          'vitest/require-mock-type-parameters': 'off',
           'vitest/require-test-timeout': 'off',
           'vitest/require-top-level-describe': 'off',
         },

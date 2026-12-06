@@ -8,7 +8,6 @@ import {
   type RefAttributes,
   forwardRef,
 } from 'react'
-import imagePromiseFactory from '#src/imagePromiseFactory.ts'
 import useImage, {type useImageProps} from '#src/useImage.ts'
 
 const passthroughContainer = (x: ReactNode): JSX.Element => <>{x}</>
@@ -29,9 +28,13 @@ function Img(
   }: ImgProps,
   ref: ForwardedRef<HTMLImageElement>,
 ): JSX.Element | null {
-  const load =
-    imgPromise ?? imagePromiseFactory({crossOrigin: crossorigin, decode})
-  const {src, isLoading} = useImage({imgPromise: load, srcList, useSuspense})
+  const {src, isLoading} = useImage({
+    crossOrigin: crossorigin,
+    decode,
+    imgPromise,
+    srcList,
+    useSuspense,
+  })
 
   // Show the image when it is loaded.
   if (src) return container(<img src={src} {...imgProps} ref={ref} />)
@@ -55,7 +58,7 @@ export type ImgProps = Omit<
   DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>,
   'src'
 > &
-  Omit<useImageProps, 'srcList'> & {
+  Omit<useImageProps, 'srcList' | 'crossOrigin'> & {
     src: useImageProps['srcList'] // The same type, with a different name.
     loader?: JSX.Element | null
     unloader?: JSX.Element | null
