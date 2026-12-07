@@ -6,8 +6,8 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "storybook dev -c packages/react-image/dev/storybook --port 6006 --no-open",
-    "build": "npm run build:lib && storybook build -c packages/react-image/dev/storybook --output-dir dist/site/cases --quiet",
+    "dev": "cd packages/site && astro dev",
+    "build": "npm run build:lib && astro build --root packages/site && storybook build -c packages/react-image/dev/storybook --output-dir dist/site/cases --quiet",
     "build:lib": "vp pack",
     "test": "npm run test:node && vp test",
     "test:node": "node --import vite-plus/register --test \"packages/*/tests/node/**/*.test.{ts,tsx}\"",

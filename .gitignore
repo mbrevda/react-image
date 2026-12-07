@@ -16,5 +16,7 @@ jsSrc/
 # Argos makes these screenshots. Refer to CONTRIBUTING.md.
 screenshots/
 storybook-static/
+# Astro writes generated types here.
+packages/site/.astro/
 # Storybook writes this log when it fails.
 debug-storybook.log

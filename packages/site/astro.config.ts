@@ -1,0 +1,104 @@
+import react from '@astrojs/react'
+import starlight from '@astrojs/starlight'
+import type {AstroIntegration} from 'astro'
+import {defineConfig} from 'astro/config'
+import {spawn} from 'node:child_process'
+import {createRequire} from 'node:module'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+import starlightThemeRapide from 'starlight-theme-rapide'
+
+const repo = 'https://github.com/mbrevda/react-image'
+const library = fileURLToPath(new URL('../react-image', import.meta.url))
+const casesPort = 6006
+
+// Run the Storybook script with Node. This operates on Windows also, where the
+// `storybook` command is a `.cmd` file that `spawn` cannot start.
+const storybookPackage = createRequire(import.meta.url).resolve(
+  'storybook/package.json',
+)
+const storybookBin = path.join(
+  path.dirname(storybookPackage),
+  'dist/bin/dispatcher.js',
+)
+
+// `astro dev` also starts Storybook with the test cases. The build puts the
+// test cases in /cases/. In development, /cases/ goes to Storybook.
+const testCases: AstroIntegration = {
+  hooks: {
+    'astro:server:setup': ({server}) => {
+      const config = `${library}/dev/storybook`
+      const port = String(casesPort)
+      const storybook = spawn(
+        process.execPath,
+        [
+          storybookBin,
+          'dev',
+          '-c',
+          config,
+          '--port',
+          port,
+          '--no-open',
+          '--ci',
+        ],
+        {stdio: 'inherit'},
+      )
+      storybook.on('error', (error) => {
+        console.error(`Storybook did not start: ${error.message}`)
+      })
+      server.httpServer?.on('close', () => storybook.kill())
+      server.middlewares.use('/cases', (_req, res) => {
+        res.writeHead(302, {location: `http://localhost:${casesPort}/`})
+        res.end()
+      })
+    },
+  },
+  name: 'test-cases',
+}
+
+export default defineConfig({
+  integrations: [
+    react(),
+    testCases,
+    starlight({
+      customCss: ['./src/styles/playground.css'],
+      description: 'A React component and hook that load images.',
+      editLink: {baseUrl: `${repo}/edit/master/packages/site/`},
+      plugins: [starlightThemeRapide()],
+      sidebar: [
+        {items: ['start', 'upgrade'], label: 'Start'},
+        {items: [{autogenerate: {directory: 'guides'}}], label: 'Guides'},
+        {items: [{autogenerate: {directory: 'reference'}}], label: 'Reference'},
+        {
+          items: [
+            'playground',
+            {attrs: {target: '_self'}, label: 'Test cases', link: '/cases/'},
+            'report-a-bug',
+          ],
+          label: 'Tools',
+        },
+      ],
+      social: [{href: repo, icon: 'github', label: 'GitHub'}],
+      title: 'React Image',
+    }),
+  ],
+  outDir: '../../dist/site',
+  // The service worker that delays or fails image requests.
+  publicDir: `${library}/dev/public`,
+  vite: {
+    // The playground adds `?delay` and `?fail` to the fixture URLs. These do
+    // not work on a `data:` URL.
+    build: {assetsInlineLimit: 0},
+    resolve: {
+      alias: {
+        // The site uses the version of the package and the test fixtures.
+        '#react-image': library,
+        '#tests': `${library}/tests`,
+        // The site uses the library source, not the built package.
+        'react-image': `${library}/src/index.ts`,
+      },
+      // The library source is outside the site. Use one copy of React.
+      dedupe: ['react', 'react-dom'],
+    },
+  },
+})
