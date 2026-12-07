@@ -45,9 +45,7 @@ import React, {Suspense} from 'react'
 import {useImage} from 'react-image'
 
 function MyImageComponent() {
-  const {src} = useImage({
-    srcList: 'https://www.example.com/foo.jpg',
-  })
+  const {src} = useImage({srcList: 'https://www.example.com/foo.jpg'})
 
   return <img src={src} />
 }
@@ -88,7 +86,7 @@ import {Img} from 'react-image'
 and set a source for the image:
 
 ```js
-const myComponent = () => <Img src="https://www.example.com/foo.jpg" />
+const myComponent = () => <Img src='https://www.example.com/foo.jpg' />
 ```
 
 will resolve to:
@@ -157,7 +155,7 @@ When loading images from another domain with a [CORS policy](https://developer.m
 
 ```js
 const myComponent = () => (
-  <Img src={'https://www.example.com/foo.jpg'} crossorigin="anonymous" />
+  <Img src={'https://www.example.com/foo.jpg'} crossorigin='anonymous' />
 )
 ```
 
@@ -171,7 +169,7 @@ For example, to animate the display of the image (and animate out the loader) a 
 <Img
   src={'https://www.example.com/foo.jpg'}
   container={(children) => {
-    return <div className="foo">{children}</div>
+    return <div className='foo'>{children}</div>
   }}
 />
 ```

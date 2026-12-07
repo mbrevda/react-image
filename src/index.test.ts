@@ -1,7 +1,7 @@
 import {expect, test} from 'vite-plus/test'
-import * as lib from './index.tsx'
+import {Img, useImage} from '#src/index.ts'
 
 test('exports Img and useImage', () => {
-  expect(typeof lib.useImage).toBe('function')
-  expect(lib.Img).toBeDefined()
+  expect(useImage).toBeTypeOf('function')
+  expect(Img).toBeDefined()
 })

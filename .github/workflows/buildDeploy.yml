@@ -25,11 +25,8 @@ jobs:
 
       - run: npm ci
 
-      - name: prettier
-        run: npx prettier '**/*.{js?(on|x),ts?(x),y?(a)ml,graphql,md,css}' --check
-
-      - name: typescript
-        run: npx tsc -p .
+      - name: format, lint and type check
+        run: npm run check
 
   build:
     runs-on: ubuntu-latest

@@ -11,3 +11,4 @@ tags
 *.d.ts
 *.tgz
 jsSrc/
+.vite-hooks/_

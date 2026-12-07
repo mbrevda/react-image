@@ -31,6 +31,14 @@ This repository uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 
 
 Tests that have the name `*.browser.test.tsx` run in a real browser. All other tests run in Node.
 
+### Format, lint and type check
+
+- To find problems, run `npm run check`. This command does a check of the format, the lint rules and the types.
+- To correct the format and the problems that have an automatic fix, run `npm run check:fix`.
+- The format and lint settings are in `vite.config.ts`. The rules for braces are in `oxlintPluginBraces.ts`.
+
+`npm i` installs a Git pre-commit hook automatically, with no output. The hook runs `vp check --fix` on the staged files. To stop the hook in your clone, run `npx vp hooks disable`.
+
 ## License
 
 `react-image` is available under the MIT License

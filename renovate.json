@@ -9,9 +9,6 @@
   "semanticCommits": "enabled",
   "timezone": "UTC",
   "packageRules": [
-    {
-      "matchFileNames": [".github/workflows/pullfrog.yml"],
-      "enabled": false
-    }
+    {"matchFileNames": [".github/workflows/pullfrog.yml"], "enabled": false}
   ]
 }

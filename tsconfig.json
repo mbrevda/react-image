@@ -14,5 +14,5 @@
     "allowImportingTsExtensions": true,
     "types": ["vite-plus/client"]
   },
-  "include": ["src", "dev", "vite.config.ts"]
+  "include": ["src", "dev", "vite.config.ts", "oxlintPluginBraces*.ts"]
 }

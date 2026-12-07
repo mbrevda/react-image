@@ -1,32 +1,22 @@
-import {forwardRef, type JSX, type ReactNode, type ForwardedRef} from 'react'
-import type React from 'react'
-import useImage, {type useImageProps} from './useImage'
-import imagePromiseFactory from './imagePromiseFactory'
-
-export type ImgProps = Omit<
-  React.DetailedHTMLProps<
-    React.ImgHTMLAttributes<HTMLImageElement>,
-    HTMLImageElement
-  >,
-  'src'
-> &
-  Omit<useImageProps, 'srcList'> & {
-    src: useImageProps['srcList'] // same types, different name
-    loader?: JSX.Element | null
-    unloader?: JSX.Element | null
-    decode?: boolean
-    crossorigin?: string
-    container?: (children: React.ReactNode) => JSX.Element
-    loaderContainer?: (children: React.ReactNode) => JSX.Element
-    unloaderContainer?: (children: React.ReactNode) => JSX.Element
-  }
+import {
+  type DetailedHTMLProps,
+  type ForwardRefExoticComponent,
+  type ForwardedRef,
+  type ImgHTMLAttributes,
+  type JSX,
+  type ReactNode,
+  type RefAttributes,
+  forwardRef,
+} from 'react'
+import imagePromiseFactory from '#src/imagePromiseFactory.ts'
+import useImage, {type useImageProps} from '#src/useImage.ts'
 
 const passthroughContainer = (x: ReactNode): JSX.Element => <>{x}</>
 
 function Img(
   {
     decode = true,
-    src: srcList = [],
+    src: srcList,
     loader = null,
     unloader = null,
     container = passthroughContainer,
@@ -35,34 +25,43 @@ function Img(
     imgPromise,
     crossorigin,
     useSuspense = false,
-    ...imgProps // anything else will be passed to the <img> element
+    ...imgProps // Img gives all other props to the <img> element.
   }: ImgProps,
   ref: ForwardedRef<HTMLImageElement>,
 ): JSX.Element | null {
-  imgPromise =
-    imgPromise || imagePromiseFactory({decode, crossOrigin: crossorigin})
-  const {src, isLoading} = useImage({
-    srcList,
-    imgPromise,
-    useSuspense,
-  })
+  const load =
+    imgPromise ?? imagePromiseFactory({crossOrigin: crossorigin, decode})
+  const {src, isLoading} = useImage({imgPromise: load, srcList, useSuspense})
 
-  // console.log({src, isLoading, resolvedSrc, useSuspense})
-
-  // show img if loaded
+  // Show the image when it is loaded.
   if (src) return container(<img src={src} {...imgProps} ref={ref} />)
 
-  // show loader if we have one and were still trying to load image
+  // Show the Loader while a Source is loading.
   if (!useSuspense && isLoading) return loaderContainer(loader)
 
-  // show unloader if we have one and we have no more work to do
+  // Show the Unloader when no Source loads.
   if (!useSuspense && unloader) return unloaderContainer(unloader)
 
   return null
 }
 
-const ForwardedImg: React.ForwardRefExoticComponent<
-  ImgProps & React.RefAttributes<HTMLImageElement>
+const ForwardedImg: ForwardRefExoticComponent<
+  ImgProps & RefAttributes<HTMLImageElement>
 > = forwardRef<HTMLImageElement, ImgProps>(Img)
 
 export default ForwardedImg
+
+export type ImgProps = Omit<
+  DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>,
+  'src'
+> &
+  Omit<useImageProps, 'srcList'> & {
+    src: useImageProps['srcList'] // The same type, with a different name.
+    loader?: JSX.Element | null
+    unloader?: JSX.Element | null
+    decode?: boolean
+    crossorigin?: ImgHTMLAttributes<HTMLImageElement>['crossOrigin']
+    container?: (children: ReactNode) => JSX.Element
+    loaderContainer?: (children: ReactNode) => JSX.Element
+    unloaderContainer?: (children: ReactNode) => JSX.Element
+  }
