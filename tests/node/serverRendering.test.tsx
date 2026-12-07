@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict'
+import {mock, test} from 'node:test'
 import {Suspense} from 'react'
 import {renderToReadableStream, renderToString} from 'react-dom/server'
-import {expect, test, vi} from 'vite-plus/test'
 import type {SourceFunction} from '#src/cache.ts'
 import {Img, useImage} from '#src/index.ts'
 
@@ -11,7 +12,7 @@ function HookImage({load}: {load: SourceFunction}): React.JSX.Element {
 
 test('useImage on the server throws, and React sends the fallback', async () => {
   // Nothing calls the function Source on the server.
-  const load = vi.fn(async () => 'a.png')
+  const load = mock.fn(async () => 'a.png')
   const errors: unknown[] = []
 
   const stream = await renderToReadableStream(
@@ -27,21 +28,21 @@ test('useImage on the server throws, and React sends the fallback', async () => 
   await stream.allReady
   const html = await new Response(stream).text()
 
-  expect(html).toContain('loading')
-  expect(html).not.toContain('<img')
-  expect(load).not.toHaveBeenCalled()
+  assert.match(html, /loading/u)
+  assert.doesNotMatch(html, /<img/u)
+  assert.equal(load.mock.callCount(), 0)
   // The error is the server error, not a suspended promise.
-  expect(errors).toHaveLength(1)
-  expect(String(errors[0])).toContain('images load only in the browser')
+  assert.equal(errors.length, 1)
+  assert.match(String(errors[0]), /images load only in the browser/u)
 })
 
 test('img on the server renders the Loader and starts no load', () => {
-  const load = vi.fn(async () => 'a.png')
+  const load = mock.fn(async () => 'a.png')
 
   const html = renderToString(
     <Img src={[load, 'img.png']} alt='' loader={<span>loading</span>} />,
   )
 
-  expect(html).toBe('<span>loading</span>')
-  expect(load).not.toHaveBeenCalled()
+  assert.equal(html, '<span>loading</span>')
+  assert.equal(load.mock.callCount(), 0)
 })

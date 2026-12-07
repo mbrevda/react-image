@@ -1,10 +1,10 @@
 import {composeStories, setProjectAnnotations} from '@storybook/react-vite'
 import {test} from 'vite-plus/test'
+import preview from '#dev/storybook/preview.ts'
 // oxlint-disable-next-line import/no-namespace -- composeStories needs the module
-import * as imgStories from '#cases/Img.stories.tsx'
+import * as imgStories from '#tests/cases/Img.stories.tsx'
 // oxlint-disable-next-line import/no-namespace -- composeStories needs the module
-import * as hookStories from '#cases/useImage.stories.tsx'
-import preview from '#storybook/preview.ts'
+import * as hookStories from '#tests/cases/useImage.stories.tsx'
 
 // The stories use the same setup as in Storybook, such as the service worker.
 const annotations = setProjectAnnotations([preview])

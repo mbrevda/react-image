@@ -42,18 +42,18 @@
   "sideEffects": false,
   "imports": {
     "#src/*": "./src/*",
-    "#dev/*": "./dev/*",
-    "#cases/*": "./cases/*",
-    "#storybook/*": "./.storybook/*"
+    "#tests/*": "./tests/*",
+    "#dev/*": "./dev/*"
   },
   "exports": {
     ".": "./dist/lib/index.js",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "dev": "storybook dev --port 6006 --no-open",
-    "build": "vp pack && storybook build --output-dir dist/site/cases --quiet",
-    "test": "vp test",
+    "dev": "storybook dev -c dev/storybook --port 6006 --no-open",
+    "build": "vp pack && storybook build -c dev/storybook --output-dir dist/site/cases --quiet",
+    "test": "npm run test:node && vp test",
+    "test:node": "node --import vite-plus/register --test \"tests/node/**/*.test.{ts,tsx}\"",
     "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false",
     "check": "vp check",
     "check:fix": "vp check --fix",
@@ -64,6 +64,7 @@
     "@arethetypeswrong/core": "0.18.5",
     "@storybook/addon-vitest": "10.6.8",
     "@storybook/react-vite": "10.6.8",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/browser-playwright": "5.1.2",

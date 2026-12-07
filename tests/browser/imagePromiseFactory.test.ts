@@ -1,6 +1,6 @@
 import {expect, test} from 'vite-plus/test'
 import imagePromiseFactory from '#src/imagePromiseFactory.ts'
-import red from '#src/test-fixtures/red.ts'
+import red from '#tests/fixtures/red.ts'
 
 const load = imagePromiseFactory({})
 

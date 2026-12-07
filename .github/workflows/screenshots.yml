@@ -2,7 +2,7 @@ name: Update screenshots
 
 # Makes new screenshot baselines on Linux. Run this workflow after a change to
 # the look of a test case. Then download the artifact, and commit the files in
-# cases/__screenshots__.
+# tests/cases/__screenshots__.
 on: workflow_dispatch
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
       # Remove the old baselines first. Thus, no baseline stays for a story
       # that was removed or renamed.
       - name: make new baselines
-        run: rm -rf cases/__screenshots__ && npm run test:screenshots -- --update
+        run: rm -rf tests/cases/__screenshots__ && npm run test:screenshots -- --update
         env:
           CHROME_PATH: /usr/bin/google-chrome
 
@@ -38,4 +38,4 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots
-          path: cases/__screenshots__
+          path: tests/cases/__screenshots__

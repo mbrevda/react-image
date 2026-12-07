@@ -76,8 +76,8 @@ export default defineConfig({
     env: {browser: true, builtin: true},
     ignorePatterns: ['dist/**', 'dev/public/**', 'storybook-static/**'],
     // The brace policy is in a local plugin, not in `eslint/curly`. See
-    // oxlintPluginBraces.ts. The oxlint JS plugin API is alpha.
-    jsPlugins: ['./oxlintPluginBraces.ts'],
+    // dev/oxlintPluginBraces.ts. The oxlint JS plugin API is alpha.
+    jsPlugins: ['./dev/oxlintPluginBraces.ts'],
     options: {
       reportUnusedDisableDirectives: 'error',
       respectEslintDisableDirectives: false,
@@ -85,9 +85,9 @@ export default defineConfig({
       typeCheck: true,
     },
     overrides: [
-      // Only the config files and their tests run in Node.
+      // Only the config files and the Node tests run in Node.
       {
-        files: ['vite.config.ts', 'oxlintPluginBraces*.ts'],
+        files: ['vite.config.ts', 'dev/oxlintPluginBraces.ts', 'tests/node/**'],
         rules: {'import/no-nodejs-modules': 'off'},
       },
       {
@@ -101,7 +101,7 @@ export default defineConfig({
       {files: ['**/*.d.ts'], rules: {'import/unambiguous': 'off'}},
       {
         // Storybook finds the stories and the config by their file names.
-        files: ['cases/**/*.stories.tsx', '.storybook/**'],
+        files: ['tests/cases/**/*.stories.tsx', 'dev/storybook/**'],
         rules: {
           'unicorn/filename-case': [
             'error',
@@ -110,12 +110,7 @@ export default defineConfig({
         },
       },
       {
-        files: [
-          'src/**/*.test.{ts,tsx}',
-          'cases/**/*.test.{ts,tsx}',
-          'oxlintPluginBraces.test.ts',
-        ],
-        plugins: ['vitest'],
+        files: ['tests/**/*.test.{ts,tsx}'],
         rules: {
           'eslint/no-empty-function': 'off',
           // A test file has the name of the module that it tests.
@@ -123,6 +118,19 @@ export default defineConfig({
             'error',
             {cases: {camelCase: true, pascalCase: true}},
           ],
+        },
+      },
+      // `test` and `describe` from `node:test` give a promise. The runner
+      // waits for each test, thus the tests do not wait for these promises.
+      {
+        files: ['tests/node/**'],
+        rules: {'typescript/no-floating-promises': 'off'},
+      },
+      // The Node tests use `node:test`. Vitest runs the other tests.
+      {
+        files: ['tests/browser/**', 'tests/cases/**/*.test.ts'],
+        plugins: ['vitest'],
+        rules: {
           // Tests use `test`, also in `describe`, and string titles.
           'vitest/consistent-test-it': 'off',
           // Tests import `test` and `expect` from 'vite-plus/test'.
@@ -248,27 +256,15 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          environment: 'node',
-          exclude: ['src/**/*.browser.test.{ts,tsx}'],
-          include: ['src/**/*.test.{ts,tsx}', 'oxlintPluginBraces.test.ts'],
-          name: 'node',
-        },
-      },
-      {
-        extends: true,
-        test: {
           browser: browsers('browser'),
-          include: [
-            'src/**/*.browser.test.{ts,tsx}',
-            'cases/**/*.browser.test.{ts,tsx}',
-          ],
+          include: ['tests/browser/**/*.test.{ts,tsx}'],
           name: 'browser',
         },
       },
       // Each story is also a test. Its `play` function has the assertions.
       {
         extends: true,
-        plugins: [storybookTest({configDir: '.storybook'})],
+        plugins: [storybookTest({configDir: 'dev/storybook'})],
         test: {browser: browsers('storybook'), name: 'storybook'},
       },
       ...(visual
@@ -277,13 +273,17 @@ export default defineConfig({
               extends: true,
               test: {
                 browser: browsers('screenshots'),
-                include: ['cases/**/*.screenshot.test.ts'],
+                include: ['tests/cases/**/*.screenshot.test.ts'],
                 name: 'screenshots',
               },
             },
           ]
         : []),
     ],
-    setupFiles: ['./vitest.setup.ts'],
+    // The Storybook plugin sets the project root to dev/. Thus, use an
+    // absolute path.
+    setupFiles: [
+      decodeURIComponent(new URL('tests/setup.ts', import.meta.url).pathname),
+    ],
   },
 })

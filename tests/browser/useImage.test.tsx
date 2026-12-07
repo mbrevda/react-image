@@ -1,10 +1,10 @@
 import {Suspense} from 'react'
 import {expect, test, vi} from 'vite-plus/test'
 import {render} from 'vitest-browser-react'
-import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
 import {type Source, useImage} from '#src/index.ts'
-import hideConsoleError from '#src/test-fixtures/hideConsoleError.ts'
-import red from '#src/test-fixtures/red.ts'
+import {ErrorBoundary} from '#tests/fixtures/ErrorBoundary.tsx'
+import hideConsoleError from '#tests/fixtures/hideConsoleError.ts'
+import red from '#tests/fixtures/red.ts'
 
 // The cache is shared. A different fragment makes a different cache key, and
 // the browser loads the same file.

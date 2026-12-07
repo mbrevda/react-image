@@ -101,7 +101,7 @@ jobs:
       # The screenshot baselines are made on Linux by screenshots.yml. Before
       # the first baselines are committed, this step does nothing.
       - name: compare screenshots
-        if: ${{ hashFiles('cases/__screenshots__/**/*-linux.png') != '' }}
+        if: ${{ hashFiles('tests/cases/__screenshots__/**/*-linux.png') != '' }}
         run: npm run test:screenshots
         env:
           CHROME_PATH: /usr/bin/google-chrome

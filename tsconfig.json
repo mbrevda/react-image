@@ -14,13 +14,6 @@
     "allowImportingTsExtensions": true,
     "types": ["vite-plus/client"]
   },
-  "include": [
-    "src",
-    "dev",
-    "cases",
-    ".storybook",
-    "vite.config.ts",
-    "vitest.setup.ts",
-    "oxlintPluginBraces*.ts"
-  ]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["dist", "node_modules", "site", "storybook-static", "tests/node"]
 }

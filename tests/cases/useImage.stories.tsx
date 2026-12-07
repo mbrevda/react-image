@@ -1,17 +1,17 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {type ReactElement, type ReactNode, Suspense} from 'react'
 import {expect} from 'storybook/test'
-import photoA from '#cases/fixtures/photo-a.png'
-import photoB from '#cases/fixtures/photo-b.png'
+import {type Source, useImage} from '#src/index.ts'
 import {
   broken,
   delayed,
   fresh,
   inRun,
   sourcesInRun,
-} from '#cases/serviceWorker.ts'
-import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
-import {type Source, useImage} from '#src/index.ts'
+} from '#tests/cases/serviceWorker.ts'
+import {ErrorBoundary} from '#tests/fixtures/ErrorBoundary.tsx'
+import photoA from '#tests/fixtures/photo-a.png'
+import photoB from '#tests/fixtures/photo-b.png'
 
 function HookImage({
   srcList,

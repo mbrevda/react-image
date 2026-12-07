@@ -1,5 +1,5 @@
 import type {Preview} from '@storybook/react-vite'
-import {newRun, registerServiceWorker} from '#cases/serviceWorker.ts'
+import {newRun, registerServiceWorker} from '#tests/cases/serviceWorker.ts'
 
 const preview: Preview = {
   // The stories use the service worker to delay or fail images.

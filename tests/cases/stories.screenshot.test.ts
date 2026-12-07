@@ -5,7 +5,7 @@ import {
 } from '@storybook/react-vite'
 import {expect, test} from 'vite-plus/test'
 import {page} from 'vite-plus/test/browser'
-import preview from '#storybook/preview.ts'
+import preview from '#dev/storybook/preview.ts'
 
 // The stories use the same setup as in Storybook, such as the service worker.
 const annotations = setProjectAnnotations([preview])
