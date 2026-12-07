@@ -24,12 +24,31 @@ Pull requests are the best way to propose changes to the codebase and contribute
 This repository uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 26.
 
 1. Install the dependencies: `npm i`.
-2. Install the test browser one time: `npx playwright install chromium`. Or, to use a Chrome that is installed, set `CHROME_PATH` to the Chrome program. On macOS, the path is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
-3. Start the development page: `npm run dev`.
+2. Install the test browsers one time: `npx playwright install chromium firefox webkit`. Or, to use a Chrome that is installed, set `CHROME_PATH` to the Chrome program, and install only `firefox webkit`. On macOS, the path is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
+3. Start Storybook with the test cases: `npm run dev`. Then open <http://localhost:6006>.
 4. Run all tests: `npm test`.
-5. Build the development page and the package: `npm run build`.
+5. Build the package and the test cases: `npm run build`.
 
-Tests that have the name `*.browser.test.tsx` run in a real browser. All other tests run in Node.
+The tests in `src` and `cases` that have the name `*.browser.test.ts` or `*.browser.test.tsx` run in a browser. All other tests in `src` run in Node.
+
+### Test cases
+
+The test cases are Storybook stories in `cases/*.stories.tsx`. Each story is also a test, in Chromium, Firefox and WebKit. The `play` function of the story has the assertions.
+
+A service worker (`dev/public/sw.js`) changes some image requests:
+
+- A URL with `?delay=<ms>` loads after the delay.
+- A URL with `?fail` fails.
+
+Use `delayed()` and `broken()` from `cases/serviceWorker.ts` to make these URLs. Use `fresh()` to give each story its own URLs. The browser cache and the library cache keep a result for the full life of the page. Thus, the stories add the run number (`inRun()` and `sourcesInRun()`), and a story that renders again loads again.
+
+### Screenshot tests
+
+`npm run test:screenshots` makes a screenshot of each story. Then it compares the screenshot with the baseline in `cases/__screenshots__`.
+
+Each operating system draws text and images in a different way. Thus, the committed baselines come from Linux only. To make new baselines, run the "Update screenshots" workflow on GitHub. Then download its artifact, and commit the files in `cases/__screenshots__`.
+
+On macOS and Windows, the tests make local baselines the first time, and the tests that have no baseline fail. After that, the tests compare the screenshots with these baselines. Git ignores these files.
 
 ### Format, lint and type check
 

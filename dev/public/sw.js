@@ -1,24 +1,62 @@
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// The service worker of the cases and the playground. It changes the response
+// to a same-origin request that has one of these query parameters:
+//
+// - `delay=<ms>`: waits <ms> milliseconds, then sends the real response.
+// - `fail`: sends a 404 response. Nothing goes to the network.
+//
+// Thus, a story or a user can make a slow or broken image with no server.
 
-self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (e) => {
-  e.waitUntil(clients.claim())
+self.addEventListener('install', (event) => {
+  event.waitUntil(self.skipWaiting())
 })
 
-async function delayFetch(url) {
-  const [_, delay] = url.pathname.match(/\/delay\/(\d*).*/, '')
-  await sleep(delay)
-  const request = new Request(url.pathname.replace(/\/delay\/\d*\//, ''))
-  return await fetch(request)
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
+// A page that has no controller sends 'claim'. For example, after a reload
+// that ignores the cache (Shift+Reload).
+self.addEventListener('message', (event) => {
+  if (event.data === 'claim') event.waitUntil(self.clients.claim())
+})
+
+/** Waits for the delay. If the request stops, the wait stops. */
+function wait(ms, signal) {
+  if (signal.aborted) return Promise.reject(signal.reason)
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', stop, {once: true})
+  })
 }
 
-self.addEventListener('fetch', async (event) => {
-  const url = new URL(event.request.url)
+async function respond(request, url, delay, fail) {
+  await wait(delay, request.signal)
+  if (fail) return new Response(null, {status: 404, statusText: 'Not Found'})
+  url.searchParams.delete('delay')
+  // Keep the mode, the credentials, the headers and the signal of the request.
+  return fetch(new Request(url, request))
+}
 
-  if (!event.request.url.startsWith(url.origin + '/delay/')) {
-    console.log('not delaying', event.request.url)
-    return fetch(event.request)
-  }
+self.addEventListener('fetch', (event) => {
+  const {request} = event
+  // A page URL can have these parameters too, for example in the playground.
+  if (request.mode === 'navigate') return
+  const url = new URL(request.url)
+  if (url.origin !== self.location.origin) return
 
-  event.respondWith(delayFetch(url))
+  const delay = url.searchParams.get('delay')
+  const fail = url.searchParams.has('fail')
+  // Other requests go to the network as usual.
+  if (delay === null && !fail) return
+
+  event.respondWith(
+    respond(request, url, Math.max(0, Number(delay) || 0), fail),
+  )
 })

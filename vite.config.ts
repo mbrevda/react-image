@@ -1,19 +1,44 @@
-import {defineConfig} from 'vite-plus'
+import {storybookTest} from '@storybook/addon-vitest/vitest-plugin'
+import {type UserConfig, defineConfig} from 'vite-plus'
 import {playwright} from 'vite-plus/test/browser-playwright'
 
-declare const process: {env: Record<string, string | undefined>}
+declare const process: {argv: string[]; env: Record<string, string | undefined>}
+
+type BrowserConfig = NonNullable<NonNullable<UserConfig['test']>['browser']>
 
 // To use a Chrome that is installed, set CHROME_PATH. Then Playwright does not
 // need its own Chromium.
-const chromium = {
-  browser: 'chromium',
-  provider: playwright({
-    launchOptions: {executablePath: process.env.CHROME_PATH},
-  }),
-} as const
+const chromium = {launchOptions: {executablePath: process.env.CHROME_PATH}}
+
+// The browser tests run in each of these browsers. Each project needs its own
+// instance names.
+function browsers(project: string): BrowserConfig {
+  return {
+    enabled: true,
+    headless: true,
+    instances: (['chromium', 'firefox', 'webkit'] as const).map((browser) => ({
+      browser,
+      name: `${project} (${browser})`,
+      provider: playwright(browser === 'chromium' ? chromium : {}),
+    })),
+    provider: playwright(),
+  }
+}
+
+// Screenshot tests run only with `--project "screenshots*"` (npm run
+// test:screenshots) or VISUAL=1. The baselines are made in CI, on Linux,
+// because each platform draws text and images differently.
+const projects = process.argv.slice(2).flatMap((arg, index, args) => {
+  // The value of a `--project` or `-p` option.
+  const match = /^(?:--project|-p)(?:=(?<value>.*))?$/u.exec(arg)
+  if (!match) return []
+  return [match.groups?.value ?? args[index + 1] ?? '']
+})
+const visual =
+  process.env.VISUAL === '1' ||
+  projects.some((name) => name.includes('screenshots'))
 
 export default defineConfig({
-  build: {outDir: 'dist/dev'},
   fmt: {
     bracketSpacing: false,
     embeddedLanguageFormatting: 'auto',
@@ -49,8 +74,7 @@ export default defineConfig({
       style: 'error',
     },
     env: {browser: true, builtin: true},
-    // dev/App.tsx is the old demo page. The Storybook change removes it.
-    ignorePatterns: ['dist/**', 'dev/public/**', 'dev/App.tsx'],
+    ignorePatterns: ['dist/**', 'dev/public/**', 'storybook-static/**'],
     // The brace policy is in a local plugin, not in `eslint/curly`. See
     // oxlintPluginBraces.ts. The oxlint JS plugin API is alpha.
     jsPlugins: ['./oxlintPluginBraces.ts'],
@@ -76,7 +100,21 @@ export default defineConfig({
       },
       {files: ['**/*.d.ts'], rules: {'import/unambiguous': 'off'}},
       {
-        files: ['src/**/*.test.{ts,tsx}', 'oxlintPluginBraces.test.ts'],
+        // Storybook finds the stories and the config by their file names.
+        files: ['cases/**/*.stories.tsx', '.storybook/**'],
+        rules: {
+          'unicorn/filename-case': [
+            'error',
+            {cases: {camelCase: true, pascalCase: true}},
+          ],
+        },
+      },
+      {
+        files: [
+          'src/**/*.test.{ts,tsx}',
+          'cases/**/*.test.{ts,tsx}',
+          'oxlintPluginBraces.test.ts',
+        ],
         plugins: ['vitest'],
         rules: {
           'eslint/no-empty-function': 'off',
@@ -219,16 +257,32 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          browser: {
-            enabled: true,
-            headless: true,
-            instances: [chromium],
-            provider: playwright(),
-          },
-          include: ['src/**/*.browser.test.{ts,tsx}'],
+          browser: browsers('browser'),
+          include: [
+            'src/**/*.browser.test.{ts,tsx}',
+            'cases/**/*.browser.test.{ts,tsx}',
+          ],
           name: 'browser',
         },
       },
+      // Each story is also a test. Its `play` function has the assertions.
+      {
+        extends: true,
+        plugins: [storybookTest({configDir: '.storybook'})],
+        test: {browser: browsers('storybook'), name: 'storybook'},
+      },
+      ...(visual
+        ? [
+            {
+              extends: true,
+              test: {
+                browser: browsers('screenshots'),
+                include: ['cases/**/*.screenshot.test.ts'],
+                name: 'screenshots',
+              },
+            },
+          ]
+        : []),
     ],
     setupFiles: ['./vitest.setup.ts'],
   },

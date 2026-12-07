@@ -17,6 +17,8 @@
   "include": [
     "src",
     "dev",
+    "cases",
+    ".storybook",
     "vite.config.ts",
     "vitest.setup.ts",
     "oxlintPluginBraces*.ts"

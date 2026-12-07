@@ -89,11 +89,32 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # The runner has Chrome. Playwright does not download Chromium.
+      # The runner has Chrome, so Playwright does not download Chromium.
+      - name: install browsers
+        run: npx playwright install --with-deps firefox webkit
+
       - name: test
         run: npm test
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+      # The screenshot baselines are made on Linux by screenshots.yml. Before
+      # the first baselines are committed, this step does nothing.
+      - name: compare screenshots
+        if: ${{ hashFiles('cases/__screenshots__/**/*-linux.png') != '' }}
+        run: npm run test:screenshots
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+      - name: upload screenshot differences
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshot-differences
+          path: .vitest/attachments
+          # The folder name starts with a dot.
+          include-hidden-files: true
+          if-no-files-found: ignore
 
       - name: download build artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -107,11 +128,11 @@ jobs:
           echo "GIT_SHORT_COMMIT_MESSAGE=$SHORT_COMMIT_MESSAGE" | tee -a $GITHUB_ENV
           echo "GIT_SHORT_REVISION=$(echo ${GITHUB_SHA} | cut -c1-7)" | tee -a $GITHUB_ENV
 
-      - name: Deploy visual tests to Netlify
+      - name: Deploy the test cases to Netlify
         uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0.0
         id: deploy-to-netlify
         with:
-          publish-dir: dist/dev
+          publish-dir: dist/site/cases
           github-token: ${{ secrets.GITHUB_TOKEN }}
           deploy-message: '[${{ github.ref_name }}@${{ env.GIT_SHORT_REVISION }}] ${{ env.GIT_SHORT_COMMIT_MESSAGE }}'
           enable-pull-request-comment: false
