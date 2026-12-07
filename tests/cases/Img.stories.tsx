@@ -9,8 +9,8 @@ import {
   inRun,
   sourcesInRun,
 } from '#tests/cases/serviceWorker.ts'
-import photoA from '#tests/fixtures/photo-a.png'
-import photoB from '#tests/fixtures/photo-b.png'
+import photoA from '#tests/fixtures/photo-a.svg?no-inline'
+import photoB from '#tests/fixtures/photo-b.svg?no-inline'
 
 function Loader(): ReactNode {
   return <span className='loader'>Loading…</span>
