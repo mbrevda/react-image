@@ -17,7 +17,7 @@ Write all text that you commit or post in [ASD-STE100](https://www.asd-ste100.or
 
 ## Checks
 
-Before you push, run the checks in `CONTRIBUTING.md`: `npx vp check`, `npx vp test`, the screenshot tests and `npm run build`. All of them must pass.
+Before you push, run the checks in `CONTRIBUTING.md`: `npx vp check`, `npm test` and `npm run build`. All of them must pass.
 
 `vp pack` writes the `exports` map to `package.json`. Commit that change. CI fails when the committed file is different.
 

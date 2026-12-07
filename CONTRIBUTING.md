@@ -49,11 +49,11 @@ Use `delayed()` and `broken()` from `tests/cases/serviceWorker.ts` to make these
 
 ### Screenshot tests
 
-`npm run test:screenshots` makes a screenshot of each story. Then it compares the screenshot with the baseline in `tests/cases/__screenshots__`.
+After each story test, [Argos](https://argos-ci.com) makes a screenshot of the story. Git does not keep the screenshots.
 
-Each operating system draws text and images in a different way. Thus, the committed baselines come from Linux only. To make new baselines, run the "Update screenshots" workflow on GitHub. Then download its artifact, and commit the files in `tests/cases/__screenshots__`.
+In CI, the `test` job sends the screenshots to Argos. Argos compares them with the screenshots of the base branch, and it shows the differences on the pull request. To accept a change, approve it in Argos.
 
-On macOS and Windows, the tests make local baselines the first time, and the tests that have no baseline fail. After that, the tests compare the screenshots with these baselines. Git ignores these files.
+On your computer, the screenshots go to `screenshots/`, and nothing is sent.
 
 ### Format, lint and type check
 

@@ -57,11 +57,11 @@
     "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false",
     "check": "vp check",
     "check:fix": "vp check --fix",
-    "prepare": "vp config --no-agent",
-    "test:screenshots": "vp test --project \"screenshots*\""
+    "prepare": "vp config --no-agent"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
+    "@argos-ci/storybook": "7.1.2",
     "@storybook/addon-vitest": "10.6.8",
     "@storybook/react-vite": "10.6.8",
     "@types/node": "26.6.11",

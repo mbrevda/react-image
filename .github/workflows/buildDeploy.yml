@@ -78,6 +78,9 @@ jobs:
     permissions:
       contents: read
       deployments: write
+      # Argos uses OIDC to identify the job.
+      id-token: write
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,28 +96,13 @@ jobs:
       - name: install browsers
         run: npx playwright install --with-deps firefox webkit
 
+      # The Storybook tests send their screenshots to Argos. Argos gets the
+      # identity of the job from GitHub (OIDC), thus no Argos token is necessary.
       - name: test
         run: npm test
         env:
           CHROME_PATH: /usr/bin/google-chrome
-
-      # The screenshot baselines are made on Linux by screenshots.yml. Before
-      # the first baselines are committed, this step does nothing.
-      - name: compare screenshots
-        if: ${{ hashFiles('tests/cases/__screenshots__/**/*-linux.png') != '' }}
-        run: npm run test:screenshots
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
-
-      - name: upload screenshot differences
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: screenshot-differences
-          path: .vitest/attachments
-          # The folder name starts with a dot.
-          include-hidden-files: true
-          if-no-files-found: ignore
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: download build artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

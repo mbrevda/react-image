@@ -1,3 +1,4 @@
+import {argosVitestPlugin} from '@argos-ci/storybook/vitest-plugin'
 import {storybookTest} from '@storybook/addon-vitest/vitest-plugin'
 import {type UserConfig, defineConfig} from 'vite-plus'
 import {playwright} from 'vite-plus/test/browser-playwright'
@@ -7,8 +8,13 @@ declare const process: {argv: string[]; env: Record<string, string | undefined>}
 type BrowserConfig = NonNullable<NonNullable<UserConfig['test']>['browser']>
 
 // To use a Chrome that is installed, set CHROME_PATH. Then Playwright does not
-// need its own Chromium.
-const chromium = {launchOptions: {executablePath: process.env.CHROME_PATH}}
+// need its own Chromium. The flags make text the same on each computer.
+const chromium = {
+  launchOptions: {
+    args: ['--disable-lcd-text', '--font-render-hinting=none'],
+    executablePath: process.env.CHROME_PATH,
+  },
+}
 
 // The browser tests run in each of these browsers. Each project needs its own
 // instance names.
@@ -24,19 +30,6 @@ function browsers(project: string): BrowserConfig {
     provider: playwright(),
   }
 }
-
-// Screenshot tests run only with `--project "screenshots*"` (npm run
-// test:screenshots) or VISUAL=1. The baselines are made in CI, on Linux,
-// because each platform draws text and images differently.
-const projects = process.argv.slice(2).flatMap((arg, index, args) => {
-  // The value of a `--project` or `-p` option.
-  const match = /^(?:--project|-p)(?:=(?<value>.*))?$/u.exec(arg)
-  if (!match) return []
-  return [match.groups?.value ?? args[index + 1] ?? '']
-})
-const visual =
-  process.env.VISUAL === '1' ||
-  projects.some((name) => name.includes('screenshots'))
 
 export default defineConfig({
   fmt: {
@@ -262,23 +255,16 @@ export default defineConfig({
         },
       },
       // Each story is also a test. Its `play` function has the assertions.
+      // After each story, Argos makes a screenshot in screenshots/. In CI,
+      // Argos compares the screenshots with the screenshots of the base branch.
       {
         extends: true,
-        plugins: [storybookTest({configDir: 'dev/storybook'})],
+        plugins: [
+          storybookTest({configDir: 'dev/storybook'}),
+          argosVitestPlugin({uploadToArgos: process.env.CI === 'true'}),
+        ],
         test: {browser: browsers('storybook'), name: 'storybook'},
       },
-      ...(visual
-        ? [
-            {
-              extends: true,
-              test: {
-                browser: browsers('screenshots'),
-                include: ['tests/cases/**/*.screenshot.test.ts'],
-                name: 'screenshots',
-              },
-            },
-          ]
-        : []),
     ],
     // The Storybook plugin sets the project root to dev/. Thus, use an
     // absolute path.

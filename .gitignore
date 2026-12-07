@@ -13,7 +13,6 @@ tags
 jsSrc/
 .vite-hooks/_
 .vitest/
-# Screenshot baselines come from Linux in CI. Refer to screenshots.yml.
-tests/cases/__screenshots__/**/*-darwin.png
-tests/cases/__screenshots__/**/*-win32.png
+# Argos makes these screenshots. Refer to CONTRIBUTING.md.
+screenshots/
 storybook-static/
