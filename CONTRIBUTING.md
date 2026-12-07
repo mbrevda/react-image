@@ -24,10 +24,11 @@ Pull requests are the best way to propose changes to the codebase and contribute
 This repository uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 26.
 
 1. Install the dependencies: `npm i`.
-2. Install the test browsers one time: `npx playwright install chromium firefox webkit`. Or, to use a Chrome that is installed, set `CHROME_PATH` to the Chrome program, and install only `firefox webkit`. On macOS, the path is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
-3. Start Storybook with the test cases: `npm run dev`. Then open <http://localhost:6006>.
-4. Run all tests: `npm test`.
-5. Build the package and the test cases: `npm run build`. The package is in `dist/react-image`. The test cases are in `dist/site/cases`.
+2. Make the types of the docs site: `npx astro sync --root packages/site`.
+3. Install the test browsers one time: `npx playwright install chromium firefox webkit`. Or, to use a Chrome that is installed, set `CHROME_PATH` to the Chrome program, and install only `firefox webkit`. On macOS, the path is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
+4. Start the docs site and the test cases: `npm run dev`. Then open <http://localhost:4321>. Storybook with the test cases is at <http://localhost:6006>.
+5. Run all tests: `npm test`.
+6. Build the package, the docs site and the test cases: `npm run build`. The package is in `dist/react-image`. The site is in `dist/site`.
 
 Run all commands from the root of the repository. The root `package.json` has all the scripts.
 
@@ -36,6 +37,7 @@ Run all commands from the root of the repository. The root `package.json` has al
 The repository is an npm workspace. The packages are in `packages`:
 
 - `react-image`: the library. Only this package goes to npm.
+- `site`: the docs site.
 - `agent-docs`: the glossary and the decision records, for agents.
 - `oxlint-plugin-braces`: the lint rules for braces.
 
@@ -45,6 +47,16 @@ All tests of the library are in `packages/react-image/tests`. The code in `packa
 - `tests/browser`: Vitest tests that run in Chromium, Firefox and WebKit.
 - `tests/cases`: the test cases. Refer to [Test cases](#test-cases).
 - `tests/fixtures`: images and helpers that the tests use.
+
+### Docs site
+
+The docs site is in `packages/site`. It uses [Astro Starlight](https://starlight.astro.build). The pages are in `packages/site/src/content/docs`.
+
+`npm run dev` starts the site and Storybook. In development, the "Test cases" link goes to Storybook.
+
+The site uses the library source in `packages/react-image/src`, not the npm package. The playground (`packages/site/src/components/Playground.tsx`) uses the same service worker as the test cases.
+
+Write the docs in [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org).
 
 ### Test cases
 

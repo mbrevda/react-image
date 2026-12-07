@@ -1,0 +1,35 @@
+---
+title: React Image
+description: A React component and hook that load images.
+template: splash
+hero:
+  tagline: Load an image from a list of Sources. Show a Loader during the load, and an Unloader when no Source loads.
+  actions:
+    - text: Start
+      link: /start/
+      icon: right-arrow
+    - text: Playground
+      link: /playground/
+      variant: minimal
+---
+
+import {Card, CardGrid} from '@astrojs/starlight/components'
+
+<CardGrid>
+  <Card title='Sources in order' icon='list-format'>
+    Give a list of Sources. The library tries them one at a time. The first
+    Source that loads is the result.
+  </Card>
+  <Card title='No flash' icon='seti:image'>
+    The browser decodes the image before the image shows. The image does not
+    flash or show in parts.
+  </Card>
+  <Card title='Concurrent React' icon='rocket'>
+    `Img` and `useImage` use Suspense and `use()`. They operate with transitions
+    and concurrent rendering.
+  </Card>
+  <Card title='Server rendering' icon='laptop'>
+    On the server, `Img` renders the Loader. The image loads in the browser
+    after hydration.
+  </Card>
+</CardGrid>
