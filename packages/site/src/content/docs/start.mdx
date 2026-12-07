@@ -1,0 +1,67 @@
+---
+title: Start
+description: Install react-image and show your first image.
+---
+
+## Install
+
+```sh
+npm install react-image
+```
+
+You must use React 19 or later with react-image. The package is an ES module only.
+
+## Show an image
+
+```tsx
+import {Img} from 'react-image'
+
+function Profile() {
+  return (
+    <Img
+      src={['/photos/large.jpg', '/photos/small.jpg']}
+      alt='Profile photo'
+      loader={<span>Loading…</span>}
+      unloader={<span>No photo</span>}
+    />
+  )
+}
+```
+
+`Img` tries `/photos/large.jpg` first. If that image does not load, `Img` tries `/photos/small.jpg`.
+
+- During the load, `Img` shows the **Loader** (`loader`).
+- When an image loads, `Img` shows an `<img>` element with that URL.
+- When no Source loads, `Img` shows the **Unloader** (`unloader`).
+
+`Img` has a Suspense boundary. A `<Suspense>` element is not necessary.
+
+## Use the hook
+
+To make a different element, use `useImage`. The hook suspends during the load. Put a `<Suspense>` element above your component.
+
+```tsx
+import {Suspense} from 'react'
+import {useImage} from 'react-image'
+
+function Photo() {
+  const {src} = useImage({srcList: ['/photos/large.jpg', '/photos/small.jpg']})
+  return <img src={src} alt='Photo' />
+}
+
+function Page() {
+  return (
+    <Suspense fallback={<span>Loading…</span>}>
+      <Photo />
+    </Suspense>
+  )
+}
+```
+
+When no Source loads, `useImage` throws an `ImageLoadError`. To show a different element, put an error boundary above the component. Refer to [useImage](/reference/use-image/).
+
+## Next steps
+
+- [Sources and Source lists](/guides/sources/)
+- [Function Sources](/guides/function-sources/)
+- [Upgrade from version 4](/upgrade/)

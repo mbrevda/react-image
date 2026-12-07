@@ -25,6 +25,10 @@ jobs:
 
       - run: npm ci
 
+      # The lint uses the TypeScript settings and the generated types of the
+      # docs site.
+      - run: npx astro sync --root packages/site
+
       - name: format, lint and type check
         run: npm run check
 
@@ -119,7 +123,7 @@ jobs:
         uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0.0
         id: deploy-to-netlify
         with:
-          publish-dir: dist/site/cases
+          publish-dir: dist/site
           github-token: ${{ secrets.GITHUB_TOKEN }}
           deploy-message: '[${{ github.ref_name }}@${{ env.GIT_SHORT_REVISION }}] ${{ env.GIT_SHORT_COMMIT_MESSAGE }}'
           enable-pull-request-comment: false
