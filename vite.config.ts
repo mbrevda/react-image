@@ -80,6 +80,11 @@ export default defineConfig({
         plugins: ['vitest'],
         rules: {
           'eslint/no-empty-function': 'off',
+          // A test file has the name of the module that it tests.
+          'unicorn/filename-case': [
+            'error',
+            {cases: {camelCase: true, pascalCase: true}},
+          ],
           // Tests use `test`, also in `describe`, and string titles.
           'vitest/consistent-test-it': 'off',
           // Tests import `test` and `expect` from 'vite-plus/test'.
@@ -171,6 +176,16 @@ export default defineConfig({
       'unicorn/switch-case-braces': ['error', 'avoid'],
     },
   },
+  // The browser tests use these entries. Without this list, Vite optimizes
+  // them during a test run and loads React two times.
+  optimizeDeps: {
+    include: [
+      'react',
+      'react/jsx-dev-runtime',
+      'react-dom/client',
+      'react-dom/server',
+    ],
+  },
   pack: {
     attw: {level: 'error', profile: 'esm-only'},
     // The package is a client module for React Server Components.
@@ -212,5 +227,6 @@ export default defineConfig({
         },
       },
     ],
+    setupFiles: ['./vitest.setup.ts'],
   },
 })

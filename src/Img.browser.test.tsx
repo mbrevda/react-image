@@ -1,5 +1,10 @@
-import {expect, test} from 'vite-plus/test'
+import {Suspense} from 'react'
+import {hydrateRoot} from 'react-dom/client'
+import {renderToString} from 'react-dom/server'
+import {expect, test, vi} from 'vite-plus/test'
+import {page} from 'vite-plus/test/browser'
 import {render} from 'vitest-browser-react'
+import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
 import {Img} from '#src/index.ts'
 import red from '#src/test-fixtures/red.ts'
 
@@ -24,4 +29,40 @@ test('img shows the Unloader when no Source loads', async () => {
   )
 
   await expect.element(screen.getByText('failed')).toBeVisible()
+})
+
+test('img with useSuspense sends a Load failure to the error boundary', async () => {
+  // React writes the caught error to the console. It is expected.
+  using _consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+  const screen = await render(
+    <ErrorBoundary onError={<span>caught</span>}>
+      <Suspense fallback={<span>loading</span>}>
+        <Img src='/does-not-exist-2.png' alt='' useSuspense />
+      </Suspense>
+    </ErrorBoundary>,
+  )
+
+  await expect.element(screen.getByText('caught')).toBeVisible()
+})
+
+test('img hydrates the server output with no mismatch', async () => {
+  const src = `${red}#hydrate`
+  const element = <Img src={src} alt='hydrated' loader={<span>loading</span>} />
+  const root = document.createElement('div')
+  root.innerHTML = renderToString(element)
+  document.body.append(root)
+  const errors: unknown[] = []
+
+  const reactRoot = hydrateRoot(root, element, {
+    onRecoverableError: (error) => errors.push(error),
+  })
+
+  try {
+    await expect.element(page.getByAltText('hydrated')).toBeVisible()
+    expect(errors).toStrictEqual([])
+  } finally {
+    reactRoot.unmount()
+    root.remove()
+  }
 })

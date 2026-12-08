@@ -1,75 +1,69 @@
-import {useState} from 'react'
-import {
-  type CrossOrigin,
-  type Load,
-  cacheKey,
-  getEntry,
-  normalizeSources,
-} from '#src/cache.ts'
-import imagePromiseFactory from '#src/imagePromiseFactory.ts'
+import type {CrossOrigin, Load} from '#src/cache.ts'
+import isDevelopment from '#src/isDevelopment.ts'
+import useLoadResult from '#src/useLoadResult.ts'
 
 type UseImageResult = {
-  src: string | undefined
-  isLoading: boolean
-  error: unknown
+  readonly src: string
+  /** @deprecated Always `false`. `useImage` suspends while the image loads. */
+  readonly isLoading: false
+  /** @deprecated Always `null`. `useImage` throws on a Load failure. */
+  readonly error: null
 }
 
-/** The error that `useImage` throws on the server. React then sends the
- * nearest Suspense fallback and renders that part again in the browser. */
-class ServerRenderError extends Error {
-  public override name = 'ServerRenderError'
+const warned = new Set<string>()
 
-  public constructor() {
-    super('react-image: images load only in the browser')
-  }
+function warnOnce(name: string, message: string): void {
+  if (!isDevelopment() || warned.has(name)) return
+  warned.add(name)
+  console.warn(`react-image: ${message}`)
 }
 
-const isServer = (): boolean => typeof window === 'undefined'
+/**
+ * Makes the result. `isLoading` and `error` are getters that are not
+ * enumerable, so React DevTools and `{...result}` do not cause the warning.
+ */
+function makeResult(src: string): UseImageResult {
+  const result = {src}
+  Object.defineProperties(result, {
+    error: {
+      get: () => {
+        warnOnce('error', '`error` is deprecated and is always `null`.')
+        return null
+      },
+    },
+    isLoading: {
+      get: () => {
+        warnOnce(
+          'isLoading',
+          '`isLoading` is deprecated and is always `false`.',
+        )
+        return false
+      },
+    },
+  })
+  return result as UseImageResult
+}
 
+/**
+ * Loads the first Source that loads, and returns its URL. While the Source
+ * list loads, the component suspends. On a Load failure, it throws an
+ * `ImageLoadError`.
+ */
 export default function useImage({
   srcList,
   imgPromise,
   decode = true,
   crossOrigin,
-  useSuspense = true,
 }: useImageProps): UseImageResult {
-  const [, setIsSettled] = useState<string | false>(false)
-
-  // The server never loads images.
-  if (isServer()) {
-    if (useSuspense) throw new ServerRenderError()
-    return {error: null, isLoading: true, src: undefined}
-  }
-
-  const sources = normalizeSources(srcList)
-  const load: Load = imgPromise ?? imagePromiseFactory({crossOrigin, decode})
-  const entry = getEntry(sources, {crossOrigin, decode}, load)
-  const {result} = entry
-
-  if (result?.status === 'loaded') {
-    return {error: null, isLoading: false, src: result.src}
-  }
-
-  if (result?.status === 'failed') {
-    if (useSuspense) throw result.error
-    return {error: result.error, isLoading: false, src: undefined}
-  }
-
-  if (useSuspense) throw entry.promise
-
-  // Without Suspense, update the state to cause a new render when the load
-  // settles. The next pull request removes this mode.
-  entry.promise
-    .then(() => setIsSettled(cacheKey(sources, {crossOrigin, decode})))
-    .catch(() => undefined)
-  return {error: null, isLoading: true, src: undefined}
+  const result = useLoadResult({crossOrigin, decode, imgPromise, srcList})
+  if (result.status === 'failed') throw result.error
+  return makeResult(result.src)
 }
 
 export type useImageProps = {
   srcList: string | string[]
   /** @deprecated Function Sources replace this option. */
-  imgPromise?: (src: string) => Promise<void>
+  imgPromise?: Load
   decode?: boolean
   crossOrigin?: CrossOrigin
-  useSuspense?: boolean
 }

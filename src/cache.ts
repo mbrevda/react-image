@@ -54,6 +54,16 @@ async function loadFirst(sources: string[], load: Load): Promise<LoadResult> {
 }
 
 /**
+ * Sets the fields that React reads on a settled promise. Then `use()` gives
+ * the value immediately and does not suspend again.
+ */
+function markFulfilled<T>(promise: Promise<T>, value: T): void {
+  const thenable: Promise<T> & {status?: 'fulfilled'; value?: T} = promise
+  thenable.status = 'fulfilled'
+  thenable.value = value
+}
+
+/**
  * Returns the cache entry for the Source list and options. If there is no
  * entry, it starts a load with `load` and adds an entry.
  */
@@ -69,7 +79,9 @@ function getEntry(
   // An empty Source list fails immediately. Nothing loads.
   if (sources.length === 0) {
     const result: LoadResult = {error: new ImageLoadError([]), status: 'failed'}
-    const entry: CacheEntry = {promise: Promise.resolve(result), result}
+    const promise = Promise.resolve(result)
+    markFulfilled(promise, result)
+    const entry: CacheEntry = {promise, result}
     cache.set(key, entry)
     return entry
   }
@@ -77,6 +89,7 @@ function getEntry(
   const entry: CacheEntry = {
     promise: loadFirst(sources, load).then((result) => {
       entry.result = result
+      markFulfilled(entry.promise, result)
       return result
     }),
     result: undefined,

@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "es2022",
-    "lib": ["es2023", "dom", "dom.iterable"],
+    "lib": ["es2023", "esnext.disposable", "dom", "dom.iterable"],
     "module": "preserve",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -14,5 +14,11 @@
     "allowImportingTsExtensions": true,
     "types": ["vite-plus/client"]
   },
-  "include": ["src", "dev", "vite.config.ts", "oxlintPluginBraces*.ts"]
+  "include": [
+    "src",
+    "dev",
+    "vite.config.ts",
+    "vitest.setup.ts",
+    "oxlintPluginBraces*.ts"
+  ]
 }
