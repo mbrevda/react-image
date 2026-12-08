@@ -1,29 +1,39 @@
-import React, {useState} from 'react'
+import {useState} from 'react'
 import imagePromiseFactory from './imagePromiseFactory'
 
 export type useImageProps = {
   srcList: string | string[]
-  imgPromise?: (...args: any[]) => Promise<void>
+  imgPromise?: (src: string) => Promise<void>
   useSuspense?: boolean
 }
 
-const removeBlankArrayElements = (a) => a.filter((x) => x)
-const stringToArray = (x) => (Array.isArray(x) ? x : [x])
-const cache = {}
+type CacheEntry = {
+  promise: Promise<string>
+  cache: 'pending' | 'resolved' | 'rejected'
+  error: unknown
+  src?: string
+}
+
+const removeBlankArrayElements = (a: string[]) => a.filter((x) => x)
+const stringToArray = (x: string | string[]) => (Array.isArray(x) ? x : [x])
+const cache: Record<string, CacheEntry> = {}
 
 // sequential map.find for promises
-const promiseFind = (arr, promiseFactory) => {
+const promiseFind = (
+  arr: string[],
+  promiseFactory: (src: string) => Promise<void>,
+): Promise<string> => {
   let done = false
   return new Promise((resolve, reject) => {
-    const queueNext = (src) => {
-      return promiseFactory(src).then(() => {
+    const queueNext = (src: string | undefined) => {
+      return promiseFactory(src as string).then(() => {
         done = true
-        resolve(src)
+        resolve(src as string)
       })
     }
 
     arr
-      .reduce((p, src) => {
+      .reduce<Promise<void>>((p, src) => {
         // ensure we aren't done before enqueuing the next source
         return p.catch(() => {
           if (!done) return queueNext(src)
@@ -38,7 +48,7 @@ export default function useImage({
   imgPromise = imagePromiseFactory({decode: true}),
   useSuspense = true,
 }: useImageProps): {src: string | undefined; isLoading: boolean; error: any} {
-  const [, setIsSettled] = useState(false)
+  const [, setIsSettled] = useState<string | false>(false)
   const sourceList = removeBlankArrayElements(stringToArray(srcList))
   const sourceKey = sourceList.join('')
 

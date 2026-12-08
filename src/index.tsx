@@ -1,3 +1,3 @@
-import Img, {ImgProps} from './Img'
-import useImage, {useImageProps} from './useImage'
+import Img, {type ImgProps} from './Img'
+import useImage, {type useImageProps} from './useImage'
 export {Img, useImage, type ImgProps, type useImageProps}
