@@ -1,13 +1,13 @@
 import React, {
   Suspense,
-  useState,
   useEffect,
-  useRef,
   useLayoutEffect,
+  useRef,
+  useState,
 } from 'react'
 import {createRoot} from 'react-dom/client'
-import {Img, useImage} from '../src/index'
-import {ErrorBoundary} from './ErrorBoundry'
+import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
+import {Img, useImage} from '#src/index.ts'
 
 navigator.serviceWorker.register('/sw.js', {scope: './'})
 
@@ -88,7 +88,7 @@ const HooksLegacyExample = ({rand}: {rand: number}) => {
       <h3>Using hooks Legacy</h3>
       <Timer delay={rand} />
       {isLoading && <div>Loading...</div>}
-      {error && <div>Error! {error.msg}</div>}
+      {error ? <div>Error! {String(error)}</div> : null}
       {src && <img src={src} />}
       {!isLoading && !error && !src && (
         <div>Nothing to show - thats not good!</div>
@@ -147,16 +147,8 @@ const ReuseCache = ({renderId}: {renderId: number}) => {
       <br />
       <ErrorBoundary>
         <Suspense fallback={<div>Loading... (Suspense fallback)</div>}>
-          <Img
-            style={{width: 100, margin: '10px'}}
-            src={src}
-            useSuspense={true}
-          />
-          <Img
-            style={{width: 100, margin: '10px'}}
-            src={src}
-            useSuspense={true}
-          />
+          <Img style={{margin: '10px', width: 100}} src={src} useSuspense />
+          <Img style={{margin: '10px', width: 100}} src={src} useSuspense />
         </Suspense>
       </ErrorBoundary>
     </div>
@@ -177,7 +169,7 @@ function ChangeSrc({renderId}: {renderId: number}) {
   useEffect(() => {
     if (src.length < 2) return
 
-    let id = setInterval(
+    const id = setInterval(
       () => setLoadedSecondSource(imgRef.current?.src === src[1]),
       250,
     )
@@ -206,13 +198,11 @@ function ChangeSrc({renderId}: {renderId: number}) {
         {loadedSecondSource === false && <span>❌ test failed</span>}
       </div>
       Src list:
-      {src.map((url, index) => {
-        return (
-          <div>
-            {index + 1}. <code>{url}</code>
-          </div>
-        )
-      })}
+      {src.map((url, index) => (
+        <div>
+          {index + 1}. <code>{url}</code>
+        </div>
+      ))}
       <br />
       <div style={{color: 'grey'}}>
         This test will load an image and then switch sources after 1 second. It
@@ -280,18 +270,18 @@ function App() {
           }
           `,
         }}
-      ></style>
+      />
 
-      <div className="pageContainer">
-        <div className="rightMenu">
+      <div className='pageContainer'>
+        <div className='rightMenu'>
           <div>
             <GlobalTimer until={Math.max(rand1, rand2, rand3, rand4)} />
             <button onClick={() => setRenderId(Math.random())}>rerender</button>
           </div>
         </div>
 
-        <div className="testCases">
-          <div className="testCase">
+        <div className='testCases'>
+          <div className='testCase'>
             <h3>Should show</h3>
             <Timer delay={rand1} />
             <Img
@@ -301,7 +291,7 @@ function App() {
               unloader={<div>❎ test failed</div>}
             />
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <h3>Should not show anything</h3>
             <Img
               style={{width: 100}}
@@ -309,19 +299,19 @@ function App() {
               unloader={<div>✅ test passed</div>}
             />
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <h3>Should show unloader</h3>
             <Img
               style={{width: 100}}
-              src="http://127.0.0.1/non-existant-image.jpg"
+              src='http://127.0.0.1/non-existant-image.jpg'
               loader={<div>Loading...</div>}
               unloader={<div>✅ test passed</div>}
             />
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <ChangeSrc renderId={renderId} />
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <h3>Suspense</h3>
             <Timer delay={rand2} />
             <ErrorBoundary>
@@ -329,27 +319,27 @@ function App() {
                 <Img
                   style={{width: 100}}
                   src={`/delay/${rand2 * 1000}/https://picsum.photos/200`}
-                  useSuspense={true}
+                  useSuspense
                 />
               </Suspense>
             </ErrorBoundary>
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <h3>Suspense wont load</h3>
             <ErrorBoundary onError={<div>✅ test passed</div>}>
               <Suspense fallback={<div>Loading... (Suspense fallback)</div>}>
                 <Img
                   style={{width: 100}}
-                  src="http://127.0.0.1/non-existant-image.jpg"
-                  useSuspense={true}
+                  src='http://127.0.0.1/non-existant-image.jpg'
+                  useSuspense
                 />
               </Suspense>
             </ErrorBoundary>
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <ReuseCache renderId={renderId} />
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <div>
               <ErrorBoundary>
                 <h3>using hooks & suspense</h3>
@@ -360,7 +350,7 @@ function App() {
               </ErrorBoundary>
             </div>
           </div>
-          <div className="testCase">
+          <div className='testCase'>
             <ErrorBoundary>
               <HooksLegacyExample rand={rand4} />
             </ErrorBoundary>

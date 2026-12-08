@@ -1,9 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "declaration": true,
-    "isolatedDeclarations": true
-  },
+  "compilerOptions": {"declaration": true, "isolatedDeclarations": true},
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

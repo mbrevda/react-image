@@ -2,58 +2,63 @@
   "name": "react-image",
   "version": "4.1.0",
   "description": "React Image is an <img> tag replacement for react, featuring preloader and multiple image fallback support",
-  "scripts": {
-    "dev": "vp dev",
-    "build": "vp build && vp pack",
-    "test": "vp test",
-    "pretty": "prettier \"**/*.{?(cj|mj|t|j)s?(on|on5|x),y?(a)ml,graphql,md,css}\"  --write",
-    "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false"
+  "keywords": [
+    "fallback",
+    "image",
+    "image fade",
+    "image transition",
+    "img",
+    "loader",
+    "placeholder",
+    "placeholders",
+    "react image",
+    "react image fade",
+    "react image fallback",
+    "react image loader",
+    "react image preloader",
+    "react image transition",
+    "react images",
+    "react img multi",
+    "react-image",
+    "react-img-multi",
+    "reactjs"
+  ],
+  "homepage": "https://github.com/mbrevda/react-image#readme",
+  "bugs": {
+    "url": "https://github.com/mbrevda/react-image/issues"
   },
+  "license": "MIT",
+  "author": "mbrevda@gmail.com",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/mbrevda/react-image.git"
   },
-  "keywords": [
-    "reactjs",
-    "img",
-    "image",
-    "loader",
-    "fallback",
-    "react image",
-    "react-image",
-    "react img multi",
-    "react-img-multi",
-    "react image fallback",
-    "react image loader",
-    "react image preloader",
-    "react images",
-    "placeholder",
-    "placeholders",
-    "react image transition",
-    "react image fade",
-    "image transition",
-    "image fade"
-  ],
   "files": [
     "*.md",
     "dist/lib"
   ],
-  "module": "dist/lib/index.js",
-  "main": "dist/lib/index.cjs",
-  "types": "dist/lib/index.d.ts",
   "type": "module",
-  "author": "mbrevda@gmail.com",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/mbrevda/react-image/issues"
+  "main": "dist/lib/index.cjs",
+  "module": "dist/lib/index.js",
+  "types": "dist/lib/index.d.ts",
+  "imports": {
+    "#src/*": "./src/*",
+    "#dev/*": "./dev/*"
   },
-  "homepage": "https://github.com/mbrevda/react-image#readme",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build && vp pack",
+    "test": "vp test",
+    "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "prepare": "vp config --no-agent"
+  },
   "devDependencies": {
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
     "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.65.2",
-    "prettier": "3.8.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "semver": "7.8.4",
