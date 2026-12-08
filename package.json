@@ -62,8 +62,8 @@
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
     "@argos-ci/storybook": "7.1.2",
-    "@storybook/addon-vitest": "10.6.10",
-    "@storybook/react-vite": "10.6.10",
+    "@storybook/addon-vitest": "11.0.0",
+    "@storybook/react-vite": "11.0.0",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -73,7 +73,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "semver": "7.8.4",
-    "storybook": "10.6.10",
+    "storybook": "11.0.0",
     "typescript": "7.0.2",
     "vite-plus": "1.9.0",
     "vitest-browser-react": "2.3.0"
