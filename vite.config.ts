@@ -165,11 +165,17 @@ export default defineConfig({
     },
   },
   pack: {
+    attw: {level: 'error', profile: 'esm-only'},
+    // The package is a client module for React Server Components.
+    banner: {js: "'use client'"},
     dts: true,
     entry: ['src/index.ts'],
-    format: ['esm', 'cjs'],
+    exports: true,
+    format: ['esm'],
     outDir: 'dist/lib',
     platform: 'neutral',
+    // `strict` makes publint warnings fail the build.
+    publint: {level: 'suggestion', strict: true},
     tsconfig: 'tsconfig.lib.json',
   },
   publicDir: 'dev/public',
