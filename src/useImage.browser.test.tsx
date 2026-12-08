@@ -2,7 +2,7 @@ import {Suspense} from 'react'
 import {expect, test, vi} from 'vite-plus/test'
 import {render} from 'vitest-browser-react'
 import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
-import {useImage} from '#src/index.ts'
+import {type Source, useImage} from '#src/index.ts'
 import hideConsoleError from '#src/test-fixtures/hideConsoleError.ts'
 import red from '#src/test-fixtures/red.ts'
 
@@ -10,7 +10,7 @@ import red from '#src/test-fixtures/red.ts'
 // the browser loads the same file.
 const redSrc = (name: string): string => `${red}#${name}`
 
-function HookImage({srcList}: {srcList: string[]}): React.JSX.Element {
+function HookImage({srcList}: {srcList: Source[]}): React.JSX.Element {
   const {src} = useImage({srcList})
   return <img src={src} alt='hook' />
 }
@@ -20,6 +20,18 @@ test('useImage suspends, then returns the first Source that loads', async () => 
   const screen = await render(
     <Suspense fallback={<span>loading</span>}>
       <HookImage srcList={['/does-not-exist.png', src]} />
+    </Suspense>,
+  )
+
+  await expect.element(screen.getByAltText('hook')).toHaveAttribute('src', src)
+})
+
+test('useImage returns the URL that a function Source gives', async () => {
+  const src = redSrc('function')
+  const fromFunction = async (): Promise<string> => src
+  const screen = await render(
+    <Suspense fallback={<span>loading</span>}>
+      <HookImage srcList={[fromFunction]} />
     </Suspense>,
   )
 

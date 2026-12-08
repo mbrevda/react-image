@@ -1,5 +1,11 @@
 import {describe, expect, test, vi} from 'vite-plus/test'
-import {cacheKey, getEntry, normalizeSources} from '#src/cache.ts'
+import {
+  type Load,
+  cacheKey,
+  getEntry,
+  normalizeSources,
+  removeFunctionEntries,
+} from '#src/cache.ts'
 import ImageLoadError from '#src/imageLoadError.ts'
 
 const options = {crossOrigin: undefined, decode: true}
@@ -17,7 +23,14 @@ describe('normalizeSources', () => {
     expect(normalizeSources(['', 'a.jpg'])).toStrictEqual(['a.jpg'])
   })
 
-  test('removes values that are not strings', () => {
+  test('keeps function Sources', () => {
+    const source = async (): Promise<string> => 'a.jpg'
+
+    expect(normalizeSources(['', source])).toStrictEqual([source])
+    expect(normalizeSources(source)).toStrictEqual([source])
+  })
+
+  test('removes values that are not Sources', () => {
     expect(normalizeSources(undefined)).toStrictEqual([])
     expect(normalizeSources(null)).toStrictEqual([])
   })
@@ -44,6 +57,37 @@ describe('cacheKey', () => {
     expect(
       cacheKey(['a'], {...options, crossOrigin: 'use-credentials'}),
     ).not.toBe(anonymous)
+  })
+})
+
+describe('cacheKey with function Sources', () => {
+  test('the identity of the function is the key', () => {
+    const first = async (): Promise<string> => 'a.png'
+    const second = async (): Promise<string> => 'a.png'
+
+    expect(cacheKey([first], options)).toBe(cacheKey([first], options))
+    expect(cacheKey([first], options)).not.toBe(cacheKey([second], options))
+  })
+
+  test('a function Source and a URL never have the same key', () => {
+    const source = async (): Promise<string> => 'a.png'
+    const key = cacheKey([source], options)
+    const [[id]] = JSON.parse(key) as [[number]]
+
+    expect(cacheKey([String(id)], options)).not.toBe(key)
+  })
+
+  test('the entries of a collected function Source are removed', async () => {
+    const source = async (): Promise<string> => 'a.png'
+    const load: Load = async () => {}
+    const entry = getEntry([source], options, load)
+    await entry.promise
+    const [[id]] = JSON.parse(cacheKey([source], options)) as [[number]]
+
+    // The garbage collector calls this after it removes the function.
+    removeFunctionEntries(id)
+
+    expect(getEntry([source], options, load)).not.toBe(entry)
   })
 })
 
@@ -104,6 +148,79 @@ describe('getEntry', () => {
     const entry = getEntry([], {...options, decode: false}, load)
 
     expect(entry.result?.status).toBe('failed')
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  test('a function Source gives the URL that loads', async () => {
+    const load = vi.fn(async () => {})
+    const source = vi.fn(async () => 'blob:image')
+
+    const entry = getEntry([source], options, load)
+
+    await expect(entry.promise).resolves.toStrictEqual({
+      src: 'blob:image',
+      status: 'loaded',
+    })
+    expect(load.mock.calls).toStrictEqual([['blob:image']])
+    expect(source).toHaveBeenCalledWith({signal: entry.controller.signal})
+  })
+
+  test('a function Source that rejects goes to the next Source', async () => {
+    const load = vi.fn(async () => {})
+    const error = new Error('401')
+    const failing = async (): Promise<string> => {
+      throw error
+    }
+    const good = url('after-function')
+
+    const entry = getEntry([failing, good], options, load)
+    const result = await entry.promise
+
+    expect(result).toStrictEqual({src: good, status: 'loaded'})
+    expect(load.mock.calls).toStrictEqual([[good]])
+  })
+
+  test('a broken URL goes to a function Source, and each error is kept', async () => {
+    const broken = url('broken-before-function')
+    const urlError = new Error('404')
+    const functionError = new Error('401')
+    const load = vi.fn(async (src: string) => {
+      if (src === broken || src === 'blob:broken') throw urlError
+    })
+    const toBrokenBlob = async (): Promise<string> => 'blob:broken'
+    const failing = async (): Promise<string> => {
+      throw functionError
+    }
+
+    const result = await getEntry(
+      [broken, toBrokenBlob, failing],
+      options,
+      load,
+    ).promise
+
+    expect(result.status === 'failed' && result.error.errors).toStrictEqual([
+      urlError,
+      urlError,
+      functionError,
+    ])
+    expect(load.mock.calls).toStrictEqual([[broken], ['blob:broken']])
+  })
+
+  test('a function Source that gives no URL is a failure', async () => {
+    const load = vi.fn(async () => {})
+    const empty = async (): Promise<string> => ''
+    // A function Source that is not typed correctly.
+    const nothing = (async () => undefined) as unknown as () => Promise<string>
+
+    const result = await getEntry([empty, nothing], options, load).promise
+    const typeError = new TypeError(
+      'react-image: a function Source must resolve to a URL',
+    )
+
+    expect(result.status === 'failed' && result.error.errors).toStrictEqual([
+      typeError,
+      typeError,
+    ])
     expect(load).not.toHaveBeenCalled()
   })
 

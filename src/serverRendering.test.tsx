@@ -1,17 +1,17 @@
 import {Suspense} from 'react'
 import {renderToReadableStream, renderToString} from 'react-dom/server'
 import {expect, test, vi} from 'vite-plus/test'
-import type {Load} from '#src/cache.ts'
+import type {SourceFunction} from '#src/cache.ts'
 import {Img, useImage} from '#src/index.ts'
 
-function HookImage({load}: {load: Load}): React.JSX.Element {
-  const {src} = useImage({imgPromise: load, srcList: 'hook.png'})
+function HookImage({load}: {load: SourceFunction}): React.JSX.Element {
+  const {src} = useImage({srcList: [load, 'hook.png']})
   return <img src={src} alt='' />
 }
 
 test('useImage on the server throws, and React sends the fallback', async () => {
-  // Nothing calls the loader on the server.
-  const load = vi.fn(async () => {})
+  // Nothing calls the function Source on the server.
+  const load = vi.fn(async () => 'a.png')
   const errors: unknown[] = []
 
   const stream = await renderToReadableStream(
@@ -36,12 +36,12 @@ test('useImage on the server throws, and React sends the fallback', async () => 
 })
 
 test('img with useSuspense on the server sends the Suspense fallback', async () => {
-  const load = vi.fn(async () => {})
+  const load = vi.fn(async () => 'a.png')
   const errors: unknown[] = []
 
   const stream = await renderToReadableStream(
     <Suspense fallback={<span>loading</span>}>
-      <Img src='img.png' alt='' imgPromise={load} useSuspense />
+      <Img src={[load, 'img.png']} alt='' useSuspense />
     </Suspense>,
     {
       onError: (error) => {
@@ -59,15 +59,10 @@ test('img with useSuspense on the server sends the Suspense fallback', async () 
 })
 
 test('img on the server renders the Loader and starts no load', () => {
-  const load = vi.fn(async () => {})
+  const load = vi.fn(async () => 'a.png')
 
   const html = renderToString(
-    <Img
-      src='img.png'
-      alt=''
-      imgPromise={load}
-      loader={<span>loading</span>}
-    />,
+    <Img src={[load, 'img.png']} alt='' loader={<span>loading</span>} />,
   )
 
   expect(html).toBe('<span>loading</span>')
