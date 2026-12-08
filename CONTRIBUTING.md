@@ -63,14 +63,14 @@ After each story test, [Argos](https://argos-ci.com) makes a screenshot of the s
 
 In CI, the `test` job sends the screenshots to Argos. Argos compares them with the screenshots of the base branch, and it shows the differences on the pull request. To accept a change, approve it in Argos.
 
-On your computer, the screenshots go to `packages/react-image/screenshots/`, and nothing is sent.
+On your computer, the screenshots go to `screenshots/`, and nothing is sent.
 
 ### Format, lint and type check
 
 - To find problems, run `npm run check`. This command does a check of the format, the lint rules and the types.
 - To correct the format and the problems that have an automatic fix, run `npm run check:fix`.
-- The format and lint settings for all packages are in the root `vite.config.ts`. The rules for braces are in `packages/oxlint-plugin-braces`.
-- The build and test settings of the library are in `packages/react-image/vite.config.ts`.
+- The format, lint, build and test settings for all packages are in the root `vite.config.ts`. The rules for braces are in `packages/oxlint-plugin-braces`.
+- The `README.md` and `LICENSE` files are at the root. `npm pack` copies them into the package.
 
 `npm i` installs a Git pre-commit hook automatically, with no output. The hook runs `vp check --fix` on the staged files. To stop the hook in your clone, run `npx vp hooks disable`.
 

@@ -24,5 +24,8 @@ storybook-static/
 .agents/skills/
 .claude/skills/
 skills-lock.json
+# npm pack copies these files from the root into the package.
+packages/react-image/README.md
+packages/react-image/LICENSE
 # Storybook writes this log when it fails.
 debug-storybook.log
