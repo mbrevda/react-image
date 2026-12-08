@@ -21,7 +21,7 @@ Pull requests are the best way to propose changes to the codebase and contribute
 
 ## Development
 
-This repository uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 26.
+This repo uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 26.
 
 1. Install the dependencies: `npm i`.
 2. Make the types of the docs site: `npx astro sync --root packages/site`.
@@ -89,6 +89,27 @@ On your computer, the screenshots go to `screenshots/`, and nothing is sent.
 - Publish from `dist/react-image`, for example `npm publish ./dist/react-image`. `packages/react-image/package.json` is private. Thus, npm cannot publish the source folder by mistake.
 
 `npm i` installs a Git pre-commit hook automatically, with no output. The hook runs `vp check --fix` on the staged files. To stop the hook in your clone, run `npx vp hooks disable`.
+
+## Releases
+
+The title of a pull request must use the [Conventional Commits](https://www.conventionalcommits.org) format. For example: `fix: Img shows the Loader again after src changes`. A CI check examines the title. A squash merge uses the title as the commit message.
+
+release-please puts these types in the changelog:
+
+- `feat`: a new function. The next version is a minor version.
+- `fix`: a change that corrects a problem. The next version is a patch version.
+- `perf`: a change that makes the code faster. The next version is a patch version.
+- `revert`: a change that removes a change that you made before. The next version is a patch version.
+
+Use `docs`, `test`, `ci`, `build`, `refactor`, `style` or `chore` for other changes. release-please does not put these types in the changelog.
+
+For a change that is not compatible with the present version, add `!` after the type (for example `feat!:`). The next version is then a major version.
+
+To make a release, start the "Prepare release" workflow manually ("Run workflow"). [release-please](https://github.com/googleapis/release-please) opens a release pull request on `master`. This pull request has the next version number and the new changelog entries. Then Pullfrog writes the changelog entries for users of the package. Examine the changelog before you merge the release pull request. If more changes merge before the release, start the workflow again. It updates the pull request.
+
+When you merge the release pull request, the "Release" workflow makes the Git tag and the GitHub release. Then it publishes the package to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers). No npm token is necessary.
+
+If the publish fails after the release is made, correct the problem. Then start the "Release" workflow manually ("Run workflow") with the tag of the release, for example `v5.0.0`. The workflow then publishes that tag again.
 
 ## License
 
