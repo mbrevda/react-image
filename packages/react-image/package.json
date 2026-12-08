@@ -51,6 +51,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "postpack": "rm README.md LICENSE",
     "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false"
   },
   "devDependencies": {
