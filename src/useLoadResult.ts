@@ -13,6 +13,8 @@ type LoadResultOptions = {
   srcList: Source | readonly Source[]
   decode: boolean
   crossOrigin: CrossOrigin | undefined
+  /** When true, the load is never cancelled. */
+  keep: boolean
 }
 
 /** The error for a load on the server. React then sends the nearest Suspense
@@ -34,15 +36,25 @@ export default function useLoadResult({
   srcList,
   decode,
   crossOrigin,
+  keep,
 }: LoadResultOptions): LoadResult {
   if (typeof window === 'undefined') throw new ServerRenderError()
 
   const sources = normalizeSources(srcList)
-  const load = imagePromiseFactory({crossOrigin, decode})
-  const entry = getEntry(sources, {crossOrigin, decode}, load)
-  // Each render must call use(). If a render after the load does not call
-  // it, React logs an error.
-  const result = use(entry.promise)
-  markRead(entry.promise)
-  return result
+  const options = {crossOrigin, decode}
+  const load = imagePromiseFactory(options)
+
+  // A cancelled load has no entry. Then the loop starts a new load. Each key
+  // has a maximum number of cancels, so the loop ends.
+  for (;;) {
+    const entry = getEntry(sources, options, load)
+    if (keep) entry.kept = true
+    // Each render must call use(). If a render after the load does not call
+    // it, React logs an error.
+    const settled = use(entry.promise)
+    if (settled.status !== 'cancelled') {
+      markRead(entry.promise)
+      return settled
+    }
+  }
 }

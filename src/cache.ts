@@ -1,5 +1,5 @@
 import ImageLoadError from '#src/imageLoadError.ts'
-import {trackLoad} from '#src/warnUnstableSource.ts'
+import {markCancelled, trackLoad} from '#src/warnUnstableSource.ts'
 
 type CrossOrigin = '' | 'anonymous' | 'use-credentials'
 
@@ -20,18 +20,39 @@ type LoadResult =
   | {status: 'loaded'; src: string}
   | {status: 'failed'; error: ImageLoadError}
 
+/** The value of the entry promise. A cancelled load is not a Load failure. */
+type Settled = LoadResult | {status: 'cancelled'}
+
 /** A cache entry. `result` is undefined while the load is pending. */
 type CacheEntry = {
-  promise: Promise<LoadResult>
+  promise: Promise<Settled>
   result: LoadResult | undefined
-  /** Aborts the signal that the function Sources get. */
+  /** Aborts the load and the signal that the function Sources get. */
   controller: AbortController
+  /** When true, the load is never cancelled. `useImage` sets this. */
+  kept: boolean
 }
 
 /** Loads one URL. It rejects when the URL does not load. */
-type Load = (url: string) => Promise<void>
+type Load = (url: string, signal: AbortSignal) => Promise<void>
+
+// The time to wait after the last watcher stops, before the cancel. In this
+// time, a component can mount again with the same key and keep the load.
+const CANCEL_DELAY_MS = 500
+
+// After this number of cancels for one key, the load always finishes. This
+// stops a mount and unmount loop that loads the same image again and again.
+const MAX_CANCELS = 3
+
+// The number of keys that `cancelCounts` keeps. The oldest key goes first.
+const MAX_CANCEL_COUNT_KEYS = 1000
 
 const cache = new Map<string, CacheEntry>()
+const cancelCounts = new Map<string, number>()
+// The number of mounted components that need the load of each key.
+const watchers = new Map<string, number>()
+// The cancel timer of each key, after its last watcher stops.
+const cancelTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 // Each function Source gets a number. The cache key uses the number, so the
 // identity of the function is part of the key.
@@ -42,7 +63,10 @@ let nextFunctionId = 0
 function removeFunctionEntries(id: number): void {
   for (const key of cache.keys()) {
     const [ids] = JSON.parse(key) as [unknown[]]
-    if (ids.includes(id)) cache.delete(key)
+    if (ids.includes(id)) {
+      cache.delete(key)
+      cancelCounts.delete(key)
+    }
   }
 }
 
@@ -100,26 +124,86 @@ async function resolveUrl(
   return url
 }
 
-/** Tries each Source in order. Resolves with the first Source that loads. */
+/**
+ * Tries each Source in order. Resolves with the first Source that loads. If
+ * the signal aborts, it stops and resolves with `cancelled`.
+ */
 async function loadFirst(
   sources: Source[],
   load: Load,
   signal: AbortSignal,
-): Promise<LoadResult> {
+): Promise<Settled> {
   const errors: unknown[] = []
   for (const source of sources) {
     try {
       // The Sources must load one at a time, in order.
       // oxlint-disable-next-line no-await-in-loop
       const src = await resolveUrl(source, signal)
+      signal.throwIfAborted()
       // oxlint-disable-next-line no-await-in-loop
-      await load(src)
+      await load(src, signal)
+      signal.throwIfAborted()
       return {src, status: 'loaded'}
     } catch (err) {
+      if (signal.aborted) return {status: 'cancelled'}
       errors.push(err)
     }
   }
   return {error: new ImageLoadError(errors), status: 'failed'}
+}
+
+/** True when the load of the key is pending and a cancel is permitted. */
+function canCancel(key: string): boolean {
+  const entry = cache.get(key)
+  if (!entry || entry.kept || entry.result) return false
+  return (cancelCounts.get(key) ?? 0) < MAX_CANCELS
+}
+
+/** Cancels a pending load and removes its entry, unless something needs it. */
+function cancelIfUnwatched(key: string): void {
+  cancelTimers.delete(key)
+  const entry = cache.get(key)
+  if (!entry || watchers.has(key) || !canCancel(key)) return
+  const count = (cancelCounts.get(key) ?? 0) + 1
+  // Delete, then set, so that the key is the newest key.
+  cancelCounts.delete(key)
+  cancelCounts.set(key, count)
+  if (cancelCounts.size > MAX_CANCEL_COUNT_KEYS) {
+    const [oldest] = cancelCounts.keys()
+    cancelCounts.delete(oldest)
+  }
+  // Remove the entry first. Then a component that waits for it starts a new
+  // load when it renders again.
+  cache.delete(key)
+  markCancelled(entry.promise)
+  entry.controller.abort()
+}
+
+/**
+ * Adds a watcher to the load of the key. Returns a function that removes it.
+ * When the last watcher stops, the load is cancelled after a short time.
+ */
+function watch(key: string): () => void {
+  watchers.set(key, (watchers.get(key) ?? 0) + 1)
+  // A new watcher stops the cancel timer, so each delay is a full delay.
+  clearTimeout(cancelTimers.get(key))
+  cancelTimers.delete(key)
+  let active = true
+  return function unwatch(): void {
+    if (!active) return
+    active = false
+    const count = (watchers.get(key) ?? 1) - 1
+    if (count > 0) {
+      watchers.set(key, count)
+      return
+    }
+    watchers.delete(key)
+    if (!canCancel(key)) return
+    cancelTimers.set(
+      key,
+      setTimeout(() => cancelIfUnwatched(key), CANCEL_DELAY_MS),
+    )
+  }
 }
 
 /**
@@ -143,7 +227,9 @@ function getEntry(
 ): CacheEntry {
   const key = cacheKey(sources, options)
   const existing = cache.get(key)
-  if (existing) return existing
+  // A cancelled entry is removed from the cache. This check makes sure that
+  // an aborted entry is never used again.
+  if (existing && !existing.controller.signal.aborted) return existing
 
   const controller = new AbortController()
 
@@ -152,17 +238,24 @@ function getEntry(
     const result: LoadResult = {error: new ImageLoadError([]), status: 'failed'}
     const promise = Promise.resolve(result)
     markFulfilled(promise, result)
-    const entry: CacheEntry = {controller, promise, result}
+    const entry: CacheEntry = {controller, kept: false, promise, result}
     cache.set(key, entry)
     return entry
   }
 
   const entry: CacheEntry = {
     controller,
-    promise: loadFirst(sources, load, controller.signal).then((result) => {
-      entry.result = result
-      markFulfilled(entry.promise, result)
-      return result
+    kept: false,
+    promise: loadFirst(sources, load, controller.signal).then((settled) => {
+      if (settled.status !== 'cancelled') {
+        entry.result = settled
+        cancelCounts.delete(key)
+        // A settled load cannot be cancelled. Its timer is not necessary.
+        clearTimeout(cancelTimers.get(key))
+        cancelTimers.delete(key)
+      }
+      markFulfilled(entry.promise, settled)
+      return settled
     }),
     result: undefined,
   }
@@ -171,9 +264,18 @@ function getEntry(
   return entry
 }
 
-export {cacheKey, getEntry, normalizeSources, removeFunctionEntries}
+export {
+  CANCEL_DELAY_MS,
+  MAX_CANCEL_COUNT_KEYS,
+  cacheKey,
+  getEntry,
+  normalizeSources,
+  removeFunctionEntries,
+  watch,
+}
 export type {
   CacheEntry,
+  Settled,
   CrossOrigin,
   Load,
   LoadOptions,

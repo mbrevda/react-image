@@ -54,7 +54,7 @@ export default function useImage({
   decode = true,
   crossOrigin,
 }: useImageProps): UseImageResult {
-  const result = useLoadResult({crossOrigin, decode, srcList})
+  const result = useLoadResult({crossOrigin, decode, keep: true, srcList})
   if (result.status === 'failed') throw result.error
   return makeResult(result.src)
 }

@@ -99,6 +99,13 @@ function trackLoad(sources: readonly unknown[], load: Promise<unknown>): void {
     .catch(() => undefined)
 }
 
+/** Records that a load was cancelled. A cancel is not a loop, so the load
+ * does not count as unread. */
+function markCancelled(load: Promise<unknown>): void {
+  if (warned || !isDevelopment()) return
+  readLoads.add(load)
+}
+
 /** Records that a component read the result of the load. */
 function markRead(load: Promise<unknown>): void {
   if (warned || !isDevelopment() || readLoads.has(load)) return
@@ -169,5 +176,5 @@ function checkCommit(
   }
 }
 
-export {checkCommit, markRead, trackLoad}
+export {checkCommit, markCancelled, markRead, trackLoad}
 export type {CommitHistory}

@@ -260,3 +260,26 @@ test('img does not catch an error from the container', async () => {
 
   await expect.element(screen.getByText('caught')).toBeVisible()
 })
+
+test('img cancels a pending load after it unmounts', async () => {
+  const signals: AbortSignal[] = []
+  // A function Source that waits until its signal aborts.
+  const waiting = async ({signal}: {signal: AbortSignal}): Promise<string> => {
+    signals.push(signal)
+    // oxlint-disable-next-line promise/avoid-new -- a load that waits
+    return new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason))
+    })
+  }
+
+  const screen = await render(
+    <Img src={waiting} alt='' loader={<span>loading</span>} />,
+  )
+
+  // The load starts after the first commit in the browser.
+  await expect.poll(() => signals.length).toBe(1)
+
+  await screen.unmount()
+
+  await expect.poll(() => signals[0]?.aborted, {timeout: 2000}).toBe(true)
+})

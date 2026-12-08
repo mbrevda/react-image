@@ -3,9 +3,10 @@ import {
   type ReactNode,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
 } from 'react'
-import {type Source, cacheKey, normalizeSources} from '#src/cache.ts'
+import {type Source, cacheKey, normalizeSources, watch} from '#src/cache.ts'
 import isDevelopment from '#src/isDevelopment.ts'
 import useIsClient from '#src/useIsClient.ts'
 import useLoadResult from '#src/useLoadResult.ts'
@@ -45,7 +46,7 @@ function ImgContent({
   imgProps,
 }: ImgContentProps): ReactNode {
   const {crossOrigin} = imgProps
-  const result = useLoadResult({crossOrigin, decode, srcList})
+  const result = useLoadResult({crossOrigin, decode, keep: false, srcList})
 
   // A Load failure is an expected result. Show the Unloader.
   if (result.status === 'failed') return unloader
@@ -74,12 +75,18 @@ export default function Img({
     if (isDevelopment()) checkCommit(history.current, sources)
   })
 
+  const key = cacheKey(sources, {crossOrigin: imgProps.crossOrigin, decode})
+
+  // While this component is mounted, it needs the load. After it unmounts,
+  // a pending load is cancelled, unless another component needs it.
+  // A layout effect runs in the commit, before a cancel timer can run.
+  useLayoutEffect(() => (isClient ? watch(key) : undefined), [isClient, key])
+
   // The server and the first browser render show the Loader. Nothing loads.
   if (!isClient) return loader
 
-  // The key changes with the Source list. Thus, when `src` changes, the
-  // Loader shows, also in a transition.
-  const key = cacheKey(sources, {crossOrigin: imgProps.crossOrigin, decode})
+  // The boundary key changes with the Source list. Thus, when `src` changes,
+  // the Loader shows, also in a transition.
   return (
     <Suspense key={key} fallback={loader}>
       <ImgContent
