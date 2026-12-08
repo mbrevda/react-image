@@ -6,42 +6,40 @@
 [![npm](https://img.shields.io/npm/dm/react-image.svg?style=flat-square)](https://www.npmjs.com/package/react-image)
 [![Known Vulnerabilities](https://snyk.io/test/github/mbrevda/react-image/badge.svg)](https://snyk.io/test/github/mbrevda/react-image)
 
-**React Image** is an `<img>` tag replacement and hook for [React.js](https://facebook.github.io/react/), supporting fallback to alternate sources when loading an image fails.
+**React Image** is an `<img>` tag replacement and a hook for [React](https://react.dev). If an image does not load, it tries the next image in a list.
 
-**React Image** allows one or more images to be used as fallback images in the event that the browser couldn't load the previous image. When using the component, you can specify any React element to be used before an image is loaded (i.e. a spinner) or in the event that the specified image(s) could not be loaded. When using the hook this can be achieved by wrapping the component with [`<Suspense>`](https://reactjs.org/docs/react-api.html#reactsuspense) and specifying the `fallback` prop.
+You can give one or more fallback images. **React Image** tries them in order, until one image loads. The component can show a React element (for example, a spinner) during the load. It can show a different element when no image loads. With the hook, use [`<Suspense>`](https://react.dev/reference/react/Suspense) and its `fallback` prop for the same result.
 
-**React Image** uses the `useImage` hook internally which encapsulates all the image loading logic. This hook works with React Suspense by default and will suspend painting until the image is downloaded and decoded by the browser.
+The `Img` component uses the `useImage` hook. The hook has all the logic that loads images. It uses React Suspense: React does not show the component until the browser downloads and decodes the image.
 
 ## Getting started
 
-1. To include the code locally in ES6, CommonJS, or UMD format, install `react-image` using npm:
+Install `react-image` with npm:
 
-```
-npm install react-image --save
+```sh
+npm install react-image
 ```
 
-2. To include the code globally from a cdn:
-
-```html
-<script src="https://unpkg.com/react-image/umd/index.js"></script>
-```
+The package is an ES module only. The version 4 UMD file is not available.
 
 ## Dependencies
 
-`react-image` has no external dependencies, aside from a version of `react` and `react-dom` which support hooks and `@babel/runtime`.
+`react-image` has no dependencies. You must use `react` and `react-dom` 19 or later.
 
 ## Documentation
 
-You can use the standalone component, documented below, or the `useImage` hook.
+You can use the `Img` component, or the `useImage` hook.
 
-### useImage():
+### useImage()
 
-The `useImage` hook allows for incorporating `react-image`'s logic in any component. When using the hook, the component can be wrapped in `<Suspense>` to keep it from rendering until the image is ready. Specify the `fallback` prop to show a spinner or any other component to the user while the browser is loading. The hook will throw an error if it fails to find any images. You can wrap your component with an [Error Boundary](https://reactjs.org/docs/code-splitting.html#error-boundaries) to catch this scenario and do/show something.
+The `useImage` hook adds the logic of `react-image` to your component. Put the component in a `<Suspense>` element. React shows the `fallback` until the image is ready. For example, show a spinner.
 
-Example usage:
+When no image loads, the hook throws an `ImageLoadError`. To catch it and show a different element, use an [error boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
 
-```js
-import React, {Suspense} from 'react'
+Example:
+
+```tsx
+import {Suspense} from 'react'
 import {useImage} from 'react-image'
 
 function MyImageComponent() {
@@ -52,56 +50,54 @@ function MyImageComponent() {
 
 export default function MyComponent() {
   return (
-    <Suspense>
+    <Suspense fallback={<span>Loading…</span>}>
       <MyImageComponent />
     </Suspense>
   )
 }
 ```
 
-### `useImage` API:
+### `useImage` API
 
-- `srcList`: a string or array of strings. `useImage` will try loading these one at a time and returns after the first one is successfully loaded
+- `srcList`: a Source, or a list of Sources. `useImage` tries them one at a time. It returns when the first Source loads. A Source is a URL, or a function that gives a URL. Refer to [Load an image with your code](#load-an-image-with-your-code).
+- `decode`: boolean. The default is `true`. Refer to [Decode before paint](#decode-before-paint).
+- `crossOrigin`: `'anonymous'` or `'use-credentials'`. Refer to [Loading images with a CORS policy](#loading-images-with-a-cors-policy).
 
-- `imgPromise`: a promise that accepts a url and returns a promise which resolves if the image is successfully loaded or rejects if the image doesn't load. You can inject an alternative implementation for advanced custom behaviour such as logging errors or dealing with servers that return an image with a 404 header
+**Returns:**
 
-- `useSuspense`: boolean. By default, `useImage` will tell React to suspend rendering until an image is downloaded. Suspense can be disabled by setting this to false.
+- `src`: the URL of the image that loaded.
 
-**returns:**
+`isLoading` and `error` are deprecated. `isLoading` is always `false`, and `error` is always `null`.
 
-- `src`: the resolved image address
-- `isLoading`: the currently loading status. Note: this is never true when using Suspense
-- `error`: any errors ecountered, if any
+### The `Img` component
 
-### Standalone component (legacy)
+Import `Img`:
 
-When possible, you should use the `useImage` hook. This provides for greater flexibility and provides support for React Suspense.
-
-Include `react-image` in your component:
-
-```js
+```tsx
 import {Img} from 'react-image'
 ```
 
-and set a source for the image:
+Then give a Source for the image:
 
-```js
+```tsx
 const myComponent = () => <Img src='https://www.example.com/foo.jpg' />
 ```
 
-will resolve to:
+The result is:
 
-```js
-<img src="https://www.example.com/foo.jpg">
+```html
+<img src="https://www.example.com/foo.jpg" />
 ```
 
-If the image cannot be loaded, **`<img>` will not be rendered**, preventing a "broken" image from showing.
+If the image does not load, `Img` **does not show the `<img>` element**. Thus, the page does not show a "broken" image.
 
-### Multiple fallback images:
+`Img` gives all other props to the `<img>` element, for example `alt`, `className`, `ref` and `onLoad`.
 
-When `src` is specified as an array, `react-image` will attempt to load all the images specified in the array, starting at the first and continuing until an image has been successfully loaded.
+### Multiple fallback images
 
-```js
+When `src` is a list, `Img` tries the images in order. It starts at the first image, and it stops when an image loads.
+
+```tsx
 const myComponent = () => (
   <Img
     src={['https://www.example.com/foo.jpg', 'https://www.example.com/bar.jpg']}
@@ -109,98 +105,125 @@ const myComponent = () => (
 )
 ```
 
-If an image has previously been attempted unsuccessfully, `react-image` will not retry loading it again until the page is reloaded.
+`react-image` keeps the result of each list until the page reloads. If a list did not load, `react-image` does not try it again.
 
-### Show a "spinner" or other element before the image is loaded:
+### Show a "spinner" or a different element before the image loads
 
-```js
+```tsx
 const myComponent = () => (
   <Img
     src={['https://www.example.com/foo.jpg', 'https://www.example.com/bar.jpg']}
-    loader={/*any valid react element */}
+    loader={/* any valid React element */}
   />
 )
 ```
 
-If an image was previously loaded successfully (since the last time the page was loaded), the loader will not be shown and the image will be rendered immediately instead.
+If the image loaded before (after the last page load), `Img` does not show the loader. It shows the image immediately.
 
-### Show a fallback element if none of the images could be loaded:
+On the server, `Img` renders the loader. The image loads in the browser, after hydration.
 
-```js
+### Show a fallback element if no image loads
+
+```tsx
 const myComponent = () => (
   <Img
     src={['https://www.example.com/foo.jpg', 'https://www.example.com/bar.jpg']}
-    unloader={/*any valid react element */}
+    unloader={/* any valid React element */}
   />
 )
 ```
-
-### NOTE:
-
-The following options only apply to the `<Img>` component, not to the `useImage` hook. When using the hook you can inject a custom image resolver with custom behaviour as required.
 
 ### Decode before paint
 
-By default and when supported by the browser, `react-image` uses [`Image.decode()`](https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-decode) to decode the image and only render it when it's fully ready to be painted. While this doesn't matter much for vector images (such as svg's) which are rendered immediately, decoding the image before painting prevents the browser from hanging or flashing while the image is decoded. If this behaviour is undesirable, it can be disabled by setting the `decode` prop to `false`:
+By default, `react-image` uses [`HTMLImageElement.decode()`](https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-decode). The browser decodes the image before `react-image` shows it. Thus, the browser does not stop or flash while it decodes the image. For vector images (for example, SVG), this is less important.
 
-```js
+To show the image before it is decoded, set `decode` to `false`. This option applies to `Img` and to `useImage`.
+
+```tsx
 const myComponent = () => (
-  <Img src={'https://www.example.com/foo.jpg'} decode={false} />
+  <Img src='https://www.example.com/foo.jpg' decode={false} />
 )
 ```
 
 ### Loading images with a CORS policy
 
-When loading images from another domain with a [CORS policy](https://developer.mozilla.org/en-US/docs/Web/HTML/CORS_settings_attributes), you may find you need to use the `crossorigin` attribute. For example:
+An image from a different domain can have a [CORS policy](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/crossorigin). Then you can need the `crossOrigin` prop. For example:
 
-```js
+```tsx
 const myComponent = () => (
-  <Img src={'https://www.example.com/foo.jpg'} crossorigin='anonymous' />
+  <Img src='https://www.example.com/foo.jpg' crossOrigin='anonymous' />
 )
 ```
 
+`Img` gives `crossOrigin` to the load and to the `<img>` element. `useImage` also has a `crossOrigin` option.
+
+### Load an image with your code
+
+A Source can be a function. Use a function when a URL is not sufficient, for example to send a header. The function gets an `AbortSignal`, and it returns a promise of a URL.
+
+```tsx
+async function privatePhoto({signal}: {signal: AbortSignal}) {
+  const response = await fetch('/api/photo', {signal})
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return URL.createObjectURL(await response.blob())
+}
+
+const myComponent = () => <Img src={privatePhoto} />
+```
+
+Make the function outside the component. A new function is a new Source, and it starts a new load. In version 4, the `imgPromise` option did this work.
+
 ### Animations and other advanced uses
 
-A wrapper element `container` can be used to facilitate higher level operations which are beyond the scope of this project. `container` takes a single property, `children` which is whatever is passed in by **React Image** (i.e. the final `<img>` or the loaders).
+To do more with the image, use the `container` prop. `container` gets the `<img>` element, and it returns the element to show.
 
-For example, to animate the display of the image (and animate out the loader) a wrapper can be set:
+For example, to animate the image when it shows:
 
-```js
+```tsx
 <Img
-  src={'https://www.example.com/foo.jpg'}
-  container={(children) => {
-    return <div className='foo'>{children}</div>
-  }}
+  src='https://www.example.com/foo.jpg'
+  container={(children) => <div className='foo'>{children}</div>}
 />
 ```
 
-By default, the loader and unloader components will also be wrapped by the `container` component. These can be set independently by passing a container via `loaderContainer` or `unloaderContainer`. To disable the loader or unloader from being wrapped, pass a noop to `loaderContainer` or `unloaderContainer` (like `unloaderContainer={img => img}`).
+`container` wraps only the `<img>` element. It does not wrap the loader or the unloader.
 
 ## Recipes
 
-### Delay rendering until element is visible (lazy rendering)
+### Render the image only when it is visible (lazy rendering)
 
-By definition, **React Image** will try loading images right away. This may be undesirable in some situations, such as when the page has many images. As with any react element, rendering can be delayed until the image is actually visible in the viewport using popular libraries such as [`react-visibility-sensor`](https://www.npmjs.com/package/react-visibility-sensor). Here is a quick sample (psudocode/untested!):
+**React Image** tries to load the images immediately. On a page with many images, this can be a problem. You can render `Img` only when it is visible in the viewport. To do this, use a library such as [`react-intersection-observer`](https://www.npmjs.com/package/react-intersection-observer). Here is an example (not tested):
 
-```js
+```tsx
 import {Img} from 'react-image'
-import VisibilitySensor from 'react-visibility-sensor'
+import {InView} from 'react-intersection-observer'
 
-const myComponent = () =>
-  <VisibilitySensor>
-    <Img src='https://www.example.com/foo.jpg'>
-  </VisibilitySensor>
+const myComponent = () => (
+  <InView triggerOnce>
+    {({inView, ref}) => (
+      <div ref={ref}>
+        {inView && <Img src='https://www.example.com/foo.jpg' />}
+      </div>
+    )}
+  </InView>
+)
 ```
 
-Note: it is not necessary to use **React Image** to prevent loading of images past "the fold" (i.e. not currently visible in the window). Instead just use the native HTML `<img>` element and the `loading="lazy"` prop. See more [here](https://addyosmani.com/blog/lazy-loading/).
+Note: to load the images below the visible part of the page later, **React Image** is not necessary. Use the usual HTML `<img>` element and `loading="lazy"`. Refer to [Lazy loading](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading).
 
 ### Animate image loading
 
-see above
+Refer to [Animations and other advanced uses](#animations-and-other-advanced-uses).
+
+## More documentation
+
+- The guides and the API reference are in [`packages/site/src/content/docs`](https://github.com/mbrevda/react-image/tree/master/packages/site/src/content/docs).
+- To upgrade from version 4, refer to [UPGRADE.md](https://github.com/mbrevda/react-image/blob/master/packages/react-image/UPGRADE.md).
+- To contribute, refer to [CONTRIBUTING.md](https://github.com/mbrevda/react-image/blob/master/CONTRIBUTING.md).
 
 ## License
 
-`react-image` is available under the MIT License
+`react-image` is available under the MIT License.
 
 ## BrowserStack
 
