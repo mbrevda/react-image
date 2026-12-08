@@ -1,8 +1,6 @@
+import {describe, test} from 'node:test'
 import {RuleTester} from 'vite-plus/lint/plugins-dev'
-import {describe, test} from 'vite-plus/test'
-// The plugin is outside `src`, so it has no package import.
-// oxlint-disable-next-line eslint/no-restricted-imports
-import plugin from './oxlintPluginBraces.ts'
+import plugin from '#dev/oxlintPluginBraces.ts'
 
 RuleTester.describe = describe
 RuleTester.it = test

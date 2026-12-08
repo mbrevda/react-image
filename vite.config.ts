@@ -1,19 +1,37 @@
-import {defineConfig} from 'vite-plus'
+import {argosVitestPlugin} from '@argos-ci/storybook/vitest-plugin'
+import {storybookTest} from '@storybook/addon-vitest/vitest-plugin'
+import {type UserConfig, defineConfig} from 'vite-plus'
 import {playwright} from 'vite-plus/test/browser-playwright'
 
-declare const process: {env: Record<string, string | undefined>}
+declare const process: {argv: string[]; env: Record<string, string | undefined>}
+
+type BrowserConfig = NonNullable<NonNullable<UserConfig['test']>['browser']>
 
 // To use a Chrome that is installed, set CHROME_PATH. Then Playwright does not
-// need its own Chromium.
+// need its own Chromium. The flags make text the same on each computer.
 const chromium = {
-  browser: 'chromium',
-  provider: playwright({
-    launchOptions: {executablePath: process.env.CHROME_PATH},
-  }),
-} as const
+  launchOptions: {
+    args: ['--disable-lcd-text', '--font-render-hinting=none'],
+    executablePath: process.env.CHROME_PATH,
+  },
+}
+
+// The browser tests run in each of these browsers. Each project needs its own
+// instance names.
+function browsers(project: string): BrowserConfig {
+  return {
+    enabled: true,
+    headless: true,
+    instances: (['chromium', 'firefox', 'webkit'] as const).map((browser) => ({
+      browser,
+      name: `${project} (${browser})`,
+      provider: playwright(browser === 'chromium' ? chromium : {}),
+    })),
+    provider: playwright(),
+  }
+}
 
 export default defineConfig({
-  build: {outDir: 'dist/dev'},
   fmt: {
     bracketSpacing: false,
     embeddedLanguageFormatting: 'auto',
@@ -49,11 +67,10 @@ export default defineConfig({
       style: 'error',
     },
     env: {browser: true, builtin: true},
-    // dev/App.tsx is the old demo page. The Storybook change removes it.
-    ignorePatterns: ['dist/**', 'dev/public/**', 'dev/App.tsx'],
+    ignorePatterns: ['dist/**', 'dev/public/**', 'storybook-static/**'],
     // The brace policy is in a local plugin, not in `eslint/curly`. See
-    // oxlintPluginBraces.ts. The oxlint JS plugin API is alpha.
-    jsPlugins: ['./oxlintPluginBraces.ts'],
+    // dev/oxlintPluginBraces.ts. The oxlint JS plugin API is alpha.
+    jsPlugins: ['./dev/oxlintPluginBraces.ts'],
     options: {
       reportUnusedDisableDirectives: 'error',
       respectEslintDisableDirectives: false,
@@ -61,9 +78,9 @@ export default defineConfig({
       typeCheck: true,
     },
     overrides: [
-      // Only the config files and their tests run in Node.
+      // Only the config files and the Node tests run in Node.
       {
-        files: ['vite.config.ts', 'oxlintPluginBraces*.ts'],
+        files: ['vite.config.ts', 'dev/oxlintPluginBraces.ts', 'tests/node/**'],
         rules: {'import/no-nodejs-modules': 'off'},
       },
       {
@@ -76,8 +93,17 @@ export default defineConfig({
       },
       {files: ['**/*.d.ts'], rules: {'import/unambiguous': 'off'}},
       {
-        files: ['src/**/*.test.{ts,tsx}', 'oxlintPluginBraces.test.ts'],
-        plugins: ['vitest'],
+        // Storybook finds the stories and the config by their file names.
+        files: ['tests/cases/**/*.stories.tsx', 'dev/storybook/**'],
+        rules: {
+          'unicorn/filename-case': [
+            'error',
+            {cases: {camelCase: true, pascalCase: true}},
+          ],
+        },
+      },
+      {
+        files: ['tests/**/*.test.{ts,tsx}'],
         rules: {
           'eslint/no-empty-function': 'off',
           // A test file has the name of the module that it tests.
@@ -85,6 +111,19 @@ export default defineConfig({
             'error',
             {cases: {camelCase: true, pascalCase: true}},
           ],
+        },
+      },
+      // `test` and `describe` from `node:test` give a promise. The runner
+      // waits for each test, thus the tests do not wait for these promises.
+      {
+        files: ['tests/node/**'],
+        rules: {'typescript/no-floating-promises': 'off'},
+      },
+      // The Node tests use `node:test`. Vitest runs the other tests.
+      {
+        files: ['tests/browser/**', 'tests/cases/**/*.test.ts'],
+        plugins: ['vitest'],
+        rules: {
           // Tests use `test`, also in `describe`, and string titles.
           'vitest/consistent-test-it': 'off',
           // Tests import `test` and `expect` from 'vite-plus/test'.
@@ -210,26 +249,27 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          environment: 'node',
-          exclude: ['src/**/*.browser.test.{ts,tsx}'],
-          include: ['src/**/*.test.{ts,tsx}', 'oxlintPluginBraces.test.ts'],
-          name: 'node',
-        },
-      },
-      {
-        extends: true,
-        test: {
-          browser: {
-            enabled: true,
-            headless: true,
-            instances: [chromium],
-            provider: playwright(),
-          },
-          include: ['src/**/*.browser.test.{ts,tsx}'],
+          browser: browsers('browser'),
+          include: ['tests/browser/**/*.test.{ts,tsx}'],
           name: 'browser',
         },
       },
+      // Each story is also a test. Its `play` function has the assertions.
+      // After each story, Argos makes a screenshot in screenshots/. In CI,
+      // Argos compares the screenshots with the screenshots of the base branch.
+      {
+        extends: true,
+        plugins: [
+          storybookTest({configDir: 'dev/storybook'}),
+          argosVitestPlugin({uploadToArgos: process.env.CI === 'true'}),
+        ],
+        test: {browser: browsers('storybook'), name: 'storybook'},
+      },
     ],
-    setupFiles: ['./vitest.setup.ts'],
+    // The Storybook plugin sets the project root to dev/. Thus, use an
+    // absolute path.
+    setupFiles: [
+      decodeURIComponent(new URL('tests/setup.ts', import.meta.url).pathname),
+    ],
   },
 })

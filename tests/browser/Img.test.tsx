@@ -4,10 +4,10 @@ import {renderToString} from 'react-dom/server'
 import {expect, test, vi} from 'vite-plus/test'
 import {page} from 'vite-plus/test/browser'
 import {render} from 'vitest-browser-react'
-import {ErrorBoundary} from '#dev/ErrorBoundary.tsx'
 import {Img} from '#src/index.ts'
-import hideConsoleError from '#src/test-fixtures/hideConsoleError.ts'
-import red from '#src/test-fixtures/red.ts'
+import {ErrorBoundary} from '#tests/fixtures/ErrorBoundary.tsx'
+import hideConsoleError from '#tests/fixtures/hideConsoleError.ts'
+import red from '#tests/fixtures/red.ts'
 
 test('img shows the image after it loads', async () => {
   const screen = await render(

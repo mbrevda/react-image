@@ -13,3 +13,6 @@ tags
 jsSrc/
 .vite-hooks/_
 .vitest/
+# Argos makes these screenshots. Refer to CONTRIBUTING.md.
+screenshots/
+storybook-static/

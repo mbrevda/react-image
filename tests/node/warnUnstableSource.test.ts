@@ -1,4 +1,5 @@
-import {expect, test, vi} from 'vite-plus/test'
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
 import type {
   CommitHistory,
   checkCommit,
@@ -6,22 +7,27 @@ import type {
   trackLoad,
 } from '#src/warnUnstableSource.ts'
 
-// Each test gets a new copy of the module, because the module keeps state.
+let copy = 0
+
+// Each test gets a new copy of the module, because the module keeps state. A
+// different query in the URL makes a new copy.
 async function freshModule(): Promise<{
   checkCommit: typeof checkCommit
   markRead: typeof markRead
   trackLoad: typeof trackLoad
 }> {
-  vi.resetModules()
-  return import('#src/warnUnstableSource.ts')
+  copy += 1
+  const moduleUrl = new URL('../../src/warnUnstableSource.ts', import.meta.url)
+  moduleUrl.search = String(copy)
+  return import(moduleUrl.href)
 }
 
 // Makes a new function with the same code each time, as a render does.
 const makeSource = (): (() => Promise<string>) => async () => 'a.png'
 
-test('a loop of unread loads with new functions warns one time', async () => {
+test('a loop of unread loads with new functions warns one time', async (t) => {
   const {trackLoad} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
 
   for (let loop = 0; loop < 6; loop += 1) {
     const load = Promise.resolve()
@@ -30,25 +36,25 @@ test('a loop of unread loads with new functions warns one time', async () => {
     await load
   }
 
-  expect(warn).toHaveBeenCalledOnce()
-  expect(String(warn.mock.calls[0])).toContain('changes on each render')
+  assert.equal(warn.mock.callCount(), 1)
+  assert.match(String(warn.mock.calls[0]?.arguments), /changes on each render/u)
 })
 
-test('loads that start at the same time do not warn', async () => {
+test('loads that start at the same time do not warn', async (t) => {
   const {trackLoad} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   // A load that never settles.
   // oxlint-disable-next-line promise/avoid-new
   const pending = new Promise(() => {})
 
   for (let index = 0; index < 10; index += 1) trackLoad([makeSource()], pending)
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
-test('loads that a component reads do not warn', async () => {
+test('loads that a component reads do not warn', async (t) => {
   const {markRead, trackLoad} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
 
   for (let loop = 0; loop < 6; loop += 1) {
     const load = Promise.resolve()
@@ -58,12 +64,12 @@ test('loads that a component reads do not warn', async () => {
     markRead(load)
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
-test('the same function with a different URL does not warn', async () => {
+test('the same function with a different URL does not warn', async (t) => {
   const {trackLoad} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   const source = makeSource()
 
   for (let loop = 0; loop < 6; loop += 1) {
@@ -73,14 +79,14 @@ test('the same function with a different URL does not warn', async () => {
     await load
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
-test('loops with long gaps between them do not warn', async () => {
+test('loops with long gaps between them do not warn', async (t) => {
   const {trackLoad} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   let now = 0
-  using _now = vi.spyOn(Date, 'now').mockImplementation(() => now)
+  t.mock.method(Date, 'now', () => now)
 
   // Each round has one loop. The next round starts much later.
   for (let round = 0; round < 6; round += 1) {
@@ -93,12 +99,12 @@ test('loops with long gaps between them do not warn', async () => {
     }
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
-test('bound functions do not warn', async () => {
+test('bound functions do not warn', async (t) => {
   const {trackLoad} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
 
   for (let loop = 0; loop < 6; loop += 1) {
     const load = Promise.resolve()
@@ -107,27 +113,27 @@ test('bound functions do not warn', async () => {
     await load
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
 const newHistory = (): CommitHistory => ({changedAt: 0, count: 0, sources: []})
 
-test('fast commits with new functions warn one time', async () => {
+test('fast commits with new functions warn one time', async (t) => {
   const {checkCommit} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   const history = newHistory()
 
   for (let commit = 0; commit < 6; commit += 1) {
     checkCommit(history, [makeSource()])
   }
 
-  expect(warn).toHaveBeenCalledOnce()
-  expect(history.sources).toStrictEqual([])
+  assert.equal(warn.mock.callCount(), 1)
+  assert.deepEqual(history.sources, [])
 })
 
-test('a commit with the same function resets the count', async () => {
+test('a commit with the same function resets the count', async (t) => {
   const {checkCommit} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   const history = newHistory()
 
   for (let commit = 0; commit < 6; commit += 1) {
@@ -136,14 +142,14 @@ test('a commit with the same function resets the count', async () => {
     checkCommit(history, [source])
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
-test('slow commits with new functions do not warn', async () => {
+test('slow commits with new functions do not warn', async (t) => {
   const {checkCommit} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   let now = 0
-  using _now = vi.spyOn(Date, 'now').mockImplementation(() => now)
+  t.mock.method(Date, 'now', () => now)
   const history = newHistory()
 
   // For example, `useCallback` with a new id each few seconds.
@@ -152,17 +158,17 @@ test('slow commits with new functions do not warn', async () => {
     now += 5000
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })
 
-test('commits with bound functions do not warn', async () => {
+test('commits with bound functions do not warn', async (t) => {
   const {checkCommit} = await freshModule()
-  using warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = t.mock.method(console, 'warn', () => {})
   const history = newHistory()
 
   for (let commit = 0; commit < 6; commit += 1) {
     checkCommit(history, [makeSource().bind(undefined)])
   }
 
-  expect(warn).not.toHaveBeenCalled()
+  assert.equal(warn.mock.callCount(), 0)
 })

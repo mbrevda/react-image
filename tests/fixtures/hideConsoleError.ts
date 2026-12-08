@@ -3,7 +3,7 @@ import {vi} from 'vite-plus/test'
 /**
  * Hides each console error that holds `text`. React writes a caught error to
  * the console, and some tests expect this error. All other errors still go to
- * the console and to the check in `vitest.setup.ts`.
+ * the console and to the check in `tests/setup.ts`.
  */
 export default function hideConsoleError(text: string): Disposable {
   const write = console.error
