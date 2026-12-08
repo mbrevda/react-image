@@ -35,29 +35,6 @@ test('useImage on the server throws, and React sends the fallback', async () => 
   expect(String(errors[0])).toContain('images load only in the browser')
 })
 
-test('img with useSuspense on the server sends the Suspense fallback', async () => {
-  const load = vi.fn(async () => 'a.png')
-  const errors: unknown[] = []
-
-  const stream = await renderToReadableStream(
-    <Suspense fallback={<span>loading</span>}>
-      <Img src={[load, 'img.png']} alt='' useSuspense />
-    </Suspense>,
-    {
-      onError: (error) => {
-        errors.push(error)
-      },
-    },
-  )
-  await stream.allReady
-  const html = await new Response(stream).text()
-
-  expect(html).toContain('loading')
-  expect(html).not.toContain('<img')
-  expect(load).not.toHaveBeenCalled()
-  expect(String(errors[0])).toContain('images load only in the browser')
-})
-
 test('img on the server renders the Loader and starts no load', () => {
   const load = vi.fn(async () => 'a.png')
 

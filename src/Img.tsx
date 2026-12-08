@@ -1,120 +1,96 @@
 import {
-  type DetailedHTMLProps,
-  type ForwardRefExoticComponent,
-  type ForwardedRef,
-  type ImgHTMLAttributes,
-  type JSX,
+  type ComponentPropsWithRef,
   type ReactNode,
-  type Ref,
-  type RefAttributes,
   Suspense,
-  forwardRef,
+  useEffect,
+  useRef,
 } from 'react'
-import type {useImageProps} from '#src/useImage.ts'
+import {type Source, cacheKey, normalizeSources} from '#src/cache.ts'
+import isDevelopment from '#src/isDevelopment.ts'
 import useIsClient from '#src/useIsClient.ts'
 import useLoadResult from '#src/useLoadResult.ts'
+import {type CommitHistory, checkCommit} from '#src/warnUnstableSource.ts'
 
-const passthroughContainer = (x: ReactNode): JSX.Element => <>{x}</>
+const passthroughContainer = (children: ReactNode): ReactNode => children
+
+type ImgProps = Omit<ComponentPropsWithRef<'img'>, 'src'> & {
+  /** A Source, or a list of Sources to try in order. */
+  src: Source | readonly Source[]
+  /** Shows while the Sources load. */
+  loader?: ReactNode
+  /** Shows when no Source loads. */
+  unloader?: ReactNode
+  /** Decodes the image before it shows. The default is `true`. */
+  decode?: boolean
+  /** Wraps the loaded `<img>`. */
+  container?: (children: ReactNode) => ReactNode
+}
 
 type ImgContentProps = Required<
-  Pick<
+  Pick<ImgProps, 'container' | 'decode' | 'src' | 'unloader'>
+> & {
+  imgProps: Omit<
     ImgProps,
-    'container' | 'decode' | 'unloader' | 'unloaderContainer' | 'useSuspense'
+    'container' | 'decode' | 'loader' | 'src' | 'unloader'
   >
-> &
-  Pick<ImgProps, 'crossorigin' | 'src'> & {
-    imgProps: ImgHTMLAttributes<HTMLImageElement>
-    ref: Ref<HTMLImageElement>
-  }
+}
 
-/** Suspends while the Source list loads, then shows the image or the
+/** Suspends while the Sources load. Then it shows the image or the
  * Unloader. */
 function ImgContent({
   src: srcList,
   decode,
-  crossorigin,
   container,
   unloader,
-  unloaderContainer,
-  useSuspense,
   imgProps,
-  ref,
-}: ImgContentProps): JSX.Element {
-  const result = useLoadResult({crossOrigin: crossorigin, decode, srcList})
+}: ImgContentProps): ReactNode {
+  const {crossOrigin} = imgProps
+  const result = useLoadResult({crossOrigin, decode, srcList})
 
-  // Show the image when it is loaded.
-  if (result.status === 'loaded') {
-    return container(<img src={result.src} {...imgProps} ref={ref} />)
-  }
+  // A Load failure is an expected result. Show the Unloader.
+  if (result.status === 'failed') return unloader
 
-  // With `useSuspense`, a Load failure goes to the error boundary.
-  if (useSuspense) throw result.error
-
-  // Show the Unloader when no Source loads.
-  return unloaderContainer(unloader)
+  return container(<img {...imgProps} src={result.src} />)
 }
 
-function Img(
-  {
-    decode = true,
-    src,
-    loader = null,
-    unloader = null,
-    container = passthroughContainer,
-    loaderContainer = passthroughContainer,
-    unloaderContainer = passthroughContainer,
-    crossorigin,
-    useSuspense = false,
-    ...imgProps // Img gives all other props to the <img> element.
-  }: ImgProps,
-  ref: ForwardedRef<HTMLImageElement>,
-): JSX.Element | null {
+/**
+ * Shows an image from the first Source that loads. It shows the Loader while
+ * the Sources load, and the Unloader when no Source loads.
+ */
+export default function Img({
+  src,
+  loader = null,
+  unloader = null,
+  decode = true,
+  container = passthroughContainer,
+  ...imgProps // Img gives all other props, and `ref`, to the <img> element.
+}: ImgProps): ReactNode {
   const isClient = useIsClient()
+  const sources = normalizeSources(src)
+
+  // In development, warn when each commit has a new function Source.
+  const history = useRef<CommitHistory>({changedAt: 0, count: 0, sources: []})
+  useEffect(() => {
+    if (isDevelopment()) checkCommit(history.current, sources)
+  })
 
   // The server and the first browser render show the Loader. Nothing loads.
-  // With `useSuspense`, the content throws on the server, and the Suspense
-  // boundary of the app shows its fallback.
-  if (!isClient && !useSuspense) return loaderContainer(loader)
+  if (!isClient) return loader
 
-  const content = (
-    <ImgContent
-      container={container}
-      crossorigin={crossorigin}
-      decode={decode}
-      imgProps={imgProps}
-      ref={ref}
-      src={src}
-      unloader={unloader}
-      unloaderContainer={unloaderContainer}
-      useSuspense={useSuspense}
-    />
+  // The key changes with the Source list. Thus, when `src` changes, the
+  // Loader shows, also in a transition.
+  const key = cacheKey(sources, {crossOrigin: imgProps.crossOrigin, decode})
+  return (
+    <Suspense key={key} fallback={loader}>
+      <ImgContent
+        container={container}
+        decode={decode}
+        imgProps={imgProps}
+        src={src}
+        unloader={unloader}
+      />
+    </Suspense>
   )
-
-  // With `useSuspense`, the Suspense boundary of the caller shows a fallback.
-  if (useSuspense) return content
-
-  // Show the Loader while a Source is loading.
-  return <Suspense fallback={loaderContainer(loader)}>{content}</Suspense>
 }
 
-const ForwardedImg: ForwardRefExoticComponent<
-  ImgProps & RefAttributes<HTMLImageElement>
-> = forwardRef<HTMLImageElement, ImgProps>(Img)
-
-export default ForwardedImg
-
-export type ImgProps = Omit<
-  DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>,
-  'src'
-> &
-  Omit<useImageProps, 'srcList' | 'crossOrigin'> & {
-    src: useImageProps['srcList'] // The same type, with a different name.
-    loader?: JSX.Element | null
-    unloader?: JSX.Element | null
-    decode?: boolean
-    crossorigin?: ImgHTMLAttributes<HTMLImageElement>['crossOrigin']
-    container?: (children: ReactNode) => JSX.Element
-    loaderContainer?: (children: ReactNode) => JSX.Element
-    unloaderContainer?: (children: ReactNode) => JSX.Element
-    useSuspense?: boolean
-  }
+export type {ImgProps}
