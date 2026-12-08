@@ -1,6 +1,6 @@
 import {describe, test} from 'node:test'
 import {RuleTester} from 'vite-plus/lint/plugins-dev'
-import plugin from '#dev/oxlintPluginBraces.ts'
+import plugin from '#src/index.ts'
 
 RuleTester.describe = describe
 RuleTester.it = test

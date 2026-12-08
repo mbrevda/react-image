@@ -14,6 +14,6 @@
     "allowImportingTsExtensions": true,
     "types": ["vite-plus/client"]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["dist", "node_modules", "site", "storybook-static", "tests/node"]
+  "include": ["*.ts"],
+  "exclude": []
 }

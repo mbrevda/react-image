@@ -24,3 +24,5 @@ storybook-static/
 .agents/skills/
 .claude/skills/
 skills-lock.json
+# Storybook writes this log when it fails.
+debug-storybook.log

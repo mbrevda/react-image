@@ -1,0 +1,12 @@
+{
+  "name": "oxlint-plugin-braces",
+  "private": true,
+  "description": "The oxlint rules for braces in this repository.",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

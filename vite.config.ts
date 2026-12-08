@@ -1,42 +1,16 @@
-import {argosVitestPlugin} from '@argos-ci/storybook/vitest-plugin'
-import {storybookTest} from '@storybook/addon-vitest/vitest-plugin'
-import {type UserConfig, defineConfig} from 'vite-plus'
-import {playwright} from 'vite-plus/test/browser-playwright'
+import {defineConfig} from 'vite-plus'
 
-declare const process: {argv: string[]; env: Record<string, string | undefined>}
-
-type BrowserConfig = NonNullable<NonNullable<UserConfig['test']>['browser']>
-
-// To use a Chrome that is installed, set CHROME_PATH. Then Playwright does not
-// need its own Chromium. The flags make text the same on each computer.
-const chromium = {
-  launchOptions: {
-    args: ['--disable-lcd-text', '--font-render-hinting=none'],
-    executablePath: process.env.CHROME_PATH,
-  },
-}
-
-// The browser tests run in each of these browsers. Each project needs its own
-// instance names.
-function browsers(project: string): BrowserConfig {
-  return {
-    enabled: true,
-    headless: true,
-    instances: (['chromium', 'firefox', 'webkit'] as const).map((browser) => ({
-      browser,
-      name: `${project} (${browser})`,
-      provider: playwright(browser === 'chromium' ? chromium : {}),
-    })),
-    provider: playwright(),
-  }
-}
-
+// The format and lint settings for all packages. The settings for the
+// library build and the tests are in packages/react-image/vite.config.ts.
 export default defineConfig({
   fmt: {
     bracketSpacing: false,
     embeddedLanguageFormatting: 'auto',
     // Pullfrog owns this file. CHANGELOG.md is written by release tooling.
-    ignorePatterns: ['.github/workflows/pullfrog.yml', 'CHANGELOG.md'],
+    ignorePatterns: [
+      '.github/workflows/pullfrog.yml',
+      'packages/react-image/CHANGELOG.md',
+    ],
     jsxSingleQuote: true,
     objectWrap: 'collapse',
     printWidth: 80,
@@ -67,10 +41,14 @@ export default defineConfig({
       style: 'error',
     },
     env: {browser: true, builtin: true},
-    ignorePatterns: ['dist/**', 'dev/public/**', 'storybook-static/**'],
+    ignorePatterns: [
+      '**/dist/**',
+      'packages/react-image/dev/public/**',
+      'storybook-static/**',
+    ],
     // The brace policy is in a local plugin, not in `eslint/curly`. See
-    // dev/oxlintPluginBraces.ts. The oxlint JS plugin API is alpha.
-    jsPlugins: ['./dev/oxlintPluginBraces.ts'],
+    // packages/oxlint-plugin-braces. The oxlint JS plugin API is alpha.
+    jsPlugins: ['./packages/oxlint-plugin-braces/src/index.ts'],
     options: {
       reportUnusedDisableDirectives: 'error',
       respectEslintDisableDirectives: false,
@@ -80,7 +58,11 @@ export default defineConfig({
     overrides: [
       // Only the config files and the Node tests run in Node.
       {
-        files: ['vite.config.ts', 'dev/oxlintPluginBraces.ts', 'tests/node/**'],
+        files: [
+          '**/vite.config.ts',
+          'packages/oxlint-plugin-braces/**',
+          'packages/*/tests/node/**',
+        ],
         rules: {'import/no-nodejs-modules': 'off'},
       },
       {
@@ -94,7 +76,10 @@ export default defineConfig({
       {files: ['**/*.d.ts'], rules: {'import/unambiguous': 'off'}},
       {
         // Storybook finds the stories and the config by their file names.
-        files: ['tests/cases/**/*.stories.tsx', 'dev/storybook/**'],
+        files: [
+          'packages/react-image/tests/cases/**/*.stories.tsx',
+          'packages/react-image/dev/storybook/**',
+        ],
         rules: {
           'unicorn/filename-case': [
             'error',
@@ -103,7 +88,7 @@ export default defineConfig({
         },
       },
       {
-        files: ['tests/**/*.test.{ts,tsx}'],
+        files: ['packages/*/tests/**/*.test.{ts,tsx}'],
         rules: {
           'eslint/no-empty-function': 'off',
           // A test file has the name of the module that it tests.
@@ -116,12 +101,15 @@ export default defineConfig({
       // `test` and `describe` from `node:test` give a promise. The runner
       // waits for each test, thus the tests do not wait for these promises.
       {
-        files: ['tests/node/**'],
+        files: ['packages/*/tests/node/**'],
         rules: {'typescript/no-floating-promises': 'off'},
       },
       // The Node tests use `node:test`. Vitest runs the other tests.
       {
-        files: ['tests/browser/**', 'tests/cases/**/*.test.ts'],
+        files: [
+          'packages/react-image/tests/browser/**',
+          'packages/react-image/tests/cases/**/*.test.ts',
+        ],
         plugins: ['vitest'],
         rules: {
           // Tests use `test`, also in `describe`, and string titles.
@@ -218,62 +206,9 @@ export default defineConfig({
       'unicorn/switch-case-braces': ['error', 'avoid'],
     },
   },
-  // The browser tests use these entries. Without this list, Vite optimizes
-  // them during a test run and loads React two times.
-  optimizeDeps: {
-    include: [
-      'react',
-      'react/jsx-dev-runtime',
-      'react-dom/client',
-      'react-dom/server',
-    ],
-  },
-  pack: {
-    attw: {level: 'error', profile: 'esm-only'},
-    // The package is a client module for React Server Components.
-    banner: {js: "'use client'"},
-    dts: true,
-    entry: ['src/index.ts'],
-    exports: true,
-    format: ['esm'],
-    outDir: 'dist/lib',
-    platform: 'neutral',
-    // `strict` makes publint warnings fail the build.
-    publint: {level: 'suggestion', strict: true},
-    tsconfig: 'tsconfig.lib.json',
-  },
-  publicDir: 'dev/public',
   staged: {
     '*': 'vp check --fix',
     // The prose check prints findings without stopping the commit.
     '*.{md,ts,tsx}': 'sh dev/lintProse.sh --no-exit',
-  },
-  test: {
-    projects: [
-      {
-        extends: true,
-        test: {
-          browser: browsers('browser'),
-          include: ['tests/browser/**/*.test.{ts,tsx}'],
-          name: 'browser',
-        },
-      },
-      // Each story is also a test. Its `play` function has the assertions.
-      // After each story, Argos makes a screenshot in screenshots/. In CI,
-      // Argos compares the screenshots with the screenshots of the base branch.
-      {
-        extends: true,
-        plugins: [
-          storybookTest({configDir: 'dev/storybook'}),
-          argosVitestPlugin({uploadToArgos: process.env.CI === 'true'}),
-        ],
-        test: {browser: browsers('storybook'), name: 'storybook'},
-      },
-    ],
-    // The Storybook plugin sets the project root to dev/. Thus, use an
-    // absolute path.
-    setupFiles: [
-      decodeURIComponent(new URL('tests/setup.ts', import.meta.url).pathname),
-    ],
   },
 })
