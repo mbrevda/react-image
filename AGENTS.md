@@ -2,9 +2,9 @@
 
 ## Domain language
 
-Read `GLOSSARY.md` before you write code, docs or comments. Use its terms, with the same capital letters. When a term changes, update `GLOSSARY.md` in the same change.
+Read `packages/agent-docs/GLOSSARY.md` before you write code, docs or comments. Use its terms, with the same capital letters. When a term changes, update the glossary in the same change.
 
-The decision records are in `docs/adr`. Read the related record before you change the behavior that it explains. Write a new record only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off.
+The decision records are in `packages/agent-docs/adr`. Read the related record before you change the behavior that it explains. Write a new record only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off.
 
 ## Simplified Technical English
 
@@ -19,7 +19,7 @@ Write all text that you commit or post in [ASD-STE100](https://www.asd-ste100.or
 
 Before you push, run the checks in `CONTRIBUTING.md`: `npx vp check`, `npm test` and `npm run build`. All of them must pass.
 
-`vp pack` writes the `exports` map to `package.json`. Commit that change. CI fails when the committed file is different.
+`vp pack` builds the published package in `dist/react-image`. Git ignores this folder. Pack and publish only from it.
 
 ## Your computer
 

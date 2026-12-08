@@ -16,3 +16,5 @@ jsSrc/
 # Argos makes these screenshots. Refer to CONTRIBUTING.md.
 screenshots/
 storybook-static/
+# Storybook writes this log when it fails.
+debug-storybook.log

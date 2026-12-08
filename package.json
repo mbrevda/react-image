@@ -1,86 +1,24 @@
 {
-  "name": "react-image",
-  "version": "4.1.0",
-  "description": "React Image is an <img> tag replacement for react, featuring preloader and multiple image fallback support",
-  "keywords": [
-    "fallback",
-    "image",
-    "image fade",
-    "image transition",
-    "img",
-    "loader",
-    "placeholder",
-    "placeholders",
-    "react image",
-    "react image fade",
-    "react image fallback",
-    "react image loader",
-    "react image preloader",
-    "react image transition",
-    "react images",
-    "react img multi",
-    "react-image",
-    "react-img-multi",
-    "reactjs"
-  ],
-  "homepage": "https://github.com/mbrevda/react-image#readme",
-  "bugs": {
-    "url": "https://github.com/mbrevda/react-image/issues"
-  },
-  "license": "MIT",
-  "author": "mbrevda@gmail.com",
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/mbrevda/react-image.git"
-  },
-  "files": [
-    "dist/lib",
-    "CHANGELOG.md",
-    "UPGRADE.md"
+  "name": "react-image-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
   ],
   "type": "module",
-  "sideEffects": false,
-  "imports": {
-    "#src/*": "./src/*",
-    "#tests/*": "./tests/*",
-    "#dev/*": "./dev/*"
-  },
-  "exports": {
-    ".": "./dist/lib/index.js",
-    "./package.json": "./package.json"
-  },
   "scripts": {
-    "dev": "storybook dev -c dev/storybook --port 6006 --no-open",
-    "build": "vp pack && storybook build -c dev/storybook --output-dir dist/site/cases --quiet",
+    "dev": "storybook dev -c packages/react-image/dev/storybook --port 6006 --no-open",
+    "build": "npm run build:lib && storybook build -c packages/react-image/dev/storybook --output-dir dist/site/cases --quiet",
+    "build:lib": "vp pack",
     "test": "npm run test:node && vp test",
-    "test:node": "node --import vite-plus/register --test \"tests/node/**/*.test.{ts,tsx}\"",
-    "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false",
+    "test:node": "node --import vite-plus/register --test \"packages/*/tests/node/**/*.test.{ts,tsx}\"",
     "check": "vp check",
     "check:fix": "vp check --fix",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {
-    "@arethetypeswrong/core": "0.18.5",
-    "@argos-ci/storybook": "7.1.2",
-    "@storybook/addon-vitest": "10.6.8",
-    "@storybook/react-vite": "10.6.8",
     "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "@vitest/browser-playwright": "5.1.2",
-    "playwright": "1.65.2",
-    "publint": "0.3.25",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "semver": "7.8.4",
-    "storybook": "10.6.8",
     "typescript": "7.0.2",
-    "vite-plus": "1.9.0",
-    "vitest-browser-react": "2.3.0"
-  },
-  "peerDependencies": {
-    "react": ">=19",
-    "react-dom": ">=19"
+    "vite-plus": "1.9.0"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
