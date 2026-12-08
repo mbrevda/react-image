@@ -49,22 +49,24 @@ jobs:
       # the first line is the 'use client' directive.
       - name: check the built package
         run: |
-          test "$(head -n 1 dist/lib/index.js)" = "'use client'"
+          test "$(head -n 1 packages/react-image/dist/lib/index.js)" = "'use client'"
           node --input-type=module -e "const m = await import('react-image'); if (!m.Img) process.exit(1)"
 
       # `vp pack` writes the `exports` map to package.json. The committed file
       # must already be correct, because npm publishes the committed file.
       - name: check that package.json is up to date
-        run: git diff --exit-code package.json
+        run: git diff --exit-code packages/react-image/package.json
 
       - name: build package
-        run: npm version --no-git-tag-version 0.0.0-${{ github.sha }} && npm pack
+        run: |
+          npm version --no-git-tag-version -w react-image 0.0.0-${{ github.sha }}
+          npm pack -w react-image
 
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build
-          path: dist
+          path: dist/site
 
       - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -108,7 +110,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build
-          path: dist
+          path: dist/site
 
       - name: Setup env vars
         run: |
@@ -155,16 +157,15 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
-      - name: download build artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: build
-          path: dist
+      # The build artifact has only the test cases. Thus, build the package
+      # again.
+      - name: build the package
+        run: npm run build:lib
 
       - name: check if package is newer than the published version
         id: checkPublish
-        run: echo "shouldPublish=$(npm run -s isNewerThanPublished)" >> "$GITHUB_OUTPUT"
+        run: echo "shouldPublish=$(npm run -s isNewerThanPublished -w react-image)" >> "$GITHUB_OUTPUT"
 
       - name: publish release package if needed
         if: steps.checkPublish.outputs.shouldPublish == 'true'
-        run: npm publish
+        run: npm publish -w react-image

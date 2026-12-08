@@ -27,9 +27,19 @@ This repository uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 
 2. Install the test browsers one time: `npx playwright install chromium firefox webkit`. Or, to use a Chrome that is installed, set `CHROME_PATH` to the Chrome program, and install only `firefox webkit`. On macOS, the path is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
 3. Start Storybook with the test cases: `npm run dev`. Then open <http://localhost:6006>.
 4. Run all tests: `npm test`.
-5. Build the package and the test cases: `npm run build`.
+5. Build the package and the test cases: `npm run build`. The package is in `packages/react-image/dist/lib`. The test cases are in `dist/site/cases`.
 
-All tests are in `tests`. The code in `dev` is not part of the package, and it is not a test.
+Run all commands from the root of the repository. The root `package.json` has all the scripts.
+
+### Packages
+
+The repository is an npm workspace. The packages are in `packages`:
+
+- `react-image`: the library. Only this package goes to npm.
+- `agent-docs`: the glossary and the decision records, for agents.
+- `oxlint-plugin-braces`: the lint rules for braces.
+
+All tests of the library are in `packages/react-image/tests`. The code in `packages/react-image/dev` is not part of the package, and it is not a test.
 
 - `tests/node`: tests for the Node test runner (`node:test`).
 - `tests/browser`: Vitest tests that run in Chromium, Firefox and WebKit.
@@ -38,9 +48,9 @@ All tests are in `tests`. The code in `dev` is not part of the package, and it i
 
 ### Test cases
 
-The test cases are Storybook stories in `tests/cases/*.stories.tsx`. Each story is also a test, in Chromium, Firefox and WebKit. The `play` function of the story has the assertions.
+The test cases are Storybook stories in `packages/react-image/tests/cases/*.stories.tsx`. Each story is also a test, in Chromium, Firefox and WebKit. The `play` function of the story has the assertions.
 
-A service worker (`dev/public/sw.js`) changes some image requests:
+A service worker (`packages/react-image/dev/public/sw.js`) changes some image requests:
 
 - A URL with `?delay=<ms>` loads after the delay.
 - A URL with `?fail` fails.
@@ -53,13 +63,14 @@ After each story test, [Argos](https://argos-ci.com) makes a screenshot of the s
 
 In CI, the `test` job sends the screenshots to Argos. Argos compares them with the screenshots of the base branch, and it shows the differences on the pull request. To accept a change, approve it in Argos.
 
-On your computer, the screenshots go to `screenshots/`, and nothing is sent.
+On your computer, the screenshots go to `packages/react-image/screenshots/`, and nothing is sent.
 
 ### Format, lint and type check
 
 - To find problems, run `npm run check`. This command does a check of the format, the lint rules and the types.
 - To correct the format and the problems that have an automatic fix, run `npm run check:fix`.
-- The format and lint settings are in `vite.config.ts`. The rules for braces are in `dev/oxlintPluginBraces.ts`.
+- The format and lint settings for all packages are in the root `vite.config.ts`. The rules for braces are in `packages/oxlint-plugin-braces`.
+- The build and test settings of the library are in `packages/react-image/vite.config.ts`.
 
 `npm i` installs a Git pre-commit hook automatically, with no output. The hook runs `vp check --fix` on the staged files. To stop the hook in your clone, run `npx vp hooks disable`.
 
