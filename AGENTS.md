@@ -18,7 +18,7 @@ The docs are written for working React developers, who already know components, 
 
 Before you push, run the checks in `CONTRIBUTING.md`: `npx vp check`, `npm test` and `npm run build`. All of them must pass.
 
-`vp pack` writes the `exports` map to `packages/react-image/package.json`. Commit that change. CI fails when the committed file is different.
+`vp pack` builds the published package in `dist/react-image`. Git ignores this folder. Pack and publish only from it.
 
 ## Your computer
 

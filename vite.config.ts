@@ -1,5 +1,6 @@
 import {argosVitestPlugin} from '@argos-ci/storybook/vitest-plugin'
 import {storybookTest} from '@storybook/addon-vitest/vitest-plugin'
+import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {type UserConfig, defineConfig} from 'vite-plus'
 import {playwright} from 'vite-plus/test/browser-playwright'
 
@@ -10,6 +11,41 @@ declare const process: {argv: string[]; env: Record<string, string | undefined>}
 const lib = decodeURIComponent(
   new URL('packages/react-image', import.meta.url).pathname,
 )
+
+// `vp pack` builds the published package into this git-ignored folder.
+// `npm publish` operates from this folder.
+const pkgDir = decodeURIComponent(
+  new URL('dist/react-image', import.meta.url).pathname,
+)
+
+// tsdown reads package.json from `cwd` before the build. This plugin puts a
+// copy of the library package.json in `pkgDir` before tsdown reads it. The
+// copy has no fields for development. tsdown adds the exports map to it.
+const devFields = new Set([
+  'devDependencies',
+  'exports',
+  'files',
+  'imports',
+  'private',
+  'scripts',
+])
+const stagePackageJson = {
+  name: 'stage-package-json',
+  tsdownConfig(): void {
+    const source: Record<string, unknown> = JSON.parse(
+      readFileSync(`${lib}/package.json`, 'utf8'),
+    )
+    const manifest = Object.fromEntries(
+      Object.entries(source).filter(([field]) => !devFields.has(field)),
+    )
+    rmSync(pkgDir, {force: true, recursive: true})
+    mkdirSync(pkgDir, {recursive: true})
+    writeFileSync(
+      `${pkgDir}/package.json`,
+      `${JSON.stringify(manifest, null, 2)}\n`,
+    )
+  },
+}
 
 type BrowserConfig = NonNullable<NonNullable<UserConfig['test']>['browser']>
 
@@ -256,17 +292,32 @@ export default defineConfig({
     attw: {level: 'error', profile: 'esm-only'},
     // The package is a client module for React Server Components.
     banner: {js: "'use client'"},
-    // The package.json file of the library gets the exports map.
-    cwd: lib,
+    // The plugin removes the old output. tsdown cannot clean `cwd`.
+    clean: false,
+    // npm reads README.md and LICENSE only from the package root.
+    copy: [
+      {
+        from: [
+          `${lib}/../../README.md`,
+          `${lib}/../../LICENSE`,
+          `${lib}/CHANGELOG.md`,
+          `${lib}/UPGRADE.md`,
+        ],
+        to: pkgDir,
+      },
+    ],
+    // tsdown writes the exports map and runs attw and publint in `cwd`.
+    cwd: pkgDir,
     dts: true,
-    entry: ['src/index.ts'],
+    entry: [`${lib}/src/index.ts`],
     exports: true,
     format: ['esm'],
-    outDir: 'dist/lib',
+    outDir: pkgDir,
     platform: 'neutral',
+    plugins: [stagePackageJson],
     // `strict` makes publint warnings fail the build.
     publint: {level: 'suggestion', strict: true},
-    tsconfig: 'tsconfig.lib.json',
+    tsconfig: `${lib}/tsconfig.lib.json`,
   },
   publicDir: `${lib}/dev/public`,
   staged: {
