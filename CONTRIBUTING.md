@@ -27,7 +27,7 @@ This repository uses [Vite+](https://viteplus.dev) (the `vp` command). Use Node 
 2. Install the test browsers one time: `npx playwright install chromium firefox webkit`. Or, to use a Chrome that is installed, set `CHROME_PATH` to the Chrome program, and install only `firefox webkit`. On macOS, the path is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
 3. Start Storybook with the test cases: `npm run dev`. Then open <http://localhost:6006>.
 4. Run all tests: `npm test`.
-5. Build the package and the test cases: `npm run build`. The package is in `packages/react-image/dist/lib`. The test cases are in `dist/site/cases`.
+5. Build the package and the test cases: `npm run build`. The package is in `dist/react-image`. The test cases are in `dist/site/cases`.
 
 Run all commands from the root of the repository. The root `package.json` has all the scripts.
 
@@ -70,7 +70,9 @@ On your computer, the screenshots go to `screenshots/`, and nothing is sent.
 - To find problems, run `npm run check`. This command does a check of the format, the lint rules and the types.
 - To correct the format and the problems that have an automatic fix, run `npm run check:fix`.
 - The format, lint, build and test settings for all packages are in the root `vite.config.ts`. The rules for braces are in `packages/oxlint-plugin-braces`.
-- The `README.md` and `LICENSE` files are at the root. `npm pack` copies them into the package.
+- The `README.md` and `LICENSE` files are at the root. `vp pack` copies them into `dist/react-image`.
+- `vp pack` writes the `package.json` file of `dist/react-image` from `packages/react-image/package.json`. Do not add an `exports` map to `packages/react-image/package.json`.
+- Publish from `dist/react-image`, for example `npm publish ./dist/react-image`. `packages/react-image/package.json` is private. Thus, npm cannot publish the source folder by mistake.
 
 `npm i` installs a Git pre-commit hook automatically, with no output. The hook runs `vp check --fix` on the staged files. To stop the hook in your clone, run `npx vp hooks disable`.
 

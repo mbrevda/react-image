@@ -48,19 +48,16 @@ jobs:
       # package by its name, through the `exports` map. It also makes sure that
       # the first line is the 'use client' directive.
       - name: check the built package
+        working-directory: dist/react-image
         run: |
-          test "$(head -n 1 packages/react-image/dist/lib/index.js)" = "'use client'"
+          test "$(head -n 1 index.js)" = "'use client'"
           node --input-type=module -e "const m = await import('react-image'); if (!m.Img) process.exit(1)"
 
-      # `vp pack` writes the `exports` map to package.json. The committed file
-      # must already be correct, because npm publishes the committed file.
-      - name: check that package.json is up to date
-        run: git diff --exit-code packages/react-image/package.json
-
       - name: build package
+        working-directory: dist/react-image
         run: |
-          npm version --no-git-tag-version -w react-image 0.0.0-${{ github.sha }}
-          npm pack -w react-image
+          npm version --no-git-tag-version 0.0.0-${{ github.sha }}
+          npm pack --pack-destination ../..
 
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -168,4 +165,4 @@ jobs:
 
       - name: publish release package if needed
         if: steps.checkPublish.outputs.shouldPublish == 'true'
-        run: npm publish -w react-image
+        run: npm publish ./dist/react-image
