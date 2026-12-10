@@ -24,7 +24,7 @@ Before you push, run the checks in `CONTRIBUTING.md`: `npx vp check`, `npm test`
 
 Ask the user before you install software outside the repository, for example `npx playwright install`. To test in Chromium without a download, set `CHROME_PATH` to the Chrome that is installed.
 
-In a linked git worktree, install with `VP_GIT_HOOKS=0 npm install --ignore-scripts`. This applies to each linked worktree, also a worktree in the folder of the main repository. A usual install sets `core.hooksPath` in the `.git/config` that all worktrees share.
+In a linked git worktree, install with `VP_GIT_HOOKS=0 npm install --ignore-scripts`. This applies to each linked worktree, also a worktree in the folder of the main repository. A usual install sets `core.hooksPath` in the `.git/config` that all worktrees share. Because `--ignore-scripts` also skips the agent skills, a linked worktree runs `npx skills sync -y -a claude-code` after the install.
 
 ## Pull requests and reviews
 
