@@ -31,7 +31,7 @@ jobs:
         run: |
           curl -fsSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" |
             sudo tar -xz -C /usr/local/bin vale
-      # This step uses the .vale.ini of master. The .vale.ini of a fork could set StylesPath to the Pullfrog action folder and replace its code.
+      # `vale sync` reads master's `.vale.ini`, because a fork's `StylesPath` could point at the Pullfrog action folder and overwrite the action's code.
       - run: vale sync
       # The Pullfrog payload names the pull request. The job checks out its head, so the lockfile of the branch applies.
       # Pullfrog runs this workflow from master, so the Vale pin of master applies.
@@ -42,7 +42,7 @@ jobs:
         run: |
           number=$(printf '%s' "$PAYLOAD" | jq -r 'try (select(.event.is_pr) | .event.issue_number) // empty' 2>/dev/null || true)
           echo "number=$number" >> "$GITHUB_OUTPUT"
-      # clean: false keeps the Vale packages from the sync step.
+      # `clean: false` keeps the Vale packages from the sync step.
       - if: steps.pr.outputs.number != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
