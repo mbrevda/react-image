@@ -26,5 +26,7 @@ storybook-static/
 skills-lock.json
 # Astro writes generated types here.
 packages/site/.astro/
+# The examples check writes each docs code block here. Refer to CONTRIBUTING.md.
+packages/site/.examples/
 # Storybook writes this log when it fails.
 debug-storybook.log

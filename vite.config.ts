@@ -130,12 +130,13 @@ export default defineConfig({
       typeCheck: true,
     },
     overrides: [
-      // Only the config files and the Node tests run in Node.
+      // Only the config files, the Node tests and the docs checks run in Node.
       {
         files: [
           '**/vite.config.ts',
           'packages/oxlint-plugin-braces/**',
           'packages/site/astro.config.ts',
+          'packages/site/scripts/**',
           'packages/*/tests/node/**',
         ],
         rules: {'import/no-nodejs-modules': 'off'},

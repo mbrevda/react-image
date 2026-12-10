@@ -1,53 +1,56 @@
 ---
 title: Img
 description: The Img component and its props.
-sidebar:
-  order: 1
 ---
 
-```tsx
-import {Img} from 'react-image'
+## `Img`
+
+```tsx collapse={1-3,6-12}
+import type {ReactNode} from 'react'
+import {Img as actual, type ImgProps} from 'react-image'
+
+declare function Img(props: ImgProps): ReactNode
+
+// The check below fails when this signature drifts from the export.
+type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+
+true satisfies Equals<typeof Img, typeof actual>
 ```
 
-`Img` shows an image from the first Source that loads. It shows the Loader during the load, and the Unloader when no Source loads.
+Renders an `<img>` element for the first Source in `src` that loads. The [Loader](/learn/img/#the-loader) shows while the Source list loads, and the [Unloader](/learn/img/#the-unloader) shows on a [Load failure](/learn/sources/#load-failures). `Img` has [its own Suspense boundary](/learn/img/#its-own-suspense-boundary) and renders the Loader on the server.
 
-`Img` has a Suspense boundary. It does not throw on a Load failure.
+## `ImgProps`
 
-## Props
+```tsx collapse={1-3,12-18}
+import type {ComponentPropsWithRef, ReactNode} from 'react'
+import type {ImgProps as actual, Source} from 'react-image'
 
-| Prop        | Type                                 | Default    | Description                                                                           |
-| ----------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------------- |
-| `src`       | `Source \| readonly Source[]`        | (required) | A Source, or a list of Sources to try in order. Refer to [Sources](/guides/sources/). |
-| `loader`    | `ReactNode`                          | `null`     | Shows during the load.                                                                |
-| `unloader`  | `ReactNode`                          | `null`     | Shows when no Source loads.                                                           |
-| `decode`    | `boolean`                            | `true`     | Decodes the image before it shows.                                                    |
-| `container` | `(children: ReactNode) => ReactNode` | (none)     | Wraps the loaded `<img>` element. It does not wrap the Loader or the Unloader.        |
+type ImgProps = Omit<ComponentPropsWithRef<'img'>, 'src'> & {
+  src: Source | readonly Source[]
+  loader?: ReactNode
+  unloader?: ReactNode
+  decode?: boolean
+  container?: (children: ReactNode) => ReactNode
+}
 
-`Img` gives all other props to the `<img>` element, for example `alt`, `className`, `crossOrigin`, `ref` and `onLoad`.
+// The check below fails when this type drifts from the export.
+type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
 
-`crossOrigin` is also part of the load. Refer to [Images from a different origin](/guides/cross-origin/).
-
-## Types
-
-```ts
-type Source = string | SourceFunction
-type SourceFunction = (options: {signal: AbortSignal}) => Promise<string>
+true satisfies Equals<ImgProps, actual>
 ```
 
-Refer to [Function Sources](/guides/function-sources/).
+Every prop of the `<img>` element except `src` is passed to it, `ref` and `crossOrigin` included.
 
-## Errors
-
-`Img` does not catch errors from `loader`, `unloader` or `container`. These errors go to your error boundary.
-
-An error in a function Source is different. The Source fails, and `Img` tries the next Source.
-
-## Example: a container
-
-```tsx
-<Img
-  src='/photo.jpg'
-  alt=''
-  container={(image) => <figure className='fade-in'>{image}</figure>}
-/>
-```
+| Prop        | Default    | Description                                                                                            |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| `src`       | (required) | A [Source or a Source list](/learn/sources/), tried in order                                           |
+| `loader`    | `null`     | The [Loader](/learn/img/#the-loader), rendered while the Source list loads                             |
+| `unloader`  | `null`     | The [Unloader](/learn/img/#the-unloader), rendered on a Load failure                                   |
+| `decode`    | `true`     | Whether the image is [decoded](/learn/decoding-and-the-cache/#decoding) before it shows                |
+| `container` | (none)     | A function that [wraps](/learn/img/#wrapping-the-image) the loaded `<img>` element, and not the Loader |

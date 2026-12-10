@@ -1,31 +1,32 @@
 ---
 title: ImageLoadError
 description: The error that useImage throws on a Load failure.
-sidebar:
-  order: 3
 ---
 
-```ts
-import {ImageLoadError} from 'react-image'
-```
+## `ImageLoadError`
 
-`useImage` throws an `ImageLoadError` when no Source loads. `Img` does not throw it. `Img` shows the Unloader.
+```tsx collapse={1-2,8-14}
+import {ImageLoadError as actual} from 'react-image'
 
-`ImageLoadError` extends `AggregateError`.
-
-| Property  | Description                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------------------- |
-| `name`    | `'ImageLoadError'`                                                                                    |
-| `errors`  | The error of each Source, in the order of the Source list. It is empty when the Source list is empty. |
-| `message` | `'react-image: no Source loaded'`, or `'react-image: the Source list is empty'`.                      |
-
-## Example
-
-```tsx
-import {ImageLoadError} from 'react-image'
-
-function Fallback({error}: {error: unknown}) {
-  if (error instanceof ImageLoadError) return <span>No photo</span>
-  throw error
+declare class ImageLoadError extends AggregateError {
+  readonly errors: unknown[]
+  constructor(errors: unknown[])
 }
+
+// The check below fails when this signature drifts from the export.
+type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+
+true satisfies Equals<typeof ImageLoadError, typeof actual>
 ```
+
+The error that [`useImage`](/reference/use-image/#useImage) throws on a [Load failure](/learn/sources/#load-failures). `errors` holds the failure of each Source, in Source list order, and `name` is `ImageLoadError`.
+
+| Source list | `errors`             | `message`                               |
+| ----------- | -------------------- | --------------------------------------- |
+| Empty       | `[]`                 | `react-image: the Source list is empty` |
+| Not empty   | One entry per Source | `react-image: no Source loaded`         |
+
+[`Img`](/reference/img/#Img) never throws it, and shows the Unloader instead.
