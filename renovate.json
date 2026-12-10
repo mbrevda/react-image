@@ -8,12 +8,15 @@
   "recreateWhen": "always",
   "semanticCommits": "enabled",
   "timezone": "UTC",
+  "packageRules": [
+    {"matchFileNames": [".github/workflows/pullfrog.yml"], "enabled": false}
+  ],
   "customManagers": [
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^\\.github/workflows/[^/]+\\.yml$/",
-        "/^dev/lintProse\\.sh$/"
+        "/^\\.github/workflows/prose\\.yml$/",
+        "/^dev/(lintProse|setupPullfrog)\\.sh$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*VALE_VERSION(?:: |=)(?<currentValue>\\S+)"
