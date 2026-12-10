@@ -28,6 +28,7 @@ In a linked git worktree, install with `VP_GIT_HOOKS=0 npm install --ignore-scri
 
 ## Pull requests and reviews
 
+- Write pull request titles and descriptions with the `pr` skill in `.agents/skills`.
 - Use the Conventional Commits format for the pull request title and commit messages. A squash merge uses the title as the commit message, and release-please reads it.
 - Pin each GitHub action to a commit SHA, with the version in a comment. Set `persist-credentials: false` on each checkout.
 - Pullfrog makes `.github/workflows/pullfrog.yml`. Change that file only through Pullfrog.
