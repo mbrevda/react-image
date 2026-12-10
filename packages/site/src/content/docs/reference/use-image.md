@@ -1,57 +1,54 @@
 ---
 title: useImage
-description: The useImage hook, its options and its result.
-sidebar:
-  order: 2
+description: The useImage hook, its options, and its result.
 ---
 
-```tsx
-import {useImage} from 'react-image'
+## `useImage`
 
-const {src} = useImage({srcList})
-```
+```tsx collapse={1-2,10-16}
+import {useImage as actual, type useImageProps} from 'react-image'
 
-`useImage` loads the first Source that loads, and returns its URL.
-
-- During the load, the component suspends. Put a `<Suspense>` element above the component.
-- When no Source loads, the hook throws an [`ImageLoadError`](/reference/image-load-error/). Put an error boundary above the component.
-
-## Options
-
-| Option        | Type                                     | Default    | Description                                                                          |
-| ------------- | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
-| `srcList`     | `Source \| readonly Source[]`            | (required) | A Source, or a list of Sources to try in order.                                      |
-| `decode`      | `boolean`                                | `true`     | Decodes the image before the hook returns.                                           |
-| `crossOrigin` | `'' \| 'anonymous' \| 'use-credentials'` | (none)     | Loads the image with this CORS setting. Give the same value to your `<img>` element. |
-
-## Result
-
-| Property    | Type     | Description                       |
-| ----------- | -------- | --------------------------------- |
-| `src`       | `string` | The URL that loaded.              |
-| `isLoading` | `false`  | Deprecated. It is always `false`. |
-| `error`     | `null`   | Deprecated. It is always `null`.  |
-
-In development, the first read of `isLoading` or `error` writes a warning.
-
-## Example
-
-```tsx
-import {Suspense} from 'react'
-import {useImage} from 'react-image'
-
-function Photo() {
-  const {src} = useImage({srcList: ['/photo.avif', '/photo.jpg']})
-  return <img src={src} alt='Photo' />
+declare function useImage(options: useImageProps): {
+  readonly src: string
+  readonly isLoading: false
+  readonly error: null
 }
 
-function Page() {
-  return (
-    <Suspense fallback={<span>Loading…</span>}>
-      <Photo />
-    </Suspense>
-  )
-}
+// The check below fails when this signature drifts from the export.
+type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+
+true satisfies Equals<typeof useImage, typeof actual>
 ```
 
-To show a set of images at the same time, refer to [Image groups](/guides/image-groups/).
+Returns the URL of the first Source in `srcList` that loads, as `src`. The calling component [suspends](/learn/use-image/#suspending-while-the-image-loads) while the Source list loads, and the hook [throws](/learn/use-image/#throwing-on-a-load-failure) an [`ImageLoadError`](/reference/image-load-error/#ImageLoadError) on a Load failure. On the server, the hook throws an error with the message `react-image: images load only in the browser`, so React renders the nearest Suspense fallback and [renders that part again in the browser](/learn/server-rendering/#useimage-on-the-server).
+
+`isLoading` and `error` remain from version 4 and are deprecated. `isLoading` is always `false` and `error` is always `null`, and the first read of each logs a warning in development.
+
+## `useImageProps`
+
+```tsx collapse={1-2,10-16}
+import type {Source, useImageProps as actual} from 'react-image'
+
+type useImageProps = {
+  srcList: Source | readonly Source[]
+  decode?: boolean
+  crossOrigin?: '' | 'anonymous' | 'use-credentials'
+}
+
+// The check below fails when this type drifts from the export.
+type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+
+true satisfies Equals<useImageProps, actual>
+```
+
+| Option        | Default     | Description                                                                                               |
+| ------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
+| `srcList`     | (required)  | A [Source or a Source list](/learn/sources/), tried in order                                              |
+| `decode`      | `true`      | Whether the image is [decoded](/learn/decoding-and-the-cache/#decoding) before the hook returns           |
+| `crossOrigin` | `undefined` | The [CORS mode](/learn/decoding-and-the-cache/#cross-origin-images) of the load, as on an `<img>` element |

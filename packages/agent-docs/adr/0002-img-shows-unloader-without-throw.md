@@ -1,17 +1,17 @@
 # `Img` shows the Unloader without a throw, and `useImage` uses Suspense only
 
-`Img` contains a Suspense boundary. You can use `Img` with no setup. A **Load failure** is a normal result. It is not a bug. When a **Load failure** occurs, `Img` does not throw. `Img` reads a result that never rejects, and then it shows the **Unloader**.
+`Img` contains its own Suspense boundary, so it works with no setup. `Img` never throws on a **Load failure**, which is an expected result. It reads a result that never rejects and shows the **Unloader**.
 
-`useImage` uses Suspense only. It suspends during the load of the **Source list**. When a **Load failure** occurs, it throws an `ImageLoadError`, because the hook has no **Unloader** to show. We remove the `useSuspense` option from `Img` and from `useImage`.
+`useImage` suspends while the **Source list** loads and throws an `ImageLoadError` on a **Load failure**, because the hook has no **Unloader** to show. The `useSuspense` option is removed from `Img` and from `useImage`.
 
 `Img` and `useImage` read the same cache entry for the same **Source list** and load options.
 
-## Other options
+## Rejected options
 
-- **An error boundary in `Img`:** we do not use this option. React 19 writes one `console.error` message for each error that a boundary catches. In frameworks, for example Next.js, the user frequently cannot filter these messages, and the development overlay shows them. The **Load failure** of one image must not look like an application error.
-- **Keep the mode without Suspense:** we do not use this option. This mode needs state updates from promise callbacks. These updates are not safe during concurrent rendering.
+- **An error boundary in `Img`.** React 19 logs one `console.error` message for each error that a boundary catches. In frameworks such as Next.js, these messages often cannot be filtered, and the development overlay shows them, so the **Load failure** of one image would look like an app error.
+- **Keeping the mode without Suspense.** That mode needs state updates from promise callbacks, which are not safe during concurrent rendering.
 
 ## Consequences
 
-- The Suspense boundary in `Img` has a `key` from the **Source list**. When `src` changes, `Img` shows the **Loader**, also in `startTransition`, as in version 4. To keep the old image on the screen, use the old image as the **Loader**.
-- `Img` does not catch errors from user code (`loader`, `unloader`, `container`). These errors go to the error boundary of the user.
+- The Suspense boundary in `Img` is keyed by the **Source list**, so a change of `src` shows the **Loader**, even inside `startTransition`, as in version 4. The old image stays on screen when it is used as the **Loader**.
+- `Img` does not catch errors from the `loader`, `unloader`, and `container` props. They reach the nearest error boundary of the app.

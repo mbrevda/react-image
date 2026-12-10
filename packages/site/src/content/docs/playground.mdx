@@ -1,15 +1,15 @@
 ---
 title: Playground
-description: Try Img with different Sources and options, and report a bug.
+description: An Img with editable Sources and options, which links to a prefilled bug report.
 tableOfContents: false
 ---
 
 import Playground from '../../components/Playground.tsx'
 
-Set the Sources and the options. The image below changes immediately. The URL of this page keeps the settings. Send this URL to show the case to a different person.
+The image renders the Sources and options from the form, and the page URL holds those settings, so a link to the page reopens the same case.
 
 <Playground client:only='react' />
 
 - **Load again** loads the Sources again, with new URLs.
-- **Copy as test case** copies a browser test for this case, in the format of the tests in the repo.
-- **Report a bug** opens a new GitHub issue with the link, the test, and the versions.
+- **Copy as test case** copies a browser test of this case, written like the repository tests.
+- **Report a bug** opens a GitHub issue with the link, the test, and the versions.

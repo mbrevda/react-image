@@ -2,12 +2,22 @@
   "name": "react-image-site",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/react": "7.1.9",
     "@astrojs/starlight": "0.43.1",
+    "@expressive-code/plugin-collapsible-sections": "0.44.4",
     "astro": "7.5.0",
+    "hast-util-from-html": "2.1.0",
+    "hast-util-to-string": "3.0.1",
+    "oxc-parser": "0.155.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-error-boundary": "6.1.6",
+    "starlight-links-validator": "0.27.1",
     "starlight-theme-rapide": "0.7.0"
   }
 }

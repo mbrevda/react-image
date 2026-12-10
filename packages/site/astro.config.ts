@@ -1,12 +1,16 @@
+import {satteri} from '@astrojs/markdown-satteri'
 import react from '@astrojs/react'
 import starlight from '@astrojs/starlight'
+import {pluginCollapsibleSections} from '@expressive-code/plugin-collapsible-sections'
 import type {AstroIntegration} from 'astro'
 import {defineConfig} from 'astro/config'
 import {spawn} from 'node:child_process'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import starlightLinksValidator from 'starlight-links-validator'
 import starlightThemeRapide from 'starlight-theme-rapide'
+import exportAnchors from '#src/exportAnchors.ts'
 
 const repo = 'https://github.com/mbrevda/react-image'
 const library = fileURLToPath(new URL('../react-image', import.meta.url))
@@ -64,11 +68,24 @@ export default defineConfig({
       customCss: ['./src/styles/playground.css'],
       description: 'A React component and hook that load images.',
       editLink: {baseUrl: `${repo}/edit/master/packages/site/`},
-      plugins: [starlightThemeRapide()],
+      expressiveCode: {plugins: [pluginCollapsibleSections()]},
+      plugins: [
+        starlightThemeRapide(),
+        starlightLinksValidator({exclude: ['/cases/']}),
+      ],
       sidebar: [
-        {items: ['start', 'upgrade'], label: 'Start'},
+        {items: ['start/img', 'start/use-image'], label: 'Quick start'},
+        {items: [{autogenerate: {directory: 'learn'}}], label: 'Learn'},
         {items: [{autogenerate: {directory: 'guides'}}], label: 'Guides'},
-        {items: [{autogenerate: {directory: 'reference'}}], label: 'Reference'},
+        {
+          items: [
+            'reference/img',
+            'reference/use-image',
+            'reference/source',
+            'reference/image-load-error',
+          ],
+          label: 'Reference',
+        },
         {
           items: [
             'playground',
@@ -82,6 +99,7 @@ export default defineConfig({
       title: 'React Image',
     }),
   ],
+  markdown: {processor: satteri({hastPlugins: [exportAnchors]})},
   outDir: '../../dist/site',
   // The service worker that delays or fails image requests.
   publicDir: `${library}/dev/public`,

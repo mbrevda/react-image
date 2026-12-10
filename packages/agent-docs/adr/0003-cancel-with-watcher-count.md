@@ -1,16 +1,16 @@
 # Cancel downloads with a watcher count
 
-`Img` and `useImage` use one cache entry for each cache key. The cache key is the **Source list** with the `decode` and `crossOrigin` options. Each cache key has one watcher count. A mounted `Img` adds 1 to the count of its key. When the `Img` unmounts or its key changes, it subtracts 1. A `useImage` read marks the entry as kept. The library never cancels a kept entry.
+`Img` and `useImage` share one cache entry for each cache key, which is the **Source list** with the `decode` and `crossOrigin` options. Each key has a watcher count: a mounted `Img` adds 1 to the count of its key, and subtracts 1 when it unmounts or its key changes. A `useImage` read marks the entry as kept, and a kept entry is never cancelled.
 
-When the count is 0 for approximately 500 ms, the download stops and the library removes the pending entry. The library counts the canceled downloads for each cache key. After approximately 3 canceled downloads for one cache key, the library does not cancel that download again. This limit prevents a loop of mounts and unmounts that downloads the same image again and again. The library never cancels a completed download.
+When the count stays at 0 for 500 ms, the download stops and the pending entry is removed. After 3 cancels for one key, that key is never cancelled again, which stops a loop of mounts and unmounts from downloading the same image over and over. A completed download is never cancelled.
 
-`useImage` cannot release an entry. A suspended component does not run effects or cleanup functions. Also, React can discard a render and not tell the component. For these reasons, the library never cancels an entry that the hook reads. If a future React version lets a suspended component release an entry, we will change only the hook part.
+`useImage` cannot release an entry, because a suspended component runs no effects or cleanup functions, and React can discard a render without telling the component. If a future React version lets a suspended component release an entry, only the `useImage` code changes.
 
-An `Img` adds 1 to the count only when React commits it. React can discard the render of a transition and not tell the component. A load that this render started has no watcher and no timer. Thus, the library does not cancel that load. The load continues until it is complete.
+An `Img` adds 1 to the count only when React commits it. React can discard the render of a transition, and a load that such a render started has no watcher and no timer, so it runs to completion.
 
-A canceled download is not a **Load failure**. The promise of a canceled entry never rejects. A component that continues to wait for it starts a new load.
+A cancelled download is not a **Load failure**. The promise of a cancelled entry never rejects, and a component that still waits for it starts a new load.
 
-## Other options
+## Rejected options
 
-- **Cancel on each unmount (the method of pull request #996):** we do not use this option. This method cancels the entry when a different component continues to wait for it.
-- **A separate hook or scope component for hook users:** we do not use this option. It is too difficult for users.
+- **Cancelling on each unmount, as in pull request #996.** It cancels the entry while a different component still waits for it.
+- **A separate hook or scope component for hook users.** It is too difficult to use.
