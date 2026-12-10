@@ -27,7 +27,8 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      # The Pullfrog payload names the pull request. The job checks out its head, so the lockfile and the Vale pin of the branch apply.
+      # The Pullfrog payload names the pull request. The job checks out its head, so the lockfile of the branch applies.
+      # Pullfrog runs this workflow from master, so the Vale pin of master applies.
       - name: find the pull request
         id: pr
         env:
@@ -47,7 +48,9 @@ jobs:
             sudo tar -xz -C /usr/local/bin vale
       # A fork pull request could use install scripts to reach the provider keys in this job.
       - run: npm ci --ignore-scripts
-      - run: vale sync
+      # Branches from before .vale.ini was added have no Vale configuration.
+      - if: hashFiles('.vale.ini') != ''
+        run: vale sync
       - name: Run agent
         uses: pullfrog/pullfrog@b11d5d102880961dfd3efc685383784cf8d14b09 # v0.1.173
         with:
