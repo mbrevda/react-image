@@ -19,6 +19,9 @@ jobs:
     permissions:
       id-token: write
       contents: read
+    env:
+      # renovate: datasource=github-releases depName=vale-cli/vale
+      VALE_VERSION: 3.30.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,7 +41,12 @@ jobs:
           ref: refs/pull/${{ steps.pr.outputs.number }}/head
           fetch-depth: 1
           persist-credentials: false
-      - run: sh dev/setupPullfrog.sh
+      - name: install Vale
+        run: |
+          curl -fsSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" |
+            sudo tar -xz -C /usr/local/bin vale
+      - run: npm ci
+      - run: vale sync
       - name: Run agent
         uses: pullfrog/pullfrog@b11d5d102880961dfd3efc685383784cf8d14b09 # v0.1.173
         with:

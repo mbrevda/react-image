@@ -31,7 +31,7 @@ In a linked git worktree, install with `VP_GIT_HOOKS=0 npm install --ignore-scri
 - Write pull request titles and descriptions with the `pr` skill in `.agents/skills`.
 - Use the Conventional Commits format for the pull request title and commit messages. A squash merge uses the title as the commit message, and release-please reads it.
 - Pin each GitHub action to a commit SHA, with the version in a comment. Set `persist-credentials: false` on each checkout.
-- `.github/workflows/pullfrog.yml` checks out the pull request and runs `dev/setupPullfrog.sh` before the agent starts. Keep these steps when Pullfrog changes its template.
+- `.github/workflows/pullfrog.yml` checks out the pull request and installs Vale and the dependencies before the Pullfrog agent starts. Keep these steps when Pullfrog changes its template.
 - Examine each finding from Pullfrog or a different AI reviewer against the code. Apply only the correct findings. For the other findings, reply with the reason.
 - Put status, answers and summaries in comments on the pull request or the issue.
 - The maintainer merges pull requests.

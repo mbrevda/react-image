@@ -11,9 +11,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^dev/setupPullfrog\\.sh$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nVALE_VERSION=(?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*VALE_VERSION: (?<currentValue>\\S+)"
       ],
       "extractVersionTemplate": "^v(?<version>.*)$"
     }
