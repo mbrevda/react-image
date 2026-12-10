@@ -58,7 +58,7 @@
     "check": "vp check",
     "check:fix": "vp check --fix",
     "lint:prose": "sh dev/lintProse.sh",
-    "prepare": "vp config --no-agent && skills sync -y --no-frozen-lockfile"
+    "prepare": "vp config --no-agent && skills sync -y --no-frozen-lockfile -a claude-code"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
