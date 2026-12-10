@@ -57,6 +57,7 @@
     "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false",
     "check": "vp check",
     "check:fix": "vp check --fix",
+    "lint:prose": "sh dev/lintProse.sh",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {

@@ -6,14 +6,15 @@ Read `GLOSSARY.md` before you write code, docs or comments. Use its terms, with 
 
 The decision records are in `docs/adr`. Read the related record before you change the behavior that it explains. Write a new record only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off.
 
-## Simplified Technical English
+## Prose
 
-Write all text that you commit or post in [ASD-STE100](https://www.asd-ste100.org) Simplified Technical English. This includes Markdown files, the site pages, code comments, commit messages, pull request text and GitHub comments.
+Read `PROSE.md` before you write docs, comments, commit messages, pull requests, or GitHub replies. It sets the voice for each kind of text.
 
-- Write a maximum of 20 words in an instruction and 25 words in a description.
-- Use one instruction in each sentence. Use the active voice.
-- Use only the approved meaning of each word. For example, "show" always has an object: "`Img` shows the Loader", not "the Loader shows".
-- Use "refer to", not "see". Use "operate", not "work", for a device or a function.
+The reader of the docs is a working React developer. They know components, hooks, Suspense, and error boundaries. Explain image loading, not React.
+
+Some existing text is still in Simplified Technical English. Rewrite a passage in the `PROSE.md` voice when you change it.
+
+`npm run lint:prose` checks the prose with [Vale](https://vale.sh), if Vale is installed. CI runs the same check on each pull request and reports the findings.
 
 ## Checks
 

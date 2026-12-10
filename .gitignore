@@ -16,3 +16,7 @@ jsSrc/
 # Argos makes these screenshots. Refer to CONTRIBUTING.md.
 screenshots/
 storybook-static/
+# `vale sync` downloads the Vale packages. Only the vocabulary is kept.
+.vale/styles/*
+!.vale/styles/config/
+.vale/styles/config/grammars/
