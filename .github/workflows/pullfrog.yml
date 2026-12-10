@@ -24,7 +24,7 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      # The Pullfrog payload names the pull request. Set up on its head, so that its lockfile and Vale pin apply.
+      # The Pullfrog payload names the pull request. The job checks out its head, so the lockfile and the Vale pin of the branch apply.
       - name: find the pull request
         id: pr
         env:

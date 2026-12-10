@@ -2,7 +2,7 @@
 # Prepares a Pullfrog run: the pinned Vale, the dependencies and the Vale styles.
 # The Pullfrog workflow runs it on the head of the pull request,
 # so the install uses the lockfile and the Vale version of that branch.
-# CI reads VALE_VERSION from this file too, and Renovate updates it through the comment.
+# CI reads VALE_VERSION from this file too. Renovate updates it through the `# renovate:` comment above it.
 set -eu
 
 # renovate: datasource=github-releases depName=vale-cli/vale
