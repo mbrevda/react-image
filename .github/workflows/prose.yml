@@ -1,7 +1,7 @@
 name: Prose
 
-# Vale checks the prose against PROSE.md and .vale.ini. The findings are
-# reported on the pull request. For now, they do not fail the job.
+# Vale checks the prose against PROSE.md and .vale.ini and reports the findings
+# on the pull request. For now, a finding does not fail the job.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -18,7 +18,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # All files, not only the changed lines.
+      # Whole files are checked, not only the changed lines.
       - name: check the files
         uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
         with:
@@ -27,8 +27,8 @@ jobs:
           filter_mode: nofilter
           fail_on_error: false
 
-      # A squash merge uses the title as the commit message, and release-please
-      # copies it to CHANGELOG.md. Thus, the title is checked before the merge.
+      # A squash merge turns the title into the commit message, which release-please
+      # copies into CHANGELOG.md, so the title is checked too.
       - name: write the pull request title to a file
         run: printf '%s\n' "$TITLE" > pr-title.md
         env:

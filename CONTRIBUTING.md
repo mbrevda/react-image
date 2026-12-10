@@ -65,13 +65,11 @@ On your computer, the screenshots go to `screenshots/`, and nothing is sent.
 
 ### Prose
 
-The voice for docs, comments, commits, and pull requests is described in [`PROSE.md`](PROSE.md). The prose is checked by [Vale](https://vale.sh), with the rules in `.vale.ini`.
+The voice for docs, comments, commits, and pull requests is set in [`PROSE.md`](PROSE.md) and checked by [Vale](https://vale.sh) against the rules in `.vale.ini`. Vale is optional on a local computer. On macOS it is installed with `brew install vale`, and other systems are covered in the [Vale installation guide](https://vale.sh/docs/install).
 
-Vale is optional on a local computer. On macOS, it is installed with `brew install vale`. Other systems are covered in the [Vale installation guide](https://vale.sh/docs/install).
-
-- `npm run lint:prose` checks all Markdown files and the comments in `src/`.
-- The pre-commit hook checks the staged files and prints the findings. A finding does not stop the commit. If Vale is not installed, the check is skipped.
-- In CI, each pull request is checked, including its title. The findings are shown on the pull request. For now, they do not fail the job.
+- `npm run lint:prose` checks every Markdown file and the comments in `src/`.
+- The pre-commit hook checks the staged files and prints the findings without stopping the commit. Without Vale, the hook skips the check.
+- CI checks each pull request and its title, and shows the findings on the pull request. For now, a finding does not fail the job.
 
 ## License
 

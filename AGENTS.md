@@ -8,13 +8,11 @@ The decision records are in `docs/adr`. Read the related record before you chang
 
 ## Prose
 
-Read `PROSE.md` before you write docs, comments, commit messages, pull requests, or GitHub replies. It sets the voice for each kind of text.
+Read `PROSE.md` before writing docs, comments, commit messages, pull requests, or GitHub replies.
 
-The reader of the docs is a working React developer. They know components, hooks, Suspense, and error boundaries. Explain image loading, not React.
+The docs are written for working React developers, who already know components, hooks, Suspense, and error boundaries, so they explain image loading rather than React. Older text in Simplified Technical English is rewritten in the `PROSE.md` voice whenever it changes.
 
-Some existing text is still in Simplified Technical English. Rewrite a passage in the `PROSE.md` voice when you change it.
-
-`npm run lint:prose` checks the prose with [Vale](https://vale.sh), if Vale is installed. CI runs the same check on each pull request and reports the findings.
+`npm run lint:prose` runs [Vale](https://vale.sh) when it is installed, and CI runs the same check on every pull request.
 
 ## Checks
 

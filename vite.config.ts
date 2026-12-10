@@ -245,7 +245,7 @@ export default defineConfig({
   publicDir: 'dev/public',
   staged: {
     '*': 'vp check --fix',
-    // The prose check reports findings, but it does not stop the commit.
+    // The prose check prints findings without stopping the commit.
     '*.{md,ts,tsx}': 'sh dev/lintProse.sh --no-exit',
   },
   test: {
