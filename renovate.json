@@ -10,5 +10,18 @@
   "timezone": "UTC",
   "packageRules": [
     {"matchFileNames": [".github/workflows/pullfrog.yml"], "enabled": false}
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/prose\\.yml$/",
+        "/^dev/(lintProse|setupPullfrog)\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*VALE_VERSION(?:: |=)(?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
   ]
 }
