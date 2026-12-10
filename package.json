@@ -58,11 +58,12 @@
     "check": "vp check",
     "check:fix": "vp check --fix",
     "lint:prose": "sh dev/lintProse.sh",
-    "prepare": "vp config --no-agent"
+    "prepare": "vp config --no-agent && skills sync -y --no-frozen-lockfile"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
     "@argos-ci/storybook": "7.1.2",
+    "@mbrevda/agent-skills": "github:mbrevda/agent-skills#v1.0.0",
     "@storybook/addon-vitest": "11.0.1",
     "@storybook/react-vite": "11.0.1",
     "@types/node": "26.6.11",
@@ -74,6 +75,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "semver": "7.8.4",
+    "skills": "1.10.1",
     "storybook": "11.0.1",
     "typescript": "7.0.2",
     "vite-plus": "1.9.0",
