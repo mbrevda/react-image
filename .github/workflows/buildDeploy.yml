@@ -25,8 +25,15 @@ jobs:
 
       - run: npm ci
 
+      # The lint uses the TypeScript settings and the generated types of the
+      # docs site.
+      - run: npx astro sync --root packages/site
+
       - name: format, lint and type check
         run: npm run check
+
+      - name: type check the code examples in the docs
+        run: npm run check:examples
 
   build:
     runs-on: ubuntu-latest
@@ -43,6 +50,11 @@ jobs:
 
       - name: build
         run: npm run build
+
+      # The build adds each new page and heading to urls.txt. A difference
+      # means that the committed list is out of date.
+      - name: check that urls.txt lists each page and heading
+        run: git diff --exit-code packages/site/urls.txt
 
       # The checks in `vp pack` do not run the package. This step imports the
       # package by its name, through the `exports` map. It also makes sure that
@@ -119,7 +131,7 @@ jobs:
         uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0.0
         id: deploy-to-netlify
         with:
-          publish-dir: dist/site/cases
+          publish-dir: dist/site
           github-token: ${{ secrets.GITHUB_TOKEN }}
           deploy-message: '[${{ github.ref_name }}@${{ env.GIT_SHORT_REVISION }}] ${{ env.GIT_SHORT_COMMIT_MESSAGE }}'
           enable-pull-request-comment: false

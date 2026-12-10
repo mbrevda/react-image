@@ -82,6 +82,7 @@ export default defineConfig({
     ignorePatterns: [
       '.github/workflows/pullfrog.yml',
       'packages/react-image/CHANGELOG.md',
+      'packages/site/.astro/**',
     ],
     jsxSingleQuote: true,
     objectWrap: 'collapse',
@@ -116,6 +117,7 @@ export default defineConfig({
     ignorePatterns: [
       '**/dist/**',
       'packages/react-image/dev/public/**',
+      'packages/site/.astro/**',
       'storybook-static/**',
     ],
     // The brace policy is in a local plugin, not in `eslint/curly`. See
@@ -128,11 +130,13 @@ export default defineConfig({
       typeCheck: true,
     },
     overrides: [
-      // Only the config files and the Node tests run in Node.
+      // Only the config files, the Node tests and the docs checks run in Node.
       {
         files: [
           '**/vite.config.ts',
           'packages/oxlint-plugin-braces/**',
+          'packages/site/astro.config.ts',
+          'packages/site/scripts/**',
           'packages/*/tests/node/**',
         ],
         rules: {'import/no-nodejs-modules': 'off'},

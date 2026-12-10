@@ -1,27 +1,20 @@
-# 4.0.0
+## 5.0.0
 
-All upgrade are now named exports, so:
+The changes from version 4 and the code for each one are in the Guide [Upgrade from version 4](https://github.com/mbrevda/react-image/blob/master/packages/site/src/content/docs/guides/upgrade-from-version-4.md). Version 5 needs React 19 or later.
 
-```js
-import Img from 'react-image'
+## 4.0.0
+
+All exports are named exports, so the default import changes:
+
+```diff
+- import Img from 'react-image'
++ import {Img} from 'react-image'
 ```
 
-needs to be changed to:
+## 3.0.0
 
-```js
-import {Img} from 'react-image'
-```
+Version 3 uses hooks and needs React 16.8 or later.
 
-# 3.0.0
+## 1.0.0
 
-This version requires a version of react that supports hook (16.8 or greater)
-
-# 1.0.0
-
-For users of the original `react-image` only: please note props and behaviors changes for this release:
-
-- `srcSet` is not supported
-- `onLoad` & `onError` callbacks are currently private
-- `lazy` has been removed from the core lib. To lazy load your images, see the recipes section [here](https://github.com/mbrevda/react-image#delay-rendering-until-element-is-visible)
-
-If you have a need for any of these params, feel free to send a PR. You can also open an issue to discuss your use case.
+Three features of the original `react-image` package were removed: `srcSet`, the `onLoad` and `onError` callbacks, and the `lazy` prop. A use case for one of them can be discussed in an issue or proposed in a pull request.
