@@ -1,13 +1,6 @@
-(?i)CDN
-(?i)ESM
 Img
 imgPromise
 Pinker
 Pullfrog
-(?i)SHA
 srcList
-(?i)SSH
-(?i)TCP
-(?i)UMD
-(?i)URL
 useImage

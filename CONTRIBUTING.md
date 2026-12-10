@@ -70,7 +70,7 @@ The voice for docs, comments, commits, and pull requests is set in [`PROSE.md`](
 - `npm run lint:prose` checks every Markdown file and the comments in `src/`.
 - The pre-commit hook checks the staged files and prints the findings without stopping the commit. Without Vale, the hook skips the check.
 - CI checks each pull request and its title, and shows the findings on the pull request. For now, a finding does not fail the job.
-- Names and abbreviations that Vale flags as misspelled are added to `.vale/styles/config/vocabularies/ReactImage/accept.txt`. An entry such as `(?i)SSH` accepts the word in any case and exempts it from the acronym check.
+- Names that Vale flags as misspelled are added to `.vale/styles/config/vocabularies/ReactImage/accept.txt`.
 
 ## License
 
