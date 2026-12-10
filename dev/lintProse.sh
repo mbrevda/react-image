@@ -5,10 +5,12 @@ if ! command -v vale >/dev/null 2>&1; then
   echo 'Prose check skipped: Vale is not installed. CONTRIBUTING.md explains how to install it.'
   exit 0
 fi
-pinned=$(sed -n 's/^ *VALE_VERSION: //p' .github/workflows/prose.yml)
+# Renovate updates this pin and the pins in prose.yml and pullfrog.yml.
+# renovate: datasource=github-releases depName=vale-cli/vale
+VALE_VERSION=3.30.0
 case "$(vale --version)" in
-  *" $pinned") ;;
-  *) echo "Vale $pinned is pinned in .github/workflows/prose.yml, and $(vale --version) is installed. Findings can differ from CI." >&2 ;;
+  *" $VALE_VERSION") ;;
+  *) echo "CI uses Vale $VALE_VERSION, but this computer has $(vale --version). Findings can differ from CI." >&2 ;;
 esac
 if [ ! -d .vale/styles/Google ]; then
   vale sync || exit 1
