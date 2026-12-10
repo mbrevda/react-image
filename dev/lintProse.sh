@@ -5,6 +5,11 @@ if ! command -v vale >/dev/null 2>&1; then
   echo 'Prose check skipped: Vale is not installed. CONTRIBUTING.md explains how to install it.'
   exit 0
 fi
+pinned=$(sed -n 's/^VALE_VERSION=//p' dev/setupPullfrog.sh)
+case "$(vale --version)" in
+  *" $pinned") ;;
+  *) echo "Vale $pinned is pinned in dev/setupPullfrog.sh, and $(vale --version) is installed. Findings can differ from CI." >&2 ;;
+esac
 if [ ! -d .vale/styles/Google ]; then
   vale sync || exit 1
 fi

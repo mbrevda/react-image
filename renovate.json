@@ -8,7 +8,14 @@
   "recreateWhen": "always",
   "semanticCommits": "enabled",
   "timezone": "UTC",
-  "packageRules": [
-    {"matchFileNames": [".github/workflows/pullfrog.yml"], "enabled": false}
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^dev/setupPullfrog\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nVALE_VERSION=(?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
   ]
 }

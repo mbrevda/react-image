@@ -70,6 +70,7 @@ The voice for docs, comments, commits, and pull requests is set in [`PROSE.md`](
 - `npm run lint:prose` checks every Markdown file and the comments in `src/`.
 - The pre-commit hook checks the staged files and prints the findings without stopping the commit. Without Vale, the hook skips the check.
 - CI checks each pull request and its title, and shows the findings on the pull request. For now, a finding does not fail the job.
+- `dev/setupPullfrog.sh` pins the Vale version, and Renovate updates it. CI installs that version, and the Pullfrog workflow runs the script before the agent starts. `npm run lint:prose` warns when the local Vale differs.
 - Names that Vale flags as misspelled are added to `.vale/styles/config/vocabularies/ReactImage/accept.txt`.
 - The `prose-review` and `pr` agent skills come from [`@mbrevda/agent-skills`](https://github.com/mbrevda/agent-skills). `npm i` links them into `.agents/skills`.
 
