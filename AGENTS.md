@@ -6,14 +6,13 @@ Read `GLOSSARY.md` before you write code, docs or comments. Use its terms, with 
 
 The decision records are in `docs/adr`. Read the related record before you change the behavior that it explains. Write a new record only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off.
 
-## Simplified Technical English
+## Prose
 
-Write all text that you commit or post in [ASD-STE100](https://www.asd-ste100.org) Simplified Technical English. This includes Markdown files, the site pages, code comments, commit messages, pull request text and GitHub comments.
+Read `PROSE.md` before writing docs, comments, commit messages, pull requests, or GitHub replies.
 
-- Write a maximum of 20 words in an instruction and 25 words in a description.
-- Use one instruction in each sentence. Use the active voice.
-- Use only the approved meaning of each word. For example, "show" always has an object: "`Img` shows the Loader", not "the Loader shows".
-- Use "refer to", not "see". Use "operate", not "work", for a device or a function.
+The docs are written for working React developers, who already know components, hooks, Suspense, and error boundaries, so they explain image loading rather than React. Older text in Simplified Technical English is rewritten in the `PROSE.md` voice whenever it changes.
+
+`npm run lint:prose` runs [Vale](https://vale.sh) when it is installed, and CI runs the same check on every pull request.
 
 ## Checks
 
@@ -29,6 +28,7 @@ In a linked git worktree, install with `VP_GIT_HOOKS=0 npm install --ignore-scri
 
 ## Pull requests and reviews
 
+- Write pull request titles and descriptions with the `pr` skill in `.agents/skills`.
 - Use the Conventional Commits format for the pull request title and commit messages. A squash merge uses the title as the commit message, and release-please reads it.
 - Pin each GitHub action to a commit SHA, with the version in a comment. Set `persist-credentials: false` on each checkout.
 - Pullfrog makes `.github/workflows/pullfrog.yml`. Change that file only through Pullfrog.

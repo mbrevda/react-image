@@ -243,7 +243,11 @@ export default defineConfig({
     tsconfig: 'tsconfig.lib.json',
   },
   publicDir: 'dev/public',
-  staged: {'*': 'vp check --fix'},
+  staged: {
+    '*': 'vp check --fix',
+    // The prose check prints findings without stopping the commit.
+    '*.{md,ts,tsx}': 'sh dev/lintProse.sh --no-exit',
+  },
   test: {
     projects: [
       {

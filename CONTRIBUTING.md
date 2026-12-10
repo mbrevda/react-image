@@ -63,6 +63,15 @@ On your computer, the screenshots go to `screenshots/`, and nothing is sent.
 
 `npm i` installs a Git pre-commit hook automatically, with no output. The hook runs `vp check --fix` on the staged files. To stop the hook in your clone, run `npx vp hooks disable`.
 
+### Prose
+
+The voice for docs, comments, commits, and pull requests is set in [`PROSE.md`](PROSE.md) and checked by [Vale](https://vale.sh) against the rules in `.vale.ini`. Vale is optional on a local computer. On macOS it is installed with `brew install vale`, and other systems are covered in the [Vale installation guide](https://vale.sh/docs/install).
+
+- `npm run lint:prose` checks every Markdown file and the comments in `src/`.
+- The pre-commit hook checks the staged files and prints the findings without stopping the commit. Without Vale, the hook skips the check.
+- CI checks each pull request and its title, and shows the findings on the pull request. For now, a finding does not fail the job.
+- Names that Vale flags as misspelled are added to `.vale/styles/config/vocabularies/ReactImage/accept.txt`.
+
 ## License
 
 `react-image` is available under the MIT License
