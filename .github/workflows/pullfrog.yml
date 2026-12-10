@@ -45,7 +45,8 @@ jobs:
         run: |
           curl -fsSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" |
             sudo tar -xz -C /usr/local/bin vale
-      - run: npm ci
+      # A fork pull request could use install scripts to reach the provider keys in this job.
+      - run: npm ci --ignore-scripts
       - run: vale sync
       - name: Run agent
         uses: pullfrog/pullfrog@b11d5d102880961dfd3efc685383784cf8d14b09 # v0.1.173
