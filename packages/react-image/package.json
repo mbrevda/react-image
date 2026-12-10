@@ -1,0 +1,68 @@
+{
+  "name": "react-image",
+  "version": "4.1.0",
+  "private": true,
+  "description": "React Image is an <img> tag replacement for react, featuring preloader and multiple image fallback support",
+  "keywords": [
+    "fallback",
+    "image",
+    "image fade",
+    "image transition",
+    "img",
+    "loader",
+    "placeholder",
+    "placeholders",
+    "react image",
+    "react image fade",
+    "react image fallback",
+    "react image loader",
+    "react image preloader",
+    "react image transition",
+    "react images",
+    "react img multi",
+    "react-image",
+    "react-img-multi",
+    "reactjs"
+  ],
+  "homepage": "https://github.com/mbrevda/react-image#readme",
+  "bugs": {
+    "url": "https://github.com/mbrevda/react-image/issues"
+  },
+  "license": "MIT",
+  "author": "mbrevda@gmail.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mbrevda/react-image.git",
+    "directory": "packages/react-image"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*": "./src/*",
+    "#tests/*": "./tests/*",
+    "#dev/*": "./dev/*"
+  },
+  "scripts": {
+    "isNewerThanPublished": "semver `npm -s view $npm_package_name dist-tags.${TAG:-latest}` --range \"<$npm_package_version\" > /dev/null && echo true || echo false"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "0.18.5",
+    "@argos-ci/storybook": "7.1.2",
+    "@storybook/addon-vitest": "11.0.2",
+    "@storybook/react-vite": "11.0.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.65.2",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "semver": "7.8.6",
+    "storybook": "11.0.2",
+    "vitest-browser-react": "2.3.0"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}
