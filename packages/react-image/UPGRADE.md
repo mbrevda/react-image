@@ -1,6 +1,6 @@
 ## 5.0.0
 
-The changes from version 4 and the code for each one are on the [upgrade page](https://react-image-visual-tests.netlify.app/upgrade/from-version-4/) of the docs site. Version 5 needs React 19 or later.
+The changes from version 4 and the code for each one are on the [upgrade page](https://react-image.moshebrevda.com/upgrade/from-version-4/) of the docs site. Version 5 needs React 19 or later.
 
 ## 4.0.0
 

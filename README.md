@@ -10,7 +10,7 @@ React Image renders the first image in a list of URLs that loads, with a Loader 
 npm install react-image
 ```
 
-The quick starts, guides, API reference and a playground are on the [docs site](https://react-image-visual-tests.netlify.app), and the [upgrade page](https://react-image-visual-tests.netlify.app/upgrade/from-version-4/) lists the changes from version 4.
+The quick starts, guides, API reference and a playground are on the [docs site](https://react-image.moshebrevda.com), and the [upgrade page](https://react-image.moshebrevda.com/upgrade/from-version-4/) lists the changes from version 4.
 
 ## License
 

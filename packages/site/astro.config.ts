@@ -104,6 +104,7 @@ export default defineConfig({
   outDir: '../../dist/site',
   // The service worker that delays or fails image requests.
   publicDir: `${library}/dev/public`,
+  site: 'https://react-image.moshebrevda.com',
   vite: {
     // The playground adds `?delay` and `?fail` to the fixture URLs. These do
     // not work on a `data:` URL.
