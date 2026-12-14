@@ -3,7 +3,7 @@ title: Upgrade from version 4
 description: The changes from react-image 4 to 5, and the code for each one.
 ---
 
-This Guide ends with an app that runs on react-image 5. Version 5 needs React 19 or later and ships only as an ES module, so an app on React 18 or on CommonJS stays on version 4.
+Version 5 needs React 19 or later and ships only as an ES module, so an app on React 18 or on CommonJS should stay on version 4.
 
 It builds on [the Loader and the Unloader](/learn/img/#the-loader) and [Load failures](/learn/sources/#load-failures).
 
