@@ -5,19 +5,19 @@ sidebar:
   order: 6
 ---
 
-Each load downloads and decodes an image once, and the result is kept for every component that asks for the same image with the same options.
+Each image is downloaded and decoded only once, and the result is cached for any component that asks for it.
 
 ## Decoding
 
-The browser fires `load` when an image has downloaded, but a large image still has to be decoded before it can paint. An image that paints before it is decoded can flash or appear in parts.
+After a browser downloads an image, the image need to be decoded before it can painted. When an image is painted before decoding has completed, it can flash or appear in parts.
 
-By default, the library calls [`HTMLImageElement.decode()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode) after the download and shows the image only when decoding is complete. `decode={false}` on [`Img`](/reference/img/#Img), or `decode: false` in [`useImage`](/reference/use-image/#useImage), shows the image as soon as it has downloaded. A vector image such as an SVG file gains little from decoding.
+By default, the library waits decoding by awaiting [`HTMLImageElement.decode()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode) after the download and shows the image only when decoding is complete. `decode={false}` on [`Img`](/reference/img/#Img), or `decode: false` in [`useImage`](/reference/use-image/#useImage), makes the image available sooner. A vector image such as an SVG file gains little from decoding.
 
-## The cache
+## Caching
 
-The same avatar can appear in a header, a comment list, and a profile card. Three separate loads would show three Loaders and finish at three different times.
+Often, the same avatar can appear in a header, a comment list, and a profile card. Three separate loads would show three Loaders and finish at three different times.
 
-The library keeps the result of each load in a cache until the page reloads. The cache key is the [Source list](/learn/sources/#source-lists) with the `decode` and `crossOrigin` options, so every [`Img`](/reference/img/#Img) and [`useImage`](/reference/use-image/#useImage) call with the same key shares one load and one result.
+The library keeps the result of each load in a cache, which is cleared when the page reloads. The cache key is the Source item from a [Source list](/learn/sources/#source-lists) including the `decode` and `crossOrigin` props, so every [`Img`](/reference/img/#Img) and [`useImage`](/reference/use-image/#useImage) request with the same key use a single load and decode.
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -30,11 +30,11 @@ export const card = <Img src='/avatar.jpg' alt='' />
 export const raw = <Img src='/avatar.jpg' alt='' decode={false} />
 ```
 
-A [Load failure](/learn/sources/#load-failures) is cached too, so a Source list that failed is not requested again on each render, only after the page reloads.
+A [Load failure](/learn/sources/#load-failures) is cached too, so a Source list that failed is not requested again on each render, until the page reloads. Standard cache busting techniques can be used to override this, for example adding a search query to the url.
 
 ## Cross-origin images
 
-A `<canvas>` that draws an image from a different origin cannot be read back unless the image was downloaded in CORS mode, and the image server must allow it with CORS headers.
+A `<canvas>` that draws an image from a different origin cannot be read back unless the image was downloaded in CORS mode.
 
 The `crossOrigin` option sets the CORS mode of the load and is part of the cache key. [`Img`](/reference/img/#Img) passes the same value to its `<img>` element, so the browser downloads the image once. With [`useImage`](/reference/use-image/#useImage), the `<img>` element that shows the result needs the same `crossOrigin` value to reuse the download.
 

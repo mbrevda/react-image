@@ -1,15 +1,15 @@
 ---
-title: Downloads that stop
+title: Aborting Downloads
 description: When React Image stops a download that no component needs anymore.
 sidebar:
   order: 8
 ---
 
-A user who scrolls fast through a long list mounts an [`Img`](/reference/img/#Img) for each row and unmounts it a moment later. If each download continued, the images on the screen would wait behind downloads for rows that are gone.
+When a component is unmounted before image download is complete, the download is aborted and the requests are not persisted to the cache. For example, if user scrolls quickly through a long list of images, an [`Img`](/reference/img/#Img) is mounted and unmounted immediately after. The image would continue to download in the background needlessly, blocking further downloads if the [same origin limit](https://developer.mozilla.org/en-US/docs/Glossary/Domain_sharding) is hit.
 
 ## Stopped downloads
 
-The library stops a pending download 500 ms after the last [`Img`](/reference/img/#Img) with its [cache key](/learn/decoding-and-the-cache/#the-cache) unmounts or gets a new `src`.
+The library stops a pending download 500 ms after the last [`Img`](/reference/img/#Img) unmounts or gets a new `src`.
 
 When a download stops:
 

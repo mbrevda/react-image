@@ -9,13 +9,11 @@ Every image that React Image shows comes from a Source list: one or more Sources
 
 ## Sources
 
-A **Source** is one URL, or one function that returns a promise of a URL. A URL covers most images. A [function Source](/learn/function-sources/) covers an image that needs code before it loads, such as a request with an `Authorization` header.
+A **Source** is one URL, or one function that returns a promise. A simple string URL covers most common use cases and a [function Source](/learn/function-sources/) can be used for more advanced cases such as an image that needs to be requested with an `Authorization` header.
 
 ## Source lists
 
-An `<img>` element takes one URL. When that URL fails, the element shows a broken-image icon, and a second URL needs an `onError` handler and state.
-
-A **Source list** is the Sources in their order, loaded one at a time. The first Source that loads is the result, and the Sources after it are never requested.
+A **Source list** is the Sources in their order, loaded one at a time until one succeeds. The first Source that loads is the result, and the Sources after it are never requested.
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -25,9 +23,9 @@ export const photo = (
 )
 ```
 
-When `/photo.avif` fails, `/photo.jpg` is tried next.
+If `/photo.avif` fails, `/photo.jpg` is tried next.
 
-A single Source is a Source list of one, so `src='/photo.jpg'` and `src={['/photo.jpg']}` load the same image in the same way. Empty strings are removed from the list.
+A single Source is a Source list of one, so `src='/photo.jpg'` and `src={['/photo.jpg']}` load the same image in the same way, albeit with a placeholder (Loader) and error handling (Unloader).
 
 ## Load failures
 
