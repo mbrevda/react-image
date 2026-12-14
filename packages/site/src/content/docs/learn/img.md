@@ -11,7 +11,7 @@ sidebar:
 
 An image takes time to download, and an empty box or a half-painted photo looks broken during that time.
 
-The **Loader** is the element that [`Img`](/reference/img/#Img) shows while its Source list loads. It is set with the `loader` prop, and it defaults to `null`, so nothing renders until the image is ready.
+The **Loader** is the element that [`Img`](/reference/img/#Img) shows while its Source list loads. It is set with the `loader` prop, and it defaults to `null`, so nothing renders until the image is ready by default.
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -47,11 +47,11 @@ A new Source list in `src` starts a new load, and the Loader shows until it fini
 
 ## Props for the `<img>` element
 
-All other props of [`Img`](/reference/img/#Img), `ref` included, go to the `<img>` element. The `<img>` element exists only after the image loads, so a `ref` gets an element that already has its image.
+All other props of [`Img`](/reference/img/#Img), [`ref`](https://react.dev/learn/referencing-values-with-refs) included, go to the `<img>` element. The `<img>` element exists only after the image loads, so a `ref` gets an element that already has its image.
 
 ## Wrapping the image
 
-The `container` prop is a function that receives the `<img>` element and returns what renders in its place. It wraps only the loaded image, never the Loader or the Unloader.
+The `container` prop is a function that receives the `<img>` element and returns what renders in its place. It only renders when wrapping the `<img>`, not for the Loader or the Unloader.
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -77,4 +77,4 @@ export const photo = (
 
 </details>
 
-[The useImage hook](/learn/use-image/) loads a Source list in the same way for a component that renders the image itself.
+Under the hood, `<Img>` delegates to the [`useImage`](/learn/use-image/) hook, which loads a Source list for a component that wishes to render the image on it's own.

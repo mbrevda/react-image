@@ -5,11 +5,7 @@ sidebar:
   order: 5
 ---
 
-A gallery of [`Img`](/reference/img/#Img) elements fills in one image at a time, in the order that the downloads finish, and the layout moves as each image arrives. Each [`Img`](/reference/img/#Img) has [its own Suspense boundary](/learn/img/#its-own-suspense-boundary), so the images cannot wait for each other.
-
-## Image group
-
-An **Image group** is a set of images that the page shows at the same time, once each image has loaded or failed. The group has one Loader, and each image has its own Unloader, which shows only when that image has a [Load failure](/learn/sources/#load-failures).
+An **Image group** is a set of images that the page renders after all images have been loaded (or failed). The group has one Loader, and each image has its own Unloader, which shows only when that image has a [Load failure](/learn/sources/#load-failures).
 
 A group is made of components that call [`useImage`](/reference/use-image/#useImage) under one `<Suspense>` element, with an error boundary around each image:
 

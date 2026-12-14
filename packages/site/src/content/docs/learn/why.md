@@ -5,9 +5,9 @@ sidebar:
   order: 1
 ---
 
-An `<img>` element takes one URL and gives React nothing to wait for, so an app that needs a fallback URL, a loading state, or a replacement for a broken image writes that logic again for each image. React Image moves the logic into one component and one hook that React can suspend on.
+Handling image loading and error handling with a standard `<img>` element in React takes a lot of wiring. `<img>` takes one URL and gives React nothing to wait for, so an app that needs a fallback URL, a loading state, or a replacement for a broken image needs to reimplement that logic for each image. React Image encapsulates that logic into a Suspend-able component or hook.
 
-## What an `<img>` element leaves to the app
+## Without React Image, the `<img>` element leaves it to the app
 
 With a plain `<img>`, those three features need state and two event handlers:
 
@@ -17,7 +17,9 @@ import {useState} from 'react'
 export function Photo({urls}: {urls: string[]}) {
   const [index, setIndex] = useState(0)
   const [loaded, setLoaded] = useState(false)
+
   if (index >= urls.length) return <span>No photo</span>
+
   return (
     <>
       {!loaded && <span>Loading…</span>}
@@ -36,11 +38,11 @@ export function Photo({urls}: {urls: string[]}) {
 The component still has gaps:
 
 - The browser fires `load` before the image is decoded, so a large image can paint in parts.
-- A new `urls` list keeps the old `index` and `loaded` state.
-- Each `Photo` downloads on its own, even when another component shows the same image.
+- The `index` and `loaded` state need to be reset each time a new `urls` prop is received.
+- Sources can be downloaded multiple times simultaneously, like when another component shows the same image.
 - React cannot wait for the image, so a set of photos cannot appear together.
 
-## What React Image does
+## With React Image
 
 The same photo with [`Img`](/reference/img/#Img):
 
@@ -61,5 +63,5 @@ export function Photo({urls}: {urls: string[]}) {
 
 - [`Img`](/reference/img/#Img) tries each URL in order, decodes the image before it shows it, and starts again from the first URL when `src` changes.
 - [`useImage`](/reference/use-image/#useImage) does the same work as a hook that suspends, so an image works with Suspense, transitions, and error boundaries like any other data.
-- Components that show the same image share one download, and a download that no component needs anymore is stopped.
-- In server rendering, the server sends the loading state, and the browser loads the image after hydration.
+- Components that show the same image share one download, and a download that no component needs anymore is aborted.
+- During server side rendering, the server sends the loading state, and the browser loads the image after hydration.

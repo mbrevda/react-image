@@ -9,9 +9,9 @@ sidebar:
 
 ## Suspending while the image loads
 
-A banner with a CSS background image needs the URL only after the image has loaded, and [`Img`](/reference/img/#Img) renders an `<img>` element, not a background.
+Example: A banner with a CSS background image needs to render only after the image has loaded. [`Img`](/reference/img/#Img) only renders an `<img>` element, not a css background image, and hence cannot be used here..
 
-[`useImage`](/reference/use-image/#useImage) suspends the component until a Source loads, so the nearest `<Suspense>` element shows its fallback. The loading state lives higher in the tree than the component, as with data that a component reads with `use`.
+[`useImage`](/reference/use-image/#useImage) suspends the component until a Source loads, so the nearest `<Suspense>` element shows its fallback, keeping loading state higher in the tree than the component.
 
 ```tsx collapse={1-2}
 import {Suspense} from 'react'
@@ -31,11 +31,9 @@ export function Page() {
 }
 ```
 
-When a transition changes the Source list, React keeps the old screen until the new image loads, as it does for any component that suspends in a transition.
-
 ## Throwing on a Load failure
 
-The hook has no Unloader to render, so on a [Load failure](/learn/sources/#load-failures) [`useImage`](/reference/use-image/#useImage) throws an [`ImageLoadError`](/reference/image-load-error/#ImageLoadError). An error boundary around the component catches it and renders its fallback.
+The hook has no Unloader to render, so on a [Load failure](/learn/sources/#load-failures) [`useImage`](/reference/use-image/#useImage) throws an [`ImageLoadError`](/reference/image-load-error/#ImageLoadError). An error boundary around the component can catch the thrown error, and render a fallback.
 
 ```tsx collapse={1-8}
 import {Suspense} from 'react'

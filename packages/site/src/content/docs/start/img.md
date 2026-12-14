@@ -6,7 +6,7 @@ sidebar:
   order: 1
 ---
 
-This quick start ends with an [`Img`](/reference/img/#Img) element that loads a large photo, falls back to a small one, and shows text while it loads and when both URLs fail.
+This quick start ends with an [`Img`](/reference/img/#Img) element that loads a large photo, falls back to a small one, and shows a placeholder while it loads and when both URLs fail.
 
 ## Install
 
@@ -14,12 +14,16 @@ This quick start ends with an [`Img`](/reference/img/#Img) element that loads a 
 npm install react-image
 ```
 
-The package needs React 19 or later, and it is published as an ES module only.
+The package needs React 19 or later, and is available as an ES module only.
 
 ## Render an image
 
 1. Import [`Img`](/reference/img/#Img).
 2. Pass a [Source list](/learn/sources/#source-lists) in `src`, a [Loader](/learn/img/#the-loader) in `loader` and an [Unloader](/learn/img/#the-unloader) in `unloader`.
+
+- [Source list](/learn/sources/#source-lists) list of images that will be one after the other, in order, until one loads.
+- [Loader](/learn/img/#the-loader) component rendered while an image is being loaded.
+- [Unloader](/learn/img/#the-unloader) component rendered if Source List was exhausted without successfully loading an image.
 
 ```tsx
 import {Img} from 'react-image'
@@ -36,4 +40,4 @@ export function Profile() {
 }
 ```
 
-No `<Suspense>` element is needed, because [`Img`](/reference/img/#Img) has [its own Suspense boundary](/learn/img/#its-own-suspense-boundary).
+While react image suspends until an image is loaded, no `<Suspense>` element is needed when using the [`Img`](/reference/img/#Img) component because it has [its own Suspense boundary](/learn/img/#its-own-suspense-boundary).

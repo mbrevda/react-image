@@ -1,5 +1,5 @@
 ---
-title: Put the image in the server HTML
+title: Use the image source in server rendered HTML (SSR/SSG)
 description: Put the image in the server HTML with a Loader that is an image element, so the browser starts the download before hydration.
 ---
 
