@@ -17,7 +17,7 @@ import {useState} from 'react'
 export function Photo({urls}: {urls: string[]}) {
   const [index, setIndex] = useState(0)
   const [loaded, setLoaded] = useState(false)
-  
+
   if (index >= urls.length) return <span>No photo</span>
 
   return (

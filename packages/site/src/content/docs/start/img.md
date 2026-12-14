@@ -21,7 +21,7 @@ The package needs React 19 or later, and is available as an ES module only.
 1. Import [`Img`](/reference/img/#Img).
 2. Pass a [Source list](/learn/sources/#source-lists) in `src`, a [Loader](/learn/img/#the-loader) in `loader` and an [Unloader](/learn/img/#the-unloader) in `unloader`.
 
-- [Source list](/learn/sources/#source-lists) list of images that will be  one after the other, in order, until one loads.
+- [Source list](/learn/sources/#source-lists) list of images that will be one after the other, in order, until one loads.
 - [Loader](/learn/img/#the-loader) component rendered while an image is being loaded.
 - [Unloader](/learn/img/#the-unloader) component rendered if Source List was exhausted without successfully loading an image.
 

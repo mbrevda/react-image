@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-Loading some images is less straigforward that a simple `GET` that `<img>` does. For example,  a request with an `Authorization` header, a signed URL from an API, or a blob from IndexedDB. A function Source runs that code and resolves to the URL to load.
+Loading some images is less straigforward that a simple `GET` that `<img>` does. For example, a request with an `Authorization` header, a signed URL from an API, or a blob from IndexedDB. A function Source runs that code and resolves to the URL to load.
 
 ## Function Sources
 
