@@ -1,11 +1,11 @@
 ---
-title: Aborting Downloads
+title: Aborting downloads
 description: When React Image stops a download that no component needs anymore.
 sidebar:
-  order: 8
+  order: 7
 ---
 
-When a component is unmounted before image download is complete, the download is aborted and the requests are not persisted to the cache. For example, if user scrolls quickly through a long list of images, an [`Img`](/reference/img/#Img) is mounted and unmounted immediately after. The image would continue to download in the background needlessly, blocking further downloads if the [same origin limit](https://developer.mozilla.org/en-US/docs/Glossary/Domain_sharding) is hit.
+When a component unmounts before its image has downloaded, the download is aborted and nothing is kept in the cache. For example, when a user scrolls quickly through a long list of images, each [`Img`](/reference/img/#Img) mounts and unmounts a moment later. Without the abort, each image would keep downloading in the background and, once the browser reaches its [limit of connections to one origin](https://developer.mozilla.org/en-US/docs/Glossary/Domain_sharding), block the downloads of the images on the screen.
 
 ## Stopped downloads
 

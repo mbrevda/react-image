@@ -1,0 +1,8 @@
+/* Marks a link to another site. Screen readers read the alternative text. */
+.sl-markdown-content a[href^='http']::after {
+  content: '\2197' / ' (external link)';
+  margin-inline-start: 0.15em;
+  font-size: 0.8em;
+  text-decoration: none;
+  display: inline-block;
+}

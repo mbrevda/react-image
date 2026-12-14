@@ -2,10 +2,10 @@
 title: Function Sources
 description: How a function Source loads an image with code, such as a fetch with a header, and why the function keeps one identity between renders.
 sidebar:
-  order: 7
+  order: 6
 ---
 
-Loading some images is less straigforward that a simple `GET` that `<img>` does. For example, a request with an `Authorization` header, a signed URL from an API, or a blob from IndexedDB. A function Source runs that code and resolves to the URL to load.
+Some images need more than the plain `GET` request that an `<img>` element makes, such as a request with an `Authorization` header, a [signed URL from an API](/guides/load-an-image-with-a-signed-url/), or a blob from IndexedDB. A function Source runs that code and resolves to the URL to load.
 
 ## Function Sources
 
@@ -27,16 +27,18 @@ async function privatePhoto({signal}: {signal: AbortSignal}): Promise<string> {
 export const photo = <Img src={privatePhoto} alt='Private photo' />
 ```
 
-`signal` [stops the download](/learn/downloads-that-stop/), allowing the current operation to aborted early. If the returned url is `blob:` URL, it is kept in the cache, where another component can show it later. It is not revoked.
+The function must resolve to a non-empty string. The Source fails, and the next Source is tried, when the promise rejects, when it resolves to anything else, or when the URL does not load.
+
+The `signal` aborts when the library [stops the download](/learn/downloads-that-stop/), so a `fetch` that receives it stops early too. A `blob:` URL is kept in the cache, where another component can show it later, so it is not revoked.
 
 ## Function identity
 
-The [cache key](/learn/decoding-and-the-cache/#the-cache) holds the identity of each function Source, not its code, so a new function is a new Source and starts a new load. A function created during render is new on each render, and it needs to be re-run. While it's result is stored in the cache, the value wont be loaded next time as function source is different from it's previous run.
+The [cache key](/learn/decoding-and-the-cache/#caching) holds the identity of each function Source, not its code, so a new function is a new Source and starts a new load. A function created during render is new on each render, so it runs again on each render. Its result is still cached, but under a key that no later render can match.
 
-To ensure a function has a stable identity:
+A function keeps a stable identity when it is:
 
-- it can be defined outside of the Component.
-- it can be wrapped in `useCallback`
+- defined outside the component
+- wrapped in `useCallback`
 
 ```tsx collapse={2-3} ins={1,8,9} ins="useCallback(" ins="({signal}: {signal: AbortSignal}) =>" ins=/signal[)](,)$/
 import {useCallback} from 'react'
@@ -49,11 +51,11 @@ export function Avatar({userId}: {userId: string}) {
     [userId],
   )
 
-  // source is always the same while userId stays the same
+  // `source` stays the same while `userId` stays the same.
   return <Img src={source} alt='' />
 }
 ```
 
-`useCallback` works in `Avatar` because `Avatar` never suspends: the Suspense boundary is inside [`Img`](/reference/img/#Img). A component that calls [`useImage`](/reference/use-image/#useImage) suspends before its first render commits, and React keeps no hooks from a render that was never committed, so `useCallback` in that component returns a new function each time. Instead, define the function Source for [`useImage`](/reference/use-image/#useImage) outside of the render function, or in a parent component that does not suspend.
+`useCallback` works in `Avatar` because `Avatar` never suspends: the Suspense boundary is inside [`Img`](/reference/img/#Img). A component that calls [`useImage`](/reference/use-image/#useImage) suspends before its first render commits, and React keeps no hooks from a render that was never committed, so `useCallback` in that component returns a new function each time. A function Source for [`useImage`](/reference/use-image/#useImage) is defined outside the component instead, or in a parent component that does not suspend.
 
-During development, the library will want in the console when it sees a function source with an unstable identify.
+In development, the library warns in the console when it sees a function Source with an unstable identity.

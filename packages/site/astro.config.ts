@@ -65,7 +65,7 @@ export default defineConfig({
     react(),
     testCases,
     starlight({
-      customCss: ['./src/styles/playground.css'],
+      customCss: ['./src/styles/links.css', './src/styles/playground.css'],
       description: 'A React component and hook that load images.',
       editLink: {baseUrl: `${repo}/edit/master/packages/site/`},
       expressiveCode: {plugins: [pluginCollapsibleSections()]},
@@ -86,6 +86,7 @@ export default defineConfig({
           ],
           label: 'Reference',
         },
+        {items: ['upgrade/from-version-4'], label: 'Upgrade'},
         {
           items: [
             'playground',

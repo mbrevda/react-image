@@ -9,7 +9,7 @@ It builds on [props for the `<img>` element](/learn/img/#props-for-the-img-eleme
 
 ## Steps
 
-1. Write a ref callback that calls `animate` on it's element.
+1. Write a ref callback that calls `animate` on its element.
 2. Pass it as the `ref` of [`Img`](/reference/img/#Img). The `<img>` element mounts only when the image has loaded and decoded, so the animation starts when the image appears.
 
 ## Result
@@ -26,4 +26,4 @@ export function Photo() {
 }
 ```
 
-This also works for an image that is already in the [cache](/learn/decoding-and-the-cache/#the-cache) also fades in.
+An image that is already in the [cache](/learn/decoding-and-the-cache/#caching) fades in too, because its `<img>` element mounts again.

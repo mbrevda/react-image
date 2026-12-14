@@ -8,10 +8,7 @@ import {Img} from 'react-image'
 // A named import. Thus, the bundle gets only the version.
 import {version} from '#react-image/package.json'
 import {registerServiceWorker} from '#tests/cases/serviceWorker.ts'
-// `?url` gives the URL. Without it, Astro gives an image object. `?no-inline`
-// keeps it out of a `data:` URL, because the service worker cannot change one.
-import photoA from '#tests/fixtures/photo-a.svg?url&no-inline'
-import photoB from '#tests/fixtures/photo-b.svg?url&no-inline'
+import {photoA, photoB} from '#tests/fixtures/photos.ts'
 
 type CrossOriginSetting = '' | 'none' | 'anonymous' | 'use-credentials'
 
@@ -33,38 +30,10 @@ const defaults: Settings = {
 
 const repo = 'https://github.com/mbrevda/react-image'
 
-// The fixture URLs have a hash that changes with the file. In the page URL,
-// a short name replaces the fixture URL. Thus, old links continue to work.
-const fixtures: [name: string, url: string][] = [
-  ['photo-a', photoA],
-  ['photo-b', photoB],
-]
-const fixturePrefix = 'fixture:'
-
-/** Changes a fixture URL to its short name. */
-function toParameter(source: string): string {
-  for (const [name, url] of fixtures) {
-    if (source.startsWith(url)) {
-      return `${fixturePrefix}${name}${source.slice(url.length)}`
-    }
-  }
-  return source
-}
-
-/** Changes a short fixture name back to the fixture URL. */
-function fromParameter(value: string): string {
-  for (const [name, url] of fixtures) {
-    if (value.startsWith(`${fixturePrefix}${name}`)) {
-      return `${url}${value.slice(fixturePrefix.length + name.length)}`
-    }
-  }
-  return value
-}
-
 /** Reads the settings from the URL. A missing value uses the default. */
 function readSettings(search: string): Settings {
   const params = new URLSearchParams(search)
-  const sources = params.getAll('src').map(fromParameter)
+  const sources = params.getAll('src')
   const crossOrigin = params.get('crossOrigin')
   return {
     crossOrigin:
@@ -85,9 +54,7 @@ function readSettings(search: string): Settings {
 /** Writes the settings to a query string. */
 function writeSettings(settings: Settings): string {
   const params = new URLSearchParams()
-  for (const source of settings.sources) {
-    params.append('src', toParameter(source))
-  }
+  for (const source of settings.sources) params.append('src', source)
   if (settings.sources.length === 0) params.set('empty', '')
   if (!settings.decode) params.set('decode', 'false')
   if (settings.crossOrigin !== 'none') {
@@ -131,9 +98,9 @@ import {Img} from '#src/index.ts'
 import red from '#tests/fixtures/red.ts'
 
 test('img <describe the problem>', async () => {
-  // Change the playground URLs to \`red\`, for example \`src={[red]}\`.
-  // These tests do not use the service worker. Thus, '?delay' and '?fail' do
-  // not operate.
+  // The playground photos load here too. These tests do not use the service
+  // worker, so '?delay' and '?fail' have no effect. \`red\` is a \`data:\` URL
+  // that needs no server.
   const screen = await render(
     <Img
       ${props.join('\n      ')}

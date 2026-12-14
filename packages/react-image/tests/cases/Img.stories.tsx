@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {type ReactElement, type ReactNode, useState} from 'react'
 import {expect, waitFor} from 'storybook/test'
-import {Img, type ImgProps, type Source} from '#src/index.ts'
+import {Img, type ImgProps} from '#src/index.ts'
 import {
   broken,
   delayed,
@@ -9,8 +9,7 @@ import {
   inRun,
   sourcesInRun,
 } from '#tests/cases/serviceWorker.ts'
-import photoA from '#tests/fixtures/photo-a.svg?no-inline'
-import photoB from '#tests/fixtures/photo-b.svg?no-inline'
+import {photoA, photoB} from '#tests/fixtures/photos.ts'
 
 function Loader(): ReactNode {
   return <span className='loader'>Loading…</span>
@@ -159,18 +158,30 @@ const Container: Story = {
   },
 }
 
-/** Shows a photo and a button that changes it. */
+/**
+ * Shows a photo and a button that changes it. Each click loads a new URL, so
+ * the Loader shows again after the play function has clicked.
+ */
 function Gallery({run, keepOld}: {run: unknown; keepOld: boolean}): ReactNode {
   const name = keepOld ? 'keep' : 'change'
-  const first = inRun(fresh(photoA, name), run) as string
-  const [src, setSrc] = useState<Source>(first)
-  const next = inRun(delayed(fresh(photoB, name), 1500), run)
+  const [clicks, setClicks] = useState(0)
+  const photoAt = (click: number): string =>
+    click === 0
+      ? inRun(fresh(photoA, name), run)
+      : inRun(
+          delayed(fresh(click % 2 ? photoB : photoA, `${name}-${click}`), 1500),
+          run,
+        )
   // The old image is the Loader. Thus, it stays during the load.
-  const loader = keepOld ? <img src={first} alt='Old photo' /> : <Loader />
+  const loader = keepOld ? (
+    <img src={photoAt(Math.max(clicks - 1, 0))} alt='Old photo' />
+  ) : (
+    <Loader />
+  )
   return (
     <div style={{display: 'grid', gap: 8, justifyItems: 'center'}}>
-      <Img src={src} alt='Gallery photo' loader={loader} />
-      <button type='button' onClick={() => setSrc(next)}>
+      <Img src={photoAt(clicks)} alt='Gallery photo' loader={loader} />
+      <button type='button' onClick={() => setClicks((count) => count + 1)}>
         Next photo
       </button>
     </div>

@@ -9,7 +9,7 @@ Every image that React Image shows comes from a Source list: one or more Sources
 
 ## Sources
 
-A **Source** is one URL, or one function that returns a promise. A simple string URL covers most common use cases and a [function Source](/learn/function-sources/) can be used for more advanced cases such as an image that needs to be requested with an `Authorization` header.
+A **Source** is one URL, or one function that returns a promise of a URL. A plain string URL covers most images, and a [function Source](/learn/function-sources/) covers the rest, such as an image that needs to be requested with an `Authorization` header.
 
 ## Source lists
 
@@ -25,7 +25,7 @@ export const photo = (
 
 If `/photo.avif` fails, `/photo.jpg` is tried next.
 
-A single Source is a Source list of one, so `src='/photo.jpg'` and `src={['/photo.jpg']}` load the same image in the same way, albeit with a placeholder (Loader) and error handling (Unloader).
+A single Source is a Source list of one, so `src='/photo.jpg'` and `src={['/photo.jpg']}` load the same image in the same way, with the same Loader and Unloader. Empty strings are removed from the list.
 
 ## Load failures
 

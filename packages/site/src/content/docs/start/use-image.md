@@ -14,7 +14,7 @@ This quick start ends with a component that renders its own `<img>` element from
 npm install react-image
 ```
 
-The package needs React 19 or later, and it is available as an ES module only. This example uses [`react-error-boundary`](https://www.npmjs.com/package/react-error-boundary), but any error boundary works.
+The package needs React 19 or later, and it is available only as an ES module. This example uses [`react-error-boundary`](https://www.npmjs.com/package/react-error-boundary), but any error boundary works.
 
 ## Render an image
 

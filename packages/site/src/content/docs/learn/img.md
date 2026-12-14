@@ -11,7 +11,7 @@ sidebar:
 
 An image takes time to download, and an empty box or a half-painted photo looks broken during that time.
 
-The **Loader** is the element that [`Img`](/reference/img/#Img) shows while its Source list loads. It is set with the `loader` prop, and it defaults to `null`, so nothing renders until the image is ready by default.
+The **Loader** is the element that [`Img`](/reference/img/#Img) shows while its Source list loads. It is set with the `loader` prop, and it defaults to `null`, so by default nothing renders until the image is ready.
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -39,7 +39,7 @@ export const avatar = (
 
 ## Its own Suspense boundary
 
-[`Img`](/reference/img/#Img) holds a Suspense boundary with the Loader as its fallback. No `<Suspense>` element is needed around it, and each [`Img`](/reference/img/#Img) shows its image as soon as that image loads, independently of the other images. Images that appear together are an [Image group](/learn/image-groups/).
+[`Img`](/reference/img/#Img) holds a Suspense boundary with the Loader as its fallback. No `<Suspense>` element is needed around it, and each [`Img`](/reference/img/#Img) shows its image as soon as that image loads, independently of the other images. Images that appear together are an [Image group](/guides/show-images-at-the-same-time/).
 
 ## Changing `src`
 
@@ -47,11 +47,11 @@ A new Source list in `src` starts a new load, and the Loader shows until it fini
 
 ## Props for the `<img>` element
 
-All other props of [`Img`](/reference/img/#Img), [`ref`](https://react.dev/learn/referencing-values-with-refs) included, go to the `<img>` element. The `<img>` element exists only after the image loads, so a `ref` gets an element that already has its image.
+All other props of [`Img`](/reference/img/#Img), [`ref`](https://react.dev/learn/manipulating-the-dom-with-refs) included, go to the `<img>` element. The `<img>` element exists only after the image loads, so a `ref` gets an element that already has its image.
 
 ## Wrapping the image
 
-The `container` prop is a function that receives the `<img>` element and returns what renders in its place. It only renders when wrapping the `<img>`, not for the Loader or the Unloader.
+The `container` prop is a function that receives the `<img>` element and returns what renders in its place. It wraps only the `<img>` element, never the Loader or the Unloader.
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -77,4 +77,4 @@ export const photo = (
 
 </details>
 
-Under the hood, `<Img>` delegates to the [`useImage`](/learn/use-image/) hook, which loads a Source list for a component that wishes to render the image on it's own.
+[`Img`](/reference/img/#Img) shares its loading code with the [`useImage`](/reference/use-image/#useImage) hook, which loads a Source list for a component that renders the image itself.

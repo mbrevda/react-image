@@ -33,8 +33,9 @@ The docs are in [`packages/site/src/content/docs`](https://github.com/mbrevda/re
 
 - Quick starts for [`Img`](https://github.com/mbrevda/react-image/blob/master/packages/site/src/content/docs/start/img.md) and [`useImage`](https://github.com/mbrevda/react-image/blob/master/packages/site/src/content/docs/start/use-image.md)
 - [Learn](https://github.com/mbrevda/react-image/tree/master/packages/site/src/content/docs/learn), which explains how the library loads images
-- [Guides](https://github.com/mbrevda/react-image/tree/master/packages/site/src/content/docs/guides) for specific tasks, such as [the upgrade from version 4](https://github.com/mbrevda/react-image/blob/master/packages/site/src/content/docs/guides/upgrade-from-version-4.md)
+- [Guides](https://github.com/mbrevda/react-image/tree/master/packages/site/src/content/docs/guides) for specific tasks
 - [Reference](https://github.com/mbrevda/react-image/tree/master/packages/site/src/content/docs/reference) for each export
+- [The upgrade from version 4](https://github.com/mbrevda/react-image/blob/master/packages/site/src/content/docs/upgrade/from-version-4.md)
 
 ## License
 

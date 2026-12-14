@@ -2,7 +2,7 @@
 title: Server rendering
 description: What Img and useImage render on the server, and how they work with React Server Components.
 sidebar:
-  order: 9
+  order: 8
 ---
 
 A server has no `Image` object and cannot decode images, so React Image never loads an image on the server. The server renders the loading state, and the browser loads the image after hydration.
