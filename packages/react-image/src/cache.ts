@@ -214,16 +214,18 @@ function watch(key: string): () => void {
 /**
  * Removes the oldest entries while the cache holds more than
  * `MAX_CACHE_ENTRIES`. An entry is removed only when its load is settled and
- * nothing needs it. A pending load stays, because a component can still be
- * waiting for it. An entry with a watcher stays, because a mounted `Img` reads
- * it. An entry that `useImage` keeps stays, because a suspended component
- * cannot tell the cache that it is done with the entry.
+ * nothing needs it. A pending load stays, because its watcher and cancel
+ * bookkeeping belongs to its entry. An entry with a watcher stays, because a
+ * mounted `Img` reads it. An entry that `useImage` keeps is removed once it is
+ * settled: `use()` reads the value from the promise that the component already
+ * holds, so a suspended component does not read the cache again, and `kept`
+ * only has to keep a pending load from being cancelled.
  */
 function trimCache(): void {
   if (cache.size <= MAX_CACHE_ENTRIES) return
   for (const [key, entry] of cache) {
     if (cache.size <= MAX_CACHE_ENTRIES) return
-    if (!entry.result || entry.kept || watchers.has(key)) continue
+    if (!entry.result || watchers.has(key)) continue
     cache.delete(key)
     cancelCounts.delete(key)
   }

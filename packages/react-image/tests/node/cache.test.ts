@@ -285,24 +285,40 @@ describe('cache size', () => {
     assert.equal(load.mock.callCount(), 2)
   })
 
-  test('keeps an entry that `useImage` keeps, and one with a watcher', async () => {
-    const kept = url('kept')
+  test('keeps a pending load, and an entry with a watcher', async () => {
+    const pending = url('pending')
     const watched = url('watched')
+    // A load that never settles, so its entry stays pending.
+    const never = mock.fn<Load>(async () => new Promise<void>(() => {}))
     const load = mock.fn<Load>(async () => {})
-    const keptEntry = getEntry([kept], options, load)
-    keptEntry.kept = true
-    await keptEntry.promise
+    const pendingEntry = getEntry([pending], options, never)
     const watchedEntry = getEntry([watched], options, load)
     const unwatch = watch(cacheKey([watched], options))
     await watchedEntry.promise
 
     await fillCache(MAX_CACHE_ENTRIES * 2)
 
-    assert.equal(getEntry([kept], options, load), keptEntry)
+    assert.equal(getEntry([pending], options, never), pendingEntry)
     assert.equal(getEntry([watched], options, load), watchedEntry)
     // Neither Source list loaded again.
-    assert.equal(load.mock.callCount(), 2)
+    assert.equal(never.mock.callCount(), 1)
+    assert.equal(load.mock.callCount(), 1)
     unwatch()
+  })
+
+  test('removes a settled entry that `useImage` keeps', async () => {
+    const src = url('kept')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    entry.kept = true
+    await entry.promise
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    // `use()` reads the value from the promise the component holds, so the
+    // settled entry is removed and a later read loads again.
+    await getEntry([src], options, load).promise
+    assert.equal(load.mock.callCount(), 2)
   })
 })
 
