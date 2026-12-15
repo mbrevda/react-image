@@ -47,6 +47,11 @@ const MAX_CANCELS = 3
 // The number of keys that `cancelCounts` keeps. The oldest key goes first.
 const MAX_CANCEL_COUNT_KEYS = 1000
 
+// The number of entries that the cache keeps. The oldest entry goes first. A
+// removed entry costs one more load and decode, and the browser cache usually
+// serves the file again.
+const MAX_CACHE_ENTRIES = 1000
+
 const cache = new Map<string, CacheEntry>()
 const cancelCounts = new Map<string, number>()
 // The number of mounted components that need the load of each key.
@@ -207,6 +212,24 @@ function watch(key: string): () => void {
 }
 
 /**
+ * Removes the oldest entries while the cache holds more than
+ * `MAX_CACHE_ENTRIES`. An entry is removed only when its load is settled and
+ * nothing needs it. A pending load stays, because a component can still be
+ * waiting for it. An entry with a watcher stays, because a mounted `Img` reads
+ * it. An entry that `useImage` keeps stays, because a suspended component
+ * cannot tell the cache that it is done with the entry.
+ */
+function trimCache(): void {
+  if (cache.size <= MAX_CACHE_ENTRIES) return
+  for (const [key, entry] of cache) {
+    if (cache.size <= MAX_CACHE_ENTRIES) return
+    if (!entry.result || entry.kept || watchers.has(key)) continue
+    cache.delete(key)
+    cancelCounts.delete(key)
+  }
+}
+
+/**
  * Sets the fields that React reads on a settled promise. Then `use()` gives
  * the value immediately and does not suspend again.
  */
@@ -240,6 +263,7 @@ function getEntry(
     markFulfilled(promise, result)
     const entry: CacheEntry = {controller, kept: false, promise, result}
     cache.set(key, entry)
+    trimCache()
     return entry
   }
 
@@ -250,6 +274,8 @@ function getEntry(
       if (settled.status !== 'cancelled') {
         entry.result = settled
         cancelCounts.delete(key)
+        // The entry can be removed now, so the cache can go back to its size.
+        trimCache()
         // A settled load cannot be cancelled. Its timer is not necessary.
         clearTimeout(cancelTimers.get(key))
         cancelTimers.delete(key)
@@ -266,6 +292,7 @@ function getEntry(
 
 export {
   CANCEL_DELAY_MS,
+  MAX_CACHE_ENTRIES,
   MAX_CANCEL_COUNT_KEYS,
   cacheKey,
   getEntry,

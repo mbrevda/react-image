@@ -4,6 +4,7 @@ import {setImmediate} from 'node:timers/promises'
 import {
   CANCEL_DELAY_MS,
   type Load,
+  MAX_CACHE_ENTRIES,
   MAX_CANCEL_COUNT_KEYS,
   cacheKey,
   getEntry,
@@ -257,6 +258,51 @@ describe('getEntry', () => {
 
     assert.equal(Reflect.get(empty, 'status'), 'fulfilled')
     assert.equal(Reflect.get(empty, 'value')?.status, 'failed')
+  })
+})
+
+describe('cache size', () => {
+  // Settles the entry of each of `count` new URLs. The count is twice the
+  // limit, so that each entry of the tests before this one is also older than
+  // the limit, whatever their number.
+  const fillCache = async (count: number): Promise<void> => {
+    const load = mock.fn<Load>(async () => {})
+    for (let index = 0; index < count; index += 1) {
+      getEntry([url('filler')], options, load)
+    }
+    await setImmediate()
+  }
+
+  test('removes the oldest settled entry that nothing needs', async () => {
+    const src = url('oldest')
+    const load = mock.fn<Load>(async () => {})
+    await getEntry([src], options, load).promise
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    // The entry is gone, so the same Source list loads again.
+    await getEntry([src], options, load).promise
+    assert.equal(load.mock.callCount(), 2)
+  })
+
+  test('keeps an entry that `useImage` keeps, and one with a watcher', async () => {
+    const kept = url('kept')
+    const watched = url('watched')
+    const load = mock.fn<Load>(async () => {})
+    const keptEntry = getEntry([kept], options, load)
+    keptEntry.kept = true
+    await keptEntry.promise
+    const watchedEntry = getEntry([watched], options, load)
+    const unwatch = watch(cacheKey([watched], options))
+    await watchedEntry.promise
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    assert.equal(getEntry([kept], options, load), keptEntry)
+    assert.equal(getEntry([watched], options, load), watchedEntry)
+    // Neither Source list loaded again.
+    assert.equal(load.mock.callCount(), 2)
+    unwatch()
   })
 })
 
