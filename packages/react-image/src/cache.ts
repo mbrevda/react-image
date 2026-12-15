@@ -31,6 +31,9 @@ type CacheEntry = {
   controller: AbortController
   /** When true, the load is never cancelled. `useImage` sets this. */
   kept: boolean
+  /** When true, a render has taken the settled result. `useLoadResult` sets
+   * this after `use()` returns. */
+  read: boolean
 }
 
 /** Loads one URL. It rejects when the URL does not load. */
@@ -213,19 +216,27 @@ function watch(key: string): () => void {
 
 /**
  * Removes the oldest entries while the cache holds more than
- * `MAX_CACHE_ENTRIES`. An entry is removed only when its load is settled and
- * nothing needs it. A pending load stays, because its watcher and cancel
- * bookkeeping belongs to its entry. An entry with a watcher stays, because a
- * mounted `Img` reads it. An entry that `useImage` keeps is removed once it is
- * settled: `use()` reads the value from the promise that the component already
- * holds, so a suspended component does not read the cache again, and `kept`
- * only has to keep a pending load from being cancelled.
+ * `MAX_CACHE_ENTRIES`. An entry is removed only when nothing needs it any
+ * more:
+ *
+ * - A pending load stays, because its watcher and cancel bookkeeping belongs
+ *   to its entry.
+ * - An entry whose settled result no render has taken stays, because a
+ *   suspended component reads the cache again when React renders it after the
+ *   load. It would find no entry, start a second load, and suspend on another
+ *   promise.
+ * - An entry with a watcher stays, because a mounted `Img` reads it.
+ *
+ * An entry that `useImage` keeps is removed once a render has taken its
+ * result, because `kept` only has to keep a pending load from being cancelled.
+ * A later read of the same Source list starts a load again and suspends on the
+ * new entry, which is the trade-off for a cache of a fixed size.
  */
 function trimCache(): void {
   if (cache.size <= MAX_CACHE_ENTRIES) return
   for (const [key, entry] of cache) {
     if (cache.size <= MAX_CACHE_ENTRIES) return
-    if (!entry.result || watchers.has(key)) continue
+    if (!entry.result || !entry.read || watchers.has(key)) continue
     cache.delete(key)
     cancelCounts.delete(key)
   }
@@ -263,7 +274,13 @@ function getEntry(
     const result: LoadResult = {error: new ImageLoadError([]), status: 'failed'}
     const promise = Promise.resolve(result)
     markFulfilled(promise, result)
-    const entry: CacheEntry = {controller, kept: false, promise, result}
+    const entry: CacheEntry = {
+      controller,
+      kept: false,
+      promise,
+      read: false,
+      result,
+    }
     cache.set(key, entry)
     trimCache()
     return entry
@@ -285,6 +302,7 @@ function getEntry(
       markFulfilled(entry.promise, settled)
       return settled
     }),
+    read: false,
     result: undefined,
   }
   cache.set(key, entry)

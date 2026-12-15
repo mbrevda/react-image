@@ -267,16 +267,22 @@ describe('cache size', () => {
   // the limit, whatever their number.
   const fillCache = async (count: number): Promise<void> => {
     const load = mock.fn<Load>(async () => {})
+    const entries = []
     for (let index = 0; index < count; index += 1) {
-      getEntry([url('filler')], options, load)
+      entries.push(getEntry([url('filler')], options, load))
     }
     await setImmediate()
+    // `useLoadResult` sets this when a render takes the result. A filler entry
+    // stands for an image that a component has already shown.
+    for (const entry of entries) entry.read = true
   }
 
   test('removes the oldest settled entry that nothing needs', async () => {
     const src = url('oldest')
     const load = mock.fn<Load>(async () => {})
-    await getEntry([src], options, load).promise
+    const entry = getEntry([src], options, load)
+    await entry.promise
+    entry.read = true
 
     await fillCache(MAX_CACHE_ENTRIES * 2)
 
@@ -311,12 +317,27 @@ describe('cache size', () => {
     await pendingEntry.promise
   })
 
+  test('keeps a settled entry whose result no render has taken', async () => {
+    const src = url('unread')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    await entry.promise
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    // A component suspended on the promise reads the cache again when React
+    // renders it after the load, so the entry waits for that render.
+    assert.equal(getEntry([src], options, load), entry)
+    assert.equal(load.mock.callCount(), 1)
+  })
+
   test('removes a settled entry that `useImage` keeps', async () => {
     const src = url('kept')
     const load = mock.fn<Load>(async () => {})
     const entry = getEntry([src], options, load)
     entry.kept = true
     await entry.promise
+    entry.read = true
 
     await fillCache(MAX_CACHE_ENTRIES * 2)
 
