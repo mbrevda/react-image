@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {type TestContext, describe, mock, test} from 'node:test'
-import {setImmediate} from 'node:timers/promises'
+import {setImmediate, setTimeout as sleep} from 'node:timers/promises'
 import {
   CANCEL_DELAY_MS,
   type Load,
@@ -288,8 +288,10 @@ describe('cache size', () => {
   test('keeps a pending load, and an entry with a watcher', async () => {
     const pending = url('pending')
     const watched = url('watched')
-    // A load that never settles, so its entry stays pending.
-    const never = mock.fn<Load>(async () => new Promise<void>(() => {}))
+    // A load that does not settle during the test, so its entry stays pending.
+    const never = mock.fn<Load>(async (_url, signal) => {
+      await sleep(60_000, undefined, {signal})
+    })
     const load = mock.fn<Load>(async () => {})
     const pendingEntry = getEntry([pending], options, never)
     const watchedEntry = getEntry([watched], options, load)
@@ -304,6 +306,9 @@ describe('cache size', () => {
     assert.equal(never.mock.callCount(), 1)
     assert.equal(load.mock.callCount(), 1)
     unwatch()
+    // Lets the pending load end, so the test leaves no timer behind.
+    pendingEntry.controller.abort()
+    await pendingEntry.promise
   })
 
   test('removes a settled entry that `useImage` keeps', async () => {
