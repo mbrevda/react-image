@@ -265,16 +265,19 @@ describe('cache size', () => {
   // Settles the entry of each of `count` new URLs. The count is twice the
   // limit, so that each entry of the tests before this one is also older than
   // the limit, whatever their number.
-  const fillCache = async (count: number): Promise<void> => {
+  // One image after another: it loads, a render takes its result, and the next
+  // one loads. `read` stands for that render, which `useLoadResult` does in
+  // the library. The order matters, because `trimCache` runs in each settle
+  // handler. A test that asks for `false` gets entries that no render took, as
+  // a component that unmounts during its load leaves behind.
+  const fillCache = async (count: number, read = true): Promise<void> => {
     const load = mock.fn<Load>(async () => {})
-    const entries = []
     for (let index = 0; index < count; index += 1) {
-      entries.push(getEntry([url('filler')], options, load))
+      const entry = getEntry([url('filler')], options, load)
+      // oxlint-disable-next-line eslint/no-await-in-loop -- one image at a time
+      await entry.promise
+      if (read) entry.read = true
     }
-    await setImmediate()
-    // `useLoadResult` sets this when a render takes the result. A filler entry
-    // stands for an image that a component has already shown.
-    for (const entry of entries) entry.read = true
   }
 
   test('removes the oldest settled entry that nothing needs', async () => {
@@ -329,6 +332,21 @@ describe('cache size', () => {
     // renders it after the load, so the entry waits for that render.
     assert.equal(getEntry([src], options, load), entry)
     assert.equal(load.mock.callCount(), 1)
+  })
+
+  test('removes a settled entry that no render took, when nothing else can go', async () => {
+    const src = url('unread-last')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    await entry.promise
+
+    // A component that unmounts during its load leaves an entry that settles
+    // and that no render takes. The cache stays at its size all the same.
+    await fillCache(MAX_CACHE_ENTRIES * 2, false)
+
+    // The entry is gone, so the same Source list loads again.
+    await getEntry([src], options, load).promise
+    assert.equal(load.mock.callCount(), 2)
   })
 
   test('removes a settled entry that `useImage` keeps', async () => {

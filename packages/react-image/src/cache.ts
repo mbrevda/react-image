@@ -221,10 +221,11 @@ function watch(key: string): () => void {
  *
  * - A pending load stays, because its watcher and cancel bookkeeping belongs
  *   to its entry.
- * - An entry whose settled result no render has taken stays, because a
+ * - An entry whose settled result no render has taken goes last, because a
  *   suspended component reads the cache again when React renders it after the
  *   load. It would find no entry, start a second load, and suspend on another
- *   promise.
+ *   promise. Such an entry is removed only when the entries that a render has
+ *   taken do not bring the cache back to its size.
  * - An entry with a watcher stays, because a mounted `Img` reads it.
  *
  * An entry that `useImage` keeps is removed once a render has taken its
@@ -234,11 +235,19 @@ function watch(key: string): () => void {
  */
 function trimCache(): void {
   if (cache.size <= MAX_CACHE_ENTRIES) return
-  for (const [key, entry] of cache) {
-    if (cache.size <= MAX_CACHE_ENTRIES) return
-    if (!entry.result || !entry.read || watchers.has(key)) continue
-    cache.delete(key)
-    cancelCounts.delete(key)
+  // The first pass takes only entries that a render has taken, the second one
+  // the rest. A component that unmounts during its load leaves an entry that
+  // settles and that no render ever takes, so the first pass alone would let
+  // the cache grow without bound. The second pass costs a load again for a
+  // component that is still suspended, which is the lesser of the two.
+  for (const readOnly of [true, false]) {
+    for (const [key, entry] of cache) {
+      if (cache.size <= MAX_CACHE_ENTRIES) return
+      if (!entry.result || watchers.has(key)) continue
+      if (readOnly && !entry.read) continue
+      cache.delete(key)
+      cancelCounts.delete(key)
+    }
   }
 }
 
