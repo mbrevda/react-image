@@ -10,7 +10,7 @@ It builds on [the Loader](/learn/img/#the-loader) and [Img on the server](/learn
 ## Steps
 
 1. Pass an `<img>` element with the first Source as the `loader`.
-2. Give the Loader the same `alt`, `className`, `width`, and `height` as the [`Img`](/reference/img/#Img), because [`Img`](/reference/img/#Img) does not pass its props to the Loader.
+2. Give the Loader the same `alt`, `className`, `crossOrigin`, `width`, and `height` as the [`Img`](/reference/img/#Img), because [`Img`](/reference/img/#Img) does not pass its props to the Loader.
 
 ## Result
 
@@ -35,7 +35,7 @@ After hydration, [`Img`](/reference/img/#Img) loads the first Source from the br
 <details>
 <summary>Trade-offs</summary>
 
-- When the first Source fails, the browser shows a broken image until another Source loads.
+- When the first Source fails, the browser shows a broken image until another Source loads, or until [`Img`](/reference/img/#Img) shows the Unloader when none loads.
 - When the server sends `Cache-Control: no-store` for the image, the browser downloads it twice.
 - A Loader without an `<img>` element starts the download only after hydration, so other resources get the bandwidth first.
 

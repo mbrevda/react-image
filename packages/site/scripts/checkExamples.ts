@@ -115,8 +115,10 @@ const tsc = spawnSync('npx', ['tsc', '-p', out, '--pretty', 'false'], {
   encoding: 'utf8',
 })
 
+if (tsc.error) errors.push(tsc.error.message)
+
 // Each error is mapped back to its line in the Markdown file.
-for (const line of tsc.stdout.split('\n')) {
+for (const line of `${tsc.stdout ?? ''}\n${tsc.stderr ?? ''}`.split('\n')) {
   const match = /^(.+?)\((\d+),(\d+)\): (.*)$/.exec(line)
   const found = match && modules.find(({name}) => match[1]?.endsWith(name))
   if (!match || !found) {
@@ -125,6 +127,9 @@ for (const line of tsc.stdout.split('\n')) {
   }
   const docLine = found.block.line + Number(match[2])
   errors.push(`${found.block.file}:${docLine}: ${match[4]}`)
+}
+if (tsc.status !== 0 && errors.length === 0) {
+  errors.push(`tsc exited with status ${String(tsc.status)}`)
 }
 
 if (errors.length > 0) {

@@ -95,12 +95,11 @@ function testCase(settings: Settings): string {
   return `import {expect, test} from 'vite-plus/test'
 import {render} from 'vitest-browser-react'
 import {Img} from '#src/index.ts'
-import red from '#tests/fixtures/red.ts'
 
 test('img <describe the problem>', async () => {
   // The playground photos load here too. These tests do not use the service
-  // worker, so '?delay' and '?fail' have no effect. \`red\` is a \`data:\` URL
-  // that needs no server.
+  // worker, so '?delay' and '?fail' have no effect. For a Source that needs
+  // no server, import the \`data:\` URL \`red\` from '#tests/fixtures/red.ts'.
   const screen = await render(
     <Img
       ${props.join('\n      ')}
