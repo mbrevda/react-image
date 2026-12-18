@@ -1,0 +1,36 @@
+---
+title: Sources and Load failures
+description: How React Image tries a list of URLs in order, and what happens when none of them loads.
+sidebar:
+  order: 2
+---
+
+Every image that React Image shows comes from a Source list: one or more Sources, tried in order until one loads.
+
+## Sources
+
+A **Source** is one URL, or one function that returns a promise of a URL. A plain string URL covers most images, and a [function Source](/learn/function-sources/) covers the rest, such as an image that needs to be requested with an `Authorization` header.
+
+## Source lists
+
+A **Source list** is the Sources in their order, loaded one at a time until one succeeds. The first Source that loads is the result, and the Sources after it are never requested.
+
+```tsx collapse={1-1}
+import {Img} from 'react-image'
+
+export const photo = (
+  <Img src={['/photo.avif', '/photo.jpg', '/photo-small.png']} alt='' />
+)
+```
+
+If `/photo.avif` fails, `/photo.jpg` is tried next.
+
+A single Source is a Source list of one, so `src='/photo.jpg'` and `src={['/photo.jpg']}` load the same image in the same way, with the same Loader and Unloader. Empty strings are removed from the list.
+
+## Load failures
+
+A **Load failure** is the result when no Source in the Source list loads. An empty Source list is also a Load failure, and nothing is requested.
+
+A missing image, such as the avatar of a user who has none, is an expected result in most apps, so each API has a place for a Load failure: [`Img`](/reference/img/#Img) shows its [Unloader](/learn/img/#the-unloader), and [`useImage`](/reference/use-image/#useImage) throws an [`ImageLoadError`](/reference/image-load-error/#ImageLoadError) for the nearest error boundary.
+
+[The Img component](/learn/img/) builds on Source lists to show an image with a loading state and a replacement for a Load failure.

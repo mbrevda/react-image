@@ -1,0 +1,44 @@
+name: Bug report
+description: react-image does not operate as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. The playground on the site can complete almost all fields of this form. Show the problem in the playground. Then click "Report a bug".
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What occurs, and what must occur?
+    validations:
+      required: true
+  - type: input
+    id: playground
+    attributes:
+      label: Playground link
+      description: A link to the playground with the settings that show the problem.
+  - type: textarea
+    id: test
+    attributes:
+      label: Test case
+      description: A browser test that shows the problem. "Copy as test case" in the playground writes one.
+      render: tsx
+  - type: input
+    id: version
+    attributes:
+      label: react-image version
+    validations:
+      required: true
+  - type: input
+    id: react
+    attributes:
+      label: React version
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+    validations:
+      required: true

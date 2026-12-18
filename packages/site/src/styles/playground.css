@@ -1,0 +1,67 @@
+.playground {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.playground fieldset {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.playground legend {
+  padding-inline: 0.25rem;
+  font-weight: 600;
+}
+
+.playground .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.playground input:not([type='checkbox']),
+.playground select {
+  min-width: 0;
+  flex: 1 1 16rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.25rem;
+  background: var(--sl-color-black);
+  color: var(--sl-color-white);
+}
+
+.playground button,
+.playground .button {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--sl-color-white);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.playground .hint {
+  margin: 0;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+.playground .result {
+  display: grid;
+  min-height: 12rem;
+  place-items: center;
+  border: 1px dashed var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.playground .result img {
+  max-width: 100%;
+}
