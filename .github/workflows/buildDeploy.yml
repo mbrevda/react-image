@@ -115,13 +115,15 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           upload=false
           if [ "$GITHUB_REF" = refs/heads/master ]; then
             upload=true
           elif [ "$GITHUB_REF_TYPE" = branch ]; then
             draft=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" \
-              --state open --json isDraft --jq '.[0].isDraft')
+              --state open --json isDraft,headRepositoryOwner \
+              --jq '[.[] | select(.headRepositoryOwner.login == env.OWNER)][0].isDraft')
             if [ "$draft" = false ]; then
               upload=true
             fi
@@ -135,7 +137,8 @@ jobs:
       - name: test
         shell: bash
         run: |
-          npm test 2>&1 | tee test.log
+          status=0
+          npm test 2>&1 | tee test.log || status=$?
           if grep -q 'Upload failure ignored' test.log; then
             reason=$(grep -m1 -o 'APIError: .*' test.log | sed 's/^APIError: //' || true)
             message="The screenshots were not uploaded to Argos, so no screenshot was compared. ${reason:-See the test log.}"
@@ -143,6 +146,7 @@ jobs:
             echo "### Argos upload failed" >> "$GITHUB_STEP_SUMMARY"
             echo "$message" >> "$GITHUB_STEP_SUMMARY"
           fi
+          exit "$status"
         env:
           ARGOS_UPLOAD: ${{ steps.argos.outputs.upload }}
           CHROME_PATH: /usr/bin/google-chrome
