@@ -137,7 +137,7 @@ jobs:
         run: |
           npm test 2>&1 | tee test.log
           if grep -q 'Upload failure ignored' test.log; then
-            reason=$(grep -m1 -o 'APIError: .*' test.log | sed 's/^APIError: //')
+            reason=$(grep -m1 -o 'APIError: .*' test.log | sed 's/^APIError: //' || true)
             message="The screenshots were not uploaded to Argos, so no screenshot was compared. ${reason:-See the test log.}"
             echo "::warning title=Argos upload failed::$message"
             echo "### Argos upload failed" >> "$GITHUB_STEP_SUMMARY"
