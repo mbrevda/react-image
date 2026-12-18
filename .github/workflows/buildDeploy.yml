@@ -5,11 +5,12 @@ on: push
 permissions:
   contents: read
 
-# A new push to a branch stops the old run of that branch, also on master. The
-# new run deploys the newer site. A deploy changes the site in one step.
+# A new push to a branch stops the old run of that branch. On master, the new
+# run waits instead, so that each push to master is deployed even when a later
+# run fails. A deploy changes the site in one step.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 env:
   CI: true
@@ -168,9 +169,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy --message="master@${GITHUB_SHA::7}"
 
-      # The alias is part of a host name. It starts with a-z, and has only
-      # a-z, 0-9 and "-". A long name gets a hash, so that two long branch
-      # names do not get the same alias.
+      # The alias is part of a host name. It starts with a-z, has only a-z, 0-9
+      # and "-", and has at most 40 characters. A branch name that must change
+      # to fit gets a hash of the name, so that two branches, such as
+      # Feature/Fix and feature-fix, do not get the same alias.
       - name: upload a preview
         if: ${{ env.HAS_CLOUDFLARE == 'true' && github.ref != 'refs/heads/master' }}
         env:
@@ -182,11 +184,11 @@ jobs:
           slug=$(printf '%s' "$BRANCH" | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')
           hash=$(printf '%s' "$BRANCH" | sha256sum | cut -c1-6)
           case "$slug" in
-            '') slug="b-$hash" ;;
+            '') slug=b ;;
             [a-z]*) ;;
             *) slug="b-$slug" ;;
           esac
-          if [ "${#slug}" -gt 40 ]; then
+          if [ "$slug" != "$BRANCH" ] || [ "${#slug}" -gt 40 ]; then
             slug="$(printf '%s' "$slug" | cut -c1-33 | sed 's/-*$//')-$hash"
           fi
           output=$(mktemp)
