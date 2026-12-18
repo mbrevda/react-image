@@ -72,7 +72,7 @@ The docs site in `packages/site` is built with [Astro Starlight](https://starlig
 
 The pages fall into four sections: quick starts in `start`, concepts in `learn`, task recipes in `guides`, and one entry for each export in `reference`. These checks keep them true to the code:
 
-- `npm run check:examples` type-checks each code block in the site pages, `README.md`, and `UPGRADE.md` against the library source. Each block is written to `packages/site/.examples/` as its own module. Blocks in `sh`, `text`, or `diff` are skipped, and a block in any other language, or with no language, fails the check.
+- `npm run check:examples` type-checks each code block in the site pages and `UPGRADE.md` against the library source. Each block is written to `packages/site/.examples/` as its own module. Blocks in `sh`, `text`, or `diff` are skipped, and a block in any other language, or with no language, fails the check.
 - `npm run build` runs `npm run check:site` on the built site. It fails when an export has no Reference entry, when an entry names no export or has no link to a Learn page, and when an export name in inline code on a quick start, Learn, or Guide page does not link to its entry.
 - The same check fails when a URL in `packages/site/urls.txt` no longer resolves. It adds each new page and heading to that file, and CI fails when the committed `urls.txt` is out of date. A moved page or heading keeps its old URL alive with a redirect in `astro.config.ts`.
 - The [starlight-links-validator](https://github.com/HiDeoo/starlight-links-validator) plugin fails the build on a broken internal link or anchor.

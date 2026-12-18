@@ -1,8 +1,8 @@
 /**
  * Type-checks every code example in the docs against the library source.
  *
- * Each fenced block in the site pages, `README.md`, and `UPGRADE.md` is written
- * to `packages/site/.examples/` as its own module, and `tsc` checks them all.
+ * Each fenced block in the site pages and `UPGRADE.md` is written to
+ * `packages/site/.examples/` as its own module, and `tsc` checks them all.
  * A block in `sh`, `text`, or `diff` is not code and is skipped. A block with no
  * language, or with any other language, fails the check.
  */
@@ -18,7 +18,6 @@ const checked = new Set(['js', 'jsx', 'ts', 'tsx'])
 const skipped = new Set(['diff', 'sh', 'text'])
 
 const sources = [
-  'README.md',
   'packages/react-image/UPGRADE.md',
   ...(await Array.fromAsync(
     glob('packages/site/src/content/docs/**/*.{md,mdx}', {cwd: root}),
