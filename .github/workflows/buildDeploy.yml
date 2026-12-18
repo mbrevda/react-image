@@ -107,11 +107,44 @@ jobs:
       - name: install browsers
         run: npx playwright install --with-deps firefox webkit
 
-      # The Storybook tests send their screenshots to Argos. Argos gets the
-      # identity of the job from GitHub (OIDC), thus no Argos token is necessary.
-      - name: test
-        run: npm test
+      # Screenshots go to Argos only from master and from a pull request that is
+      # ready for review, to save the screenshot quota. Other pushes run the
+      # same tests without an upload.
+      - name: check for a ready pull request
+        id: argos
         env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          upload=false
+          if [ "$GITHUB_REF" = refs/heads/master ]; then
+            upload=true
+          elif [ "$GITHUB_REF_TYPE" = branch ]; then
+            draft=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" \
+              --state open --json isDraft --jq '.[0].isDraft')
+            if [ "$draft" = false ]; then
+              upload=true
+            fi
+          fi
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
+          echo "Argos upload: $upload"
+
+      # Argos gets the identity of the job from GitHub (OIDC), thus no Argos
+      # token is necessary. A failed upload, for example when the screenshot
+      # quota is used up, does not fail the tests, so it becomes a warning here.
+      - name: test
+        shell: bash
+        run: |
+          npm test 2>&1 | tee test.log
+          if grep -q 'Upload failure ignored' test.log; then
+            reason=$(grep -m1 -o 'APIError: .*' test.log | sed 's/^APIError: //')
+            message="The screenshots were not uploaded to Argos, so no screenshot was compared. ${reason:-See the test log.}"
+            echo "::warning title=Argos upload failed::$message"
+            echo "### Argos upload failed" >> "$GITHUB_STEP_SUMMARY"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          ARGOS_UPLOAD: ${{ steps.argos.outputs.upload }}
           CHROME_PATH: /usr/bin/google-chrome
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
