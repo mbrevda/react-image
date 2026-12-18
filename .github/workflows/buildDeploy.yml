@@ -121,10 +121,10 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/master ]; then
             upload=true
           elif [ "$GITHUB_REF_TYPE" = branch ]; then
-            draft=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" \
+            ready=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" \
               --state open --json isDraft,headRepositoryOwner \
-              --jq '[.[] | select(.headRepositoryOwner.login == env.OWNER)][0].isDraft')
-            if [ "$draft" = false ]; then
+              --jq '[.[] | select(.headRepositoryOwner.login == env.OWNER)] | any(.isDraft == false)')
+            if [ "$ready" = true ]; then
               upload=true
             fi
           fi
