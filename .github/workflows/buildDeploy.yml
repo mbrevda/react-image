@@ -5,12 +5,11 @@ on: push
 permissions:
   contents: read
 
-# A new push to a branch stops the old run of that branch. On master, the new
-# run waits instead, so that each push to master is deployed even when a later
-# run fails. A deploy changes the site in one step.
+# A new push to a branch stops the old run of that branch, also on master. The
+# new run deploys the newer site. A deploy changes the site in one step.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  cancel-in-progress: true
 
 env:
   CI: true
