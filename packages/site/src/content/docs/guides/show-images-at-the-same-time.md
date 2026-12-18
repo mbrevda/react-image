@@ -1,9 +1,9 @@
 ---
-title: Show several images at the same time
+title: Load multiple images at once
 description: Show a set of images in one commit, with one Loader for the set and one Unloader for each image.
 ---
 
-This Guide ends with an **Image group**: a set of photos that appear together once each photo has loaded or failed. The group has one Loader, and each photo has its own Unloader, which shows only when that photo has a [Load failure](/learn/sources/#load-failures).
+Multiple images can be grouped together so that they all appear at the same time, once each photo has loaded or failed. The group has one Loader, and each photo has its own Unloader, which shows only when that photo has a [Load failure](/learn/sources/#load-failures).
 
 It builds on [suspending while the image loads](/learn/use-image/#suspending-while-the-image-loads) and [throwing on a Load failure](/learn/use-image/#throwing-on-a-load-failure).
 
@@ -15,7 +15,7 @@ It builds on [suspending while the image loads](/learn/use-image/#suspending-whi
 
 ## Result
 
-```tsx collapse={1-3} mark={5-8} ins={12,14,16-17}
+```tsx collapse={1-3}
 import {Suspense} from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 import {useImage} from 'react-image'
