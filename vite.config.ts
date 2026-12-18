@@ -78,9 +78,11 @@ export default defineConfig({
   fmt: {
     bracketSpacing: false,
     embeddedLanguageFormatting: 'auto',
-    // Pullfrog owns this file. CHANGELOG.md is written by release tooling.
+    // Pullfrog owns pullfrog.yml. release-please writes CHANGELOG.md and the
+    // manifest in its own format.
     ignorePatterns: [
       '.github/workflows/pullfrog.yml',
+      '.release-please-manifest.json',
       'packages/react-image/CHANGELOG.md',
       'packages/site/.astro/**',
     ],
