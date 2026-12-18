@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@mbrevda/agent-skills": "github:mbrevda/agent-skills#v1.0.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "skills": "1.10.1",
     "typescript": "7.0.2",
     "vite-plus": "1.9.0"
