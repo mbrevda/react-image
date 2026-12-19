@@ -58,13 +58,18 @@ const chromium = {
   },
 }
 
+type Browser = 'chromium' | 'firefox' | 'webkit'
+
 // The browser tests run in each of these browsers. Each project needs its own
 // instance names.
-function browsers(project: string): BrowserConfig {
+function browsers(
+  project: string,
+  names: Browser[] = ['chromium', 'firefox', 'webkit'],
+): BrowserConfig {
   return {
     enabled: true,
     headless: true,
-    instances: (['chromium', 'firefox', 'webkit'] as const).map((browser) => ({
+    instances: names.map((browser) => ({
       browser,
       name: `${project} (${browser})`,
       provider: playwright(browser === 'chromium' ? chromium : {}),
@@ -341,16 +346,31 @@ export default defineConfig({
         },
       },
       // Each story is also a test. Its `play` function has the assertions.
-      // After each story, Argos makes a screenshot in screenshots/. In CI,
-      // Argos compares the screenshots with the screenshots of the base branch.
+      // In Chromium, Argos makes a screenshot in screenshots/ after each story.
+      // When CI sets ARGOS_UPLOAD, Argos compares the screenshots with the
+      // screenshots of the base branch. A failed upload does not fail the
+      // tests; the workflow reports it instead.
       {
         extends: true,
         plugins: [
           storybookTest({configDir: `${lib}/dev/storybook`}),
-          argosVitestPlugin({uploadToArgos: process.env.CI === 'true'}),
+          argosVitestPlugin({
+            ignoreUploadFailures: true,
+            uploadToArgos: process.env.ARGOS_UPLOAD === 'true',
+          }),
         ],
         root: lib,
-        test: {browser: browsers('storybook'), name: 'storybook'},
+        test: {browser: browsers('storybook', ['chromium']), name: 'storybook'},
+      },
+      // The same stories in the other browsers, without screenshots.
+      {
+        extends: true,
+        plugins: [storybookTest({configDir: `${lib}/dev/storybook`})],
+        root: lib,
+        test: {
+          browser: browsers('stories', ['firefox', 'webkit']),
+          name: 'stories',
+        },
       },
     ],
     setupFiles: [`${lib}/tests/setup.ts`],

@@ -92,7 +92,9 @@ A service worker in `packages/react-image/dev/public/sw.js` changes two kinds of
 
 ### Screenshot tests
 
-[Argos](https://argos-ci.com) takes a screenshot of each story after its test; Git does not keep them. In CI, the `test` job sends them to Argos, which compares them with the base branch and shows the differences on the pull request, where a reviewer approves each changed screenshot. Locally, the screenshots are written to `screenshots/` and not sent.
+[Argos](https://argos-ci.com) takes a screenshot of each story after its test in Chromium; Git does not keep them. In CI, the `test` job sends them to Argos, which compares them with the base branch and shows the differences on the pull request, where a reviewer approves each changed screenshot. Locally, the screenshots are written to `screenshots/` and not sent.
+
+Screenshots are sent only from `master` and from pull requests that are ready for review, because the Argos plan has a monthly screenshot quota. A draft gets its first comparison on the first push after it is marked ready. When an upload fails, for example because the quota is used up, the tests still pass, and the `test` job shows a warning with the reason.
 
 ### Format, lint, and type check
 
