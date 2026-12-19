@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {type TestContext, describe, mock, test} from 'node:test'
-import {setImmediate} from 'node:timers/promises'
+import {setImmediate, setTimeout as sleep} from 'node:timers/promises'
 import {
   CANCEL_DELAY_MS,
   type Load,
+  MAX_CACHE_ENTRIES,
   MAX_CANCEL_COUNT_KEYS,
   cacheKey,
   getEntry,
@@ -257,6 +258,111 @@ describe('getEntry', () => {
 
     assert.equal(Reflect.get(empty, 'status'), 'fulfilled')
     assert.equal(Reflect.get(empty, 'value')?.status, 'failed')
+  })
+})
+
+describe('cache size', () => {
+  // Settles the entry of each of `count` new URLs. The count is twice the
+  // limit, so that each entry of the tests before this one is also older than
+  // the limit, whatever their number.
+  // One image after another: it loads, a render takes its result, and the next
+  // one loads. `read` stands for that render, which `useLoadResult` does in
+  // the library. The order matters, because `trimCache` runs in each settle
+  // handler. A test that asks for `false` gets entries that no render took, as
+  // a component that unmounts during its load leaves behind.
+  const fillCache = async (count: number, read = true): Promise<void> => {
+    const load = mock.fn<Load>(async () => {})
+    for (let index = 0; index < count; index += 1) {
+      const entry = getEntry([url('filler')], options, load)
+      // oxlint-disable-next-line eslint/no-await-in-loop -- one image at a time
+      await entry.promise
+      if (read) entry.read = true
+    }
+  }
+
+  test('removes the oldest settled entry that nothing needs', async () => {
+    const src = url('oldest')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    await entry.promise
+    entry.read = true
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    // The entry is gone, so the same Source list loads again.
+    await getEntry([src], options, load).promise
+    assert.equal(load.mock.callCount(), 2)
+  })
+
+  test('keeps a pending load, and an entry with a watcher', async () => {
+    const pending = url('pending')
+    const watched = url('watched')
+    // A load that does not settle during the test, so its entry stays pending.
+    const never = mock.fn<Load>(async (_url, signal) => {
+      await sleep(60_000, undefined, {signal})
+    })
+    const load = mock.fn<Load>(async () => {})
+    const pendingEntry = getEntry([pending], options, never)
+    const watchedEntry = getEntry([watched], options, load)
+    const unwatch = watch(cacheKey([watched], options))
+    await watchedEntry.promise
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    assert.equal(getEntry([pending], options, never), pendingEntry)
+    assert.equal(getEntry([watched], options, load), watchedEntry)
+    // Neither Source list loaded again.
+    assert.equal(never.mock.callCount(), 1)
+    assert.equal(load.mock.callCount(), 1)
+    unwatch()
+    // Lets the pending load end, so the test leaves no timer behind.
+    pendingEntry.controller.abort()
+    await pendingEntry.promise
+  })
+
+  test('keeps a settled entry whose result no render has taken', async () => {
+    const src = url('unread')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    await entry.promise
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    // A component suspended on the promise reads the cache again when React
+    // renders it after the load, so the entry waits for that render.
+    assert.equal(getEntry([src], options, load), entry)
+    assert.equal(load.mock.callCount(), 1)
+  })
+
+  test('removes a settled entry that no render took, when nothing else can go', async () => {
+    const src = url('unread-last')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    await entry.promise
+
+    // A component that unmounts during its load leaves an entry that settles
+    // and that no render takes. The cache stays at its size all the same.
+    await fillCache(MAX_CACHE_ENTRIES * 2, false)
+
+    // The entry is gone, so the same Source list loads again.
+    await getEntry([src], options, load).promise
+    assert.equal(load.mock.callCount(), 2)
+  })
+
+  test('removes a settled entry that `useImage` keeps', async () => {
+    const src = url('kept')
+    const load = mock.fn<Load>(async () => {})
+    const entry = getEntry([src], options, load)
+    entry.kept = true
+    await entry.promise
+    entry.read = true
+
+    await fillCache(MAX_CACHE_ENTRIES * 2)
+
+    // `use()` reads the value from the promise the component holds, so the
+    // settled entry is removed and a later read loads again.
+    await getEntry([src], options, load).promise
+    assert.equal(load.mock.callCount(), 2)
   })
 })
 

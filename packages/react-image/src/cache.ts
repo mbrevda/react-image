@@ -31,6 +31,9 @@ type CacheEntry = {
   controller: AbortController
   /** When true, the load is never cancelled. `useImage` sets this. */
   kept: boolean
+  /** When true, a render has taken the settled result. `useLoadResult` sets
+   * this after `use()` returns. */
+  read: boolean
 }
 
 /** Loads one URL. It rejects when the URL does not load. */
@@ -46,6 +49,11 @@ const MAX_CANCELS = 3
 
 // The number of keys that `cancelCounts` keeps. The oldest key goes first.
 const MAX_CANCEL_COUNT_KEYS = 1000
+
+// The number of entries that the cache keeps. The oldest entry goes first. A
+// removed entry costs one more load and decode, and the browser cache usually
+// serves the file again.
+const MAX_CACHE_ENTRIES = 1000
 
 const cache = new Map<string, CacheEntry>()
 const cancelCounts = new Map<string, number>()
@@ -207,6 +215,43 @@ function watch(key: string): () => void {
 }
 
 /**
+ * Removes the oldest entries while the cache holds more than
+ * `MAX_CACHE_ENTRIES`. An entry is removed only when nothing needs it any
+ * more:
+ *
+ * - A pending load stays, because its watcher and cancel bookkeeping belongs
+ *   to its entry.
+ * - An entry whose settled result no render has taken goes last, because a
+ *   suspended component reads the cache again when React renders it after the
+ *   load. It would find no entry, start a second load, and suspend on another
+ *   promise. Such an entry is removed only when the entries that a render has
+ *   taken do not bring the cache back to its size.
+ * - An entry with a watcher stays, because a mounted `Img` reads it.
+ *
+ * An entry that `useImage` keeps is removed once a render has taken its
+ * result, because `kept` only has to keep a pending load from being cancelled.
+ * A later read of the same Source list starts a load again and suspends on the
+ * new entry, which is the trade-off for a cache of a fixed size.
+ */
+function trimCache(): void {
+  if (cache.size <= MAX_CACHE_ENTRIES) return
+  // The first pass takes only entries that a render has taken, the second one
+  // the rest. A component that unmounts during its load leaves an entry that
+  // settles and that no render ever takes, so the first pass alone would let
+  // the cache grow without bound. The second pass costs a load again for a
+  // component that is still suspended, which is the lesser of the two.
+  for (const readOnly of [true, false]) {
+    for (const [key, entry] of cache) {
+      if (cache.size <= MAX_CACHE_ENTRIES) return
+      if (!entry.result || watchers.has(key)) continue
+      if (readOnly && !entry.read) continue
+      cache.delete(key)
+      cancelCounts.delete(key)
+    }
+  }
+}
+
+/**
  * Sets the fields that React reads on a settled promise. Then `use()` gives
  * the value immediately and does not suspend again.
  */
@@ -238,8 +283,15 @@ function getEntry(
     const result: LoadResult = {error: new ImageLoadError([]), status: 'failed'}
     const promise = Promise.resolve(result)
     markFulfilled(promise, result)
-    const entry: CacheEntry = {controller, kept: false, promise, result}
+    const entry: CacheEntry = {
+      controller,
+      kept: false,
+      promise,
+      read: false,
+      result,
+    }
     cache.set(key, entry)
+    trimCache()
     return entry
   }
 
@@ -250,6 +302,8 @@ function getEntry(
       if (settled.status !== 'cancelled') {
         entry.result = settled
         cancelCounts.delete(key)
+        // The entry can be removed now, so the cache can go back to its size.
+        trimCache()
         // A settled load cannot be cancelled. Its timer is not necessary.
         clearTimeout(cancelTimers.get(key))
         cancelTimers.delete(key)
@@ -257,6 +311,7 @@ function getEntry(
       markFulfilled(entry.promise, settled)
       return settled
     }),
+    read: false,
     result: undefined,
   }
   cache.set(key, entry)
@@ -266,6 +321,7 @@ function getEntry(
 
 export {
   CANCEL_DELAY_MS,
+  MAX_CACHE_ENTRIES,
   MAX_CANCEL_COUNT_KEYS,
   cacheKey,
   getEntry,
