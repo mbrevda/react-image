@@ -13,7 +13,7 @@
     "astro": "7.5.1",
     "hast-util-from-html": "2.1.0",
     "hast-util-to-string": "3.0.1",
-    "oxc-parser": "0.155.0",
+    "oxc-parser": "0.162.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-error-boundary": "6.1.6",
