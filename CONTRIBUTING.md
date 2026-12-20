@@ -81,7 +81,7 @@ A Reference entry is an h2 that holds only the export name in inline code, such 
 
 CI deploys the site to Cloudflare Workers, as configured in `wrangler.jsonc`. A push to `master` updates the production site, and a push to any other branch uploads a Preview, which is linked as a deployment on the pull request. A fork does not have the Cloudflare account variable, so a push from a fork deploys nothing.
 
-Each push also publishes a preview package to [pkg.pr.new](https://pkg.pr.new), with the version `0.0.0-<commit SHA>`, and the pull request gets a comment with its install command and a deployment that links to it. A push from a fork publishes no package.
+Each push also publishes a preview package to [pkg.pr.new](https://pkg.pr.new), with the version `0.0.0-<commit SHA>`, and the pull request gets a deployment that links to it. A push from a fork publishes no package.
 
 ### Test cases
 
