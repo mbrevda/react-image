@@ -168,11 +168,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy --message="master@${GITHUB_SHA::7}"
 
-      # The alias is part of a host name. It starts with a-z, has only a-z, 0-9
-      # and "-", and has at most 40 characters. A branch name that must change
-      # to fit gets a hash of the name, so that two branches, such as
-      # Feature/Fix and feature-fix, do not get the same alias.
-      - name: upload a preview
+      # Each branch gets a Worker Preview, served on the preview custom domain.
+      # The Preview name is part of a host name. It starts with a-z, has only
+      # a-z, 0-9 and "-", and has at most 40 characters. A branch name that
+      # must change to fit gets a hash of the name, so that two branches, such
+      # as Feature/Fix and feature-fix, do not get the same Preview.
+      - name: deploy a preview
         if: ${{ env.HAS_CLOUDFLARE == 'true' && github.ref != 'refs/heads/master' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -190,16 +191,12 @@ jobs:
           if [ "$slug" != "$BRANCH" ] || [ "${#slug}" -gt 40 ]; then
             slug="$(printf '%s' "$slug" | cut -c1-33 | sed 's/-*$//')-$hash"
           fi
-          output=$(mktemp)
-          WRANGLER_OUTPUT_FILE_PATH="$output" npx wrangler versions upload \
-            --preview-alias "$slug" --message="$BRANCH@${GITHUB_SHA::7}"
-          # Wrangler writes one JSON object on each line of the file.
-          node -e '
-            const lines = require("node:fs").readFileSync(process.argv[1], "utf8").split("\n")
-            const entry = lines.filter(Boolean).map((line) => JSON.parse(line)).find((e) => e.type === "version-upload")
-            if (entry?.preview_alias_url) console.log(`- Preview: ${entry.preview_alias_url}`)
-            if (entry?.preview_url) console.log(`- Version: ${entry.preview_url}`)
-          ' "$output" >> "$GITHUB_STEP_SUMMARY"
+          output=$(npx wrangler preview --name "$slug" --message="$BRANCH@${GITHUB_SHA::7}" --json)
+          echo "$output"
+          url=$(printf '%s' "$output" | jq -r '.preview.urls[0] // empty')
+          if [ -n "$url" ]; then
+            echo "- Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
     runs-on: ubuntu-latest
