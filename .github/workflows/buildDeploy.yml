@@ -73,10 +73,11 @@ jobs:
           test "$(head -n 1 index.js)" = "'use client'"
           node --input-type=module -e "const m = await import('react-image'); if (!m.Img) process.exit(1)"
 
-      # pkg.pr.new hosts the package of each commit and links it on the pull
-      # request. Its GitHub App identifies the run, so no token is needed. The
-      # tarball is uploaded unchanged, with its preview version. A fork does
-      # not have the app, so a push from a fork publishes nothing.
+      # pkg.pr.new hosts the package of each commit. The deployment links it on
+      # the pull request, so pkg.pr.new posts no comment. Its GitHub App
+      # identifies the run, so no token is needed. The tarball is uploaded
+      # unchanged, with its preview version. A fork does not have the app, so a
+      # push from a fork publishes nothing.
       - name: pack a preview package
         if: ${{ github.repository == 'mbrevda/react-image' }}
         working-directory: dist/react-image
@@ -98,7 +99,7 @@ jobs:
         id: package
         if: ${{ github.repository == 'mbrevda/react-image' }}
         run: |
-          npm exec -- pkg-pr-new publish --json "$RUNNER_TEMP/pkg-pr-new.json" \
+          npm exec -- pkg-pr-new publish --comment=off --json "$RUNNER_TEMP/pkg-pr-new.json" \
             "$RUNNER_TEMP/react-image-0.0.0-$GITHUB_SHA.tgz"
           url=$(jq -r '.packages[0].url // empty' "$RUNNER_TEMP/pkg-pr-new.json")
           echo "url=$url" >> "$GITHUB_OUTPUT"
