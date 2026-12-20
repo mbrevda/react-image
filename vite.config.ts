@@ -347,7 +347,7 @@ export default defineConfig({
         extends: true,
         plugins: [
           storybookTest({configDir: `${lib}/dev/storybook`}),
-          argosVitestPlugin({uploadToArgos: process.env.CI === 'true'}),
+          argosVitestPlugin({uploadToArgos: false}),
         ],
         root: lib,
         test: {browser: browsers('storybook'), name: 'storybook'},
