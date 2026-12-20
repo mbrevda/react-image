@@ -79,6 +79,8 @@ The pages fall into four sections: quick starts in `start`, concepts in `learn`,
 
 A Reference entry is an h2 that holds only the export name in inline code, such as `` ## `ImgProps` ``, and the export name becomes its anchor. Its first code block declares the signature, followed by a collapsed type-level check that fails when the declaration differs from the export.
 
+CI deploys the site to Cloudflare Workers, as configured in `wrangler.jsonc`. A push to `master` updates the production site, and a push to any other branch uploads a Preview, which is linked as a deployment on the pull request. A fork does not have the Cloudflare account variable, so a push from a fork deploys nothing.
+
 ### Test cases
 
 The test cases are Storybook stories in `packages/react-image/tests/cases/*.stories.tsx`. Each story also runs as a test in Chromium, Firefox, and WebKit, with its assertions in the `play` function.

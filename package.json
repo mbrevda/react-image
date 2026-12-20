@@ -23,7 +23,8 @@
     "@types/node": "26.6.12",
     "skills": "1.10.1",
     "typescript": "7.0.2",
-    "vite-plus": "1.10.0"
+    "vite-plus": "1.10.0",
+    "wrangler": "4.166.0"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",

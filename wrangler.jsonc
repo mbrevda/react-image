@@ -1,0 +1,18 @@
+// The docs site and the test cases are a Cloudflare Worker with static
+// assets only. See .github/workflows/buildDeploy.yml.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "react-image",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist/site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "observability": {"enabled": true, "logs": {"enabled": true}},
+  // CI deploys a Preview for each branch push. Previews are served on the
+  // preview custom domain, which is set in the Cloudflare dashboard.
+  "previews": {},
+  "preview_urls": false,
+  "workers_dev": false,
+}
