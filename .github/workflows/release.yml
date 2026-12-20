@@ -29,9 +29,11 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    # The package is not at the repository root, so release-please prefixes
+    # these outputs with its path.
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.release.outputs['packages/react-image--release_created'] }}
+      tag_name: ${{ steps.release.outputs['packages/react-image--tag_name'] }}
     steps:
       - id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
