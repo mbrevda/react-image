@@ -192,8 +192,9 @@ jobs:
             slug="$(printf '%s' "$slug" | cut -c1-33 | sed 's/-*$//')-$hash"
           fi
           output=$(npx wrangler preview --name "$slug" --message="$BRANCH@${GITHUB_SHA::7}" --json)
-          echo "$output"
-          url=$(printf '%s' "$output" | jq -r '.preview.urls[0] // empty')
+          # The upload progress comes before the JSON in the output.
+          url=$(printf '%s\n' "$output" | sed -n '/^{/,$p' | jq -r '.preview.urls[0] // empty')
+          echo "Preview: ${url:-none}"
           if [ -n "$url" ]; then
             echo "- Preview: $url" >> "$GITHUB_STEP_SUMMARY"
           fi
