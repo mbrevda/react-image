@@ -41,6 +41,10 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # A GitHub deployment links each preview package on its pull request.
+      deployments: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,15 +75,42 @@ jobs:
 
       # pkg.pr.new hosts the package of each commit and links it on the pull
       # request. Its GitHub App identifies the run, so no token is needed. The
-      # tarball is uploaded unchanged, with its preview version.
+      # tarball is uploaded unchanged, with its preview version. A fork does
+      # not have the app, so a push from a fork publishes nothing.
       - name: pack a preview package
+        if: ${{ github.repository == 'mbrevda/react-image' }}
         working-directory: dist/react-image
         run: |
           npm version --no-git-tag-version "0.0.0-$GITHUB_SHA"
           npm pack --pack-destination "$RUNNER_TEMP"
 
+      - name: start the package deployment
+        id: deployment
+        if: ${{ github.repository == 'mbrevda/react-image' }}
+        uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
+        with:
+          token: ${{ github.token }}
+          environment: package (${{ github.ref_name }})
+          initial-status: in_progress
+          transient-environment: true
+
       - name: publish the preview package
-        run: npm exec -- pkg-pr-new publish "$RUNNER_TEMP/react-image-0.0.0-$GITHUB_SHA.tgz"
+        id: package
+        if: ${{ github.repository == 'mbrevda/react-image' }}
+        run: |
+          npm exec -- pkg-pr-new publish --json "$RUNNER_TEMP/pkg-pr-new.json" \
+            "$RUNNER_TEMP/react-image-0.0.0-$GITHUB_SHA.tgz"
+          url=$(jq -r '.packages[0].url // empty' "$RUNNER_TEMP/pkg-pr-new.json")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: finish the package deployment
+        if: ${{ always() && steps.deployment.outputs.deployment_id }}
+        uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2.0.4
+        with:
+          token: ${{ github.token }}
+          deployment-id: ${{ steps.deployment.outputs.deployment_id }}
+          state: ${{ job.status == 'success' && 'success' || 'failure' }}
+          environment-url: ${{ steps.package.outputs.url }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
