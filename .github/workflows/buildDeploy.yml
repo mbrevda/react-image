@@ -13,7 +13,6 @@ concurrency:
 
 env:
   CI: true
-  NODE_VER: 26
 
 jobs:
   lint:
@@ -25,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VER }}
+          node-version-file: .node-version
           cache: npm
 
       - run: npm ci
@@ -49,7 +48,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VER }}
+          node-version-file: .node-version
           cache: npm
       - run: npm ci
 
@@ -103,7 +102,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VER }}
+          node-version-file: .node-version
           cache: npm
       - run: npm ci
 
@@ -139,7 +138,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VER }}
+          node-version-file: .node-version
           cache: npm
       - run: npm ci
 
