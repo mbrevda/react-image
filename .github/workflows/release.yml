@@ -22,8 +22,9 @@ env:
   NODE_VER: 26
 
 jobs:
-  # When the release pull request merges, release-please makes the tag and the
-  # GitHub release. The "Prepare release" workflow makes the pull request.
+  # Each push to master opens or updates the release pull request, which holds
+  # the next version and its changelog. When that pull request merges,
+  # release-please makes the tag and the GitHub release instead.
   release-please:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'push' }}
@@ -38,10 +39,11 @@ jobs:
       - id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
+          # A pull request opened with GITHUB_TOKEN does not start CI, so CI
+          # runs on the release pull request only when RELEASE_PLEASE_TOKEN is set.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-          skip-github-pull-request: true
 
   publish:
     runs-on: ubuntu-latest

@@ -133,11 +133,9 @@ Use `docs`, `test`, `ci`, `build`, `refactor`, `style` or `chore` for other chan
 
 For a change that is not compatible with the present version, add `!` after the type (for example `feat!:`). The next version is then a major version.
 
-To make a release, start the "Prepare release" workflow manually ("Run workflow"). [release-please](https://github.com/googleapis/release-please) opens a release pull request on `master`. This pull request has the next version number and the new changelog entries. Then Pullfrog writes the changelog entries for users of the package. Examine the changelog before you merge the release pull request. If more changes merge before the release, start the workflow again. It updates the pull request.
+Each push to `master` opens or updates a release pull request from [release-please](https://github.com/googleapis/release-please), with the next version number and the new changelog entries. Merging it makes the Git tag and the GitHub release, and then publishes the package to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored.
 
-When you merge the release pull request, the "Release" workflow makes the Git tag and the GitHub release. Then it publishes the package to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers). No npm token is necessary.
-
-If the publish fails after the release is made, correct the problem. Then start the "Release" workflow manually ("Run workflow") with the tag of the release, for example `v5.0.0`. The workflow then publishes that tag again.
+A failed publish is retried by running the "Release" workflow manually with the release tag, such as `v5.0.0`, as the `tag` input.
 
 ## License
 
