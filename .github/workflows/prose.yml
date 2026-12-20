@@ -1,8 +1,8 @@
 name: Prose
 
-# The pull request title is checked against Conventional Commits. Vale checks
-# the prose against PROSE.md and .vale.ini and reports the findings on the pull
-# request. For now, a Vale finding does not fail the job.
+# Vale checks the prose against PROSE.md and .vale.ini and reports the findings
+# on the pull request. For now, a Vale finding does not fail the job. The pull
+# request title is also checked against Conventional Commits.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -10,22 +10,11 @@ on:
 permissions: {}
 
 jobs:
-  # release-please builds the changelog from the commit messages, and a squash
-  # merge uses the pull request title as the commit message, so the title must
-  # follow Conventional Commits.
-  title:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
-    steps:
-      - uses: amannn/action-semantic-pull-request@c5e23b7e584519ee15caa684cf60d056aa9f035f # v6.1.3
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
-  vale:
+  prose:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read
     env:
       # Renovate updates this pin and the pins in dev/lintProse.sh and dev/setupPullfrog.sh.
       # renovate: datasource=github-releases depName=vale-cli/vale
@@ -60,3 +49,11 @@ jobs:
           sync: false
           filter_mode: nofilter
           fail_on_error: false
+
+      # release-please builds the changelog from the commit messages, and a
+      # squash merge uses the pull request title as the commit message, so the
+      # title must follow Conventional Commits.
+      - name: check that the pull request title follows Conventional Commits
+        uses: amannn/action-semantic-pull-request@c5e23b7e584519ee15caa684cf60d056aa9f035f # v6.1.3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
