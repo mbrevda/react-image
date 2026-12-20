@@ -1,8 +1,7 @@
 name: Prose
 
 # Vale checks the prose against PROSE.md and .vale.ini and reports the findings
-# on the pull request. For now, a Vale finding does not fail the job. The pull
-# request title is also checked against Conventional Commits.
+# on the pull request. For now, a Vale finding does not fail the job.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
