@@ -24,7 +24,7 @@ jobs:
 
       # Whole files are checked, not only the changed lines.
       - name: check the files
-        uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
+        uses: vale-cli/vale-action@c8d0903ea2284a85b26b152d5527817dab41f796 # v3.0.1
         with:
           version: ${{ env.VALE_VERSION }}
           files: all
@@ -39,7 +39,7 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
 
       - name: check the pull request title
-        uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
+        uses: vale-cli/vale-action@c8d0903ea2284a85b26b152d5527817dab41f796 # v3.0.1
         with:
           version: ${{ env.VALE_VERSION }}
           files: pr-title.md
