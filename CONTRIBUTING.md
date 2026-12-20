@@ -81,6 +81,8 @@ A Reference entry is an h2 that holds only the export name in inline code, such 
 
 CI deploys the site to Cloudflare Workers, as configured in `wrangler.jsonc`. A push to `master` updates the production site, and a push to any other branch uploads a Preview, which is linked as a deployment on the pull request. A fork does not have the Cloudflare account variable, so a push from a fork deploys nothing.
 
+Each push also publishes a preview package to [pkg.pr.new](https://pkg.pr.new), with the version `0.0.0-<commit SHA>`, and the pull request gets a comment with its install command.
+
 ### Test cases
 
 The test cases are Storybook stories in `packages/react-image/tests/cases/*.stories.tsx`. Each story also runs as a test in Chromium, Firefox, and WebKit, with its assertions in the `play` function.
@@ -133,7 +135,7 @@ Use `docs`, `test`, `ci`, `build`, `refactor`, `style` or `chore` for other chan
 
 For a change that is not compatible with the present version, add `!` after the type (for example `feat!:`). The next version is then a major version.
 
-Each push to `master` opens or updates a release pull request from [release-please](https://github.com/googleapis/release-please), with the next version number and the new changelog entries. Merging it makes the Git tag and the GitHub release, and then publishes the package to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored.
+Each push to `master` opens or updates a release pull request from [release-please](https://github.com/googleapis/release-please), with the next version number and the new changelog entries. The pull request is opened with `GITHUB_TOKEN`, so CI does not run on it. Merging it makes the Git tag and the GitHub release, and then publishes the package to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored.
 
 A failed publish is retried by running the "Release" workflow manually with the release tag, such as `v5.0.0`, as the `tag` input.
 
