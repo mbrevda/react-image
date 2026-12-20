@@ -126,6 +126,10 @@ jobs:
     needs: [lint, test]
     # A tag push does not deploy the site.
     if: ${{ github.ref_type == 'branch' }}
+    permissions:
+      contents: read
+      # The preview step makes a GitHub deployment with the Preview URL.
+      deployments: write
     env:
       # Only the two wrangler steps get the secrets.
       HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
@@ -179,6 +183,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           slug=$(printf '%s' "$BRANCH" | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')
@@ -195,9 +200,17 @@ jobs:
           # The upload progress comes before the JSON in the output.
           url=$(printf '%s\n' "$output" | sed -n '/^{/,$p' | jq -r '.preview.urls[0] // empty')
           echo "Preview: ${url:-none}"
-          if [ -n "$url" ]; then
-            echo "- Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$url" ]; then
+            exit 0
           fi
+          echo "- Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+          # A deployment with the URL shows a link on the commit and on the
+          # pull request of the branch.
+          deployment=$(jq -n --arg ref "$GITHUB_SHA" --arg env "preview ($BRANCH)" \
+            '{ref: $ref, environment: $env, auto_merge: false, required_contexts: [], transient_environment: true}' |
+            gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          jq -n --arg url "$url" '{state: "success", environment_url: $url, auto_inactive: true}' |
+            gh api "repos/$GITHUB_REPOSITORY/deployments/$deployment/statuses" --input - --silent
 
   deploy:
     runs-on: ubuntu-latest
