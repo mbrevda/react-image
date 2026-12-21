@@ -91,7 +91,7 @@ jobs:
         uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
         with:
           token: ${{ github.token }}
-          environment: package (${{ github.ref_name }})
+          environment: NPM preview (${{ github.ref_name }})
           initial-status: in_progress
           transient-environment: true
 
@@ -192,7 +192,7 @@ jobs:
         uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
         with:
           token: ${{ github.token }}
-          environment: preview (${{ github.ref_name }})
+          environment: Site preview (${{ github.ref_name }})
           initial-status: in_progress
           transient-environment: true
 
