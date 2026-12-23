@@ -33,5 +33,5 @@ In a linked git worktree, install with `VP_GIT_HOOKS=0 npm install --ignore-scri
 - Pin each GitHub action to a commit SHA, with the version in a comment. Set `persist-credentials: false` on each checkout.
 - Pullfrog makes `.github/workflows/pullfrog.yml`. Change that file only through Pullfrog.
 - Examine each finding from Pullfrog or a different AI reviewer against the code. Apply only the correct findings. For the other findings, reply with the reason.
-- Put status, answers and summaries in comments on the pull request or the issue.
+- Answer a question where it was asked, either in chat or in the comments on the pull request or issue. Post the status and summary of work on a pull request or issue in its comments.
 - The maintainer merges pull requests.
