@@ -10,7 +10,7 @@
     "@astrojs/react": "7.1.10",
     "@astrojs/starlight": "0.43.3",
     "@expressive-code/plugin-collapsible-sections": "0.44.4",
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "hast-util-from-html": "2.1.0",
     "hast-util-to-string": "3.0.1",
     "oxc-parser": "0.163.0",
