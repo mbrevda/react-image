@@ -7,7 +7,7 @@ if ! command -v vale >/dev/null 2>&1; then
 fi
 # Renovate updates this pin and the pins in prose.yml and dev/setupPullfrog.sh.
 # renovate: datasource=github-releases depName=vale-cli/vale
-VALE_VERSION=3.31.0
+VALE_VERSION=3.32.0
 case "$(vale --version)" in
   *" $VALE_VERSION") ;;
   *) echo "CI uses Vale $VALE_VERSION, but this computer has $(vale --version). Findings can differ from CI." >&2 ;;

@@ -15,7 +15,7 @@ jobs:
     env:
       # Renovate updates this pin and the pins in dev/lintProse.sh and dev/setupPullfrog.sh.
       # renovate: datasource=github-releases depName=vale-cli/vale
-      VALE_VERSION: 3.31.0
+      VALE_VERSION: 3.32.0
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

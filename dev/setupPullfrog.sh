@@ -6,7 +6,7 @@ set -eu
 
 # Renovate updates this pin and the pins in prose.yml and dev/lintProse.sh.
 # renovate: datasource=github-releases depName=vale-cli/vale
-VALE_VERSION=3.31.0
+VALE_VERSION=3.32.0
 
 case "$(uname -m)" in
   x86_64) arch=64-bit ;;
