@@ -22,7 +22,7 @@
     "@mbrevda/agent-skills": "github:mbrevda/agent-skills#v1.0.0",
     "@types/node": "26.6.12",
     "skills": "1.11.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite-plus": "1.11.0",
     "wrangler": "4.173.1"
   },
