@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
-    "@argos-ci/storybook": "7.2.0",
+    "@argos-ci/storybook": "7.2.1",
     "@storybook/addon-vitest": "11.0.7",
     "@storybook/react-vite": "11.0.7",
     "@types/react": "19.3.4",
