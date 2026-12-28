@@ -159,8 +159,8 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Vite+ keeps the result of each `vp run` task here. A branch restores its
-      # own newest results, or those of `master`.
+      # The Vite+ task cache holds the result of each `vp run` task. A branch
+      # restores its own newest results, or those of `master`.
       - name: restore the test results
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -193,7 +193,8 @@ jobs:
             env:
               GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # With cached results, the image can still be downloading.
+      # The Playwright image can still be downloading when the test results come
+      # from the cache.
       - cancel: browsers
 
   # Each branch other than `master` gets a Preview of the docs site and the test

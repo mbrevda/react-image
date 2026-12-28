@@ -64,10 +64,10 @@ const chromium = {
 const wsEndpoint = process.env.PLAYWRIGHT_SERVER
 const firefoxAndWebkit = wsEndpoint ? {connectOptions: {wsEndpoint}} : {}
 
-// The cache of a test task. A change to a variable in `env`, or to a file that
-// the tests loaded, runs the tests again. The tests write to the two folders in
-// `input`, which a new checkout does not have. Vitest and Argos use the
-// variables in `untrackedEnv` to identify the CI job.
+// The tests run again when a variable in `env` or a file that they loaded
+// changes. `input` leaves out the two folders that the tests write to, because a
+// new checkout does not have them. Vitest and Argos use the variables in
+// `untrackedEnv` to identify the CI job.
 const testCache = {
   env: ['CHROME_PATH', 'PLAYWRIGHT_SERVER'],
   input: [
@@ -348,8 +348,8 @@ export default defineConfig({
     tsconfig: `${lib}/tsconfig.lib.json`,
   },
   publicDir: `${lib}/dev/public`,
-  // CI runs the browser tests through these tasks. `vp run` skips a task and
-  // replays its result when no file that the tests loaded has changed.
+  // CI runs the browser and Storybook tests through these tasks. `vp run` skips a
+  // task and replays its result when no file that the tests loaded has changed.
   run: {
     tasks: {
       'test:browser': {
