@@ -196,6 +196,14 @@ jobs:
           initial-status: in_progress
           transient-environment: true
 
+      # Cloudflare adds the `X-Robots-Tag: noindex` header to Previews on
+      # workers.dev, but not to those on a custom domain. A robots.txt that
+      # blocks crawling would hide the header from search engines.
+      - name: keep the preview out of search results
+        if: ${{ github.ref != 'refs/heads/master' }}
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex\n' > dist/site/_headers
+
       # Wrangler names the Preview after the branch, and writes its URLs to the
       # output file.
       - name: deploy a preview
