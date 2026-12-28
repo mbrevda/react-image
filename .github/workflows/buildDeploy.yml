@@ -154,19 +154,21 @@ jobs:
             npx -y "playwright@$version" run-server --host 127.0.0.1 --port 3000
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
 
       # The Vite+ task cache holds the result of each `vp run` task. A branch
-      # restores its own newest results, or those of `master`.
+      # restores its own newest results, or those of `master`. Vite+ does not
+      # track the Node version, so it is part of the key.
       - name: restore the test results
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vite/task-cache
-          key: test-results-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: test-results-${{ runner.os }}-${{ runner.arch }}-
+          key: test-results-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: test-results-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-
 
       - name: wait for Firefox and WebKit, unless the test results are cached
         run: |
@@ -174,7 +176,7 @@ jobs:
             if ! npx vp run --dry-run --json "$task" |
               jq --exit-status '[.plan[].steps[].cache.status] | all(. == "hit")'
             then
-              curl --silent --output /dev/null --retry 60 --retry-delay 1 \
+              curl --silent --output /dev/null --retry 180 --retry-delay 1 \
                 --retry-all-errors http://127.0.0.1:3000
             fi
           done
