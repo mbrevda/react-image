@@ -332,8 +332,9 @@ export default defineConfig({
     '*.{md,ts,tsx}': 'sh dev/lintProse.sh --no-exit',
   },
   test: {
-    // The tests mostly wait for delayed images, so more test files run at once
-    // than the CPU count allows by default, which is three in CI.
+    // The tests mostly wait for delayed images and need little CPU time, so more
+    // workers run than Vitest's default of one fewer than the CPU count, which
+    // gives three in CI.
     maxWorkers: 9,
     projects: [
       {
