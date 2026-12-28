@@ -28,6 +28,9 @@
     "wrangler": "4.176.0"
   },
   "overrides": {
+    "@ascorbic/loader-utils": {
+      "astro": ">=7"
+    },
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
     "vite-plus": "$vite-plus",
     "vitest": "5.1.2"

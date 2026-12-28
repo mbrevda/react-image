@@ -21,8 +21,12 @@ const site = path.join(root, 'dist/site')
 const urlsFile = path.join(root, 'packages/site/urls.txt')
 const index = path.join(root, 'packages/react-image/src/index.ts')
 
-/** Folders in the build that are not docs pages. */
-const ignored = new Set(['_astro', 'cases', 'pagefind'])
+/**
+ * Folders in the build that do not hold docs pages. The changelog pages are
+ * left out because each release adds some, which would make the committed
+ * `urls.txt` out of date.
+ */
+const ignored = new Set(['_astro', 'cases', 'changelog', 'pagefind'])
 
 const errors: string[] = []
 
