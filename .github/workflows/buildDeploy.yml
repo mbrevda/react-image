@@ -177,10 +177,11 @@ jobs:
             env:
               GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The docs site and the test cases. Each branch other than master gets a
-  # Preview as soon as the build finishes, also when the lint or the tests fail.
-  # Forks do not have the Cloudflare variable, and a job condition can read
-  # variables but not secrets.
+  # Each branch other than `master` gets a Preview of the docs site and the test
+  # cases as soon as the build finishes, even when the lint or the tests fail.
+  # Forks are skipped, because they do not have the `CLOUDFLARE_ACCOUNT_ID`
+  # variable. The condition checks a variable because a job condition cannot
+  # read secrets.
   preview:
     runs-on: ubuntu-latest
     needs: build
@@ -245,7 +246,8 @@ jobs:
           state: ${{ job.status == 'success' && 'success' || 'failure' }}
           environment-url: ${{ steps.preview.outputs.url }}
 
-  # The master branch goes to production, after the lint and the tests pass.
+  # The `master` branch is deployed to production after the lint, the build, and
+  # the tests pass.
   production:
     runs-on: ubuntu-latest
     needs: [lint, build, test]
