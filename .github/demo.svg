@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="title desc">
+  <title id="title">How Img picks an image</title>
+  <desc id="desc">Img shows the Loader while it tries large.jpg. That URL fails, so Img tries small.jpg, which loads and shows. When both URLs fail, Img shows the Unloader.</desc>
+
+  <!--
+    The animation is a 10 second loop with six states:
+      a   0% to 14%    large.jpg loads
+      b  14% to 28%    large.jpg failed, small.jpg loads
+      c  28% to 52%    small.jpg loaded
+      d  52% to 64%    large.jpg loads
+      e  64% to 76%    large.jpg failed, small.jpg loads
+      f  76% to 100%   both failed
+    A class such as `in-ad` shows an element in the states a and d.
+
+    Without animation, the picture is state c.
+
+    The README selects a view with <picture>. The `stacked` views put the
+    result below the code for narrow screens. The `still` views turn the
+    animation off, because an SVG file in an <img> does not always get the
+    reduced motion setting.
+  -->
+  <view id="still" viewBox="0 0 680 300" />
+  <view id="stacked" viewBox="0 0 360 552" />
+  <view id="stacked-still" viewBox="0 0 360 552" />
+  <style>
+    :root {
+      --card: #ffffff; --line: #d8dee4; --panel: #f6f8fa;
+      --text: #1f2328; --muted: #656d76;
+      --tag: #116329; --attr: #0550ae; --string: #0a3069;
+      --accent: #0969da; --mark: #ddf4ff; --good: #1a7f37; --bad: #cf222e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --card: #0d1117; --line: #30363d; --panel: #161b22;
+        --text: #e6edf3; --muted: #8d96a0;
+        --tag: #7ee787; --attr: #79c0ff; --string: #a5d6ff;
+        --accent: #4493f8; --mark: #1b2f4b; --good: #3fb950; --bad: #f85149;
+      }
+    }
+
+    .code { font: 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--text); }
+    .tag { fill: var(--tag); }
+    .attr { fill: var(--attr); }
+    .string { fill: var(--string); }
+    .label { font: 600 15px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: var(--text); text-anchor: middle; }
+    .muted { fill: var(--muted); }
+    .mark { fill: var(--mark); }
+    .icon { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .good { stroke: var(--good); }
+    .bad { stroke: var(--bad); }
+    .track { stroke: var(--line); }
+    .busy { stroke: var(--accent); }
+
+    /* A dash, because Safari applies an animated scaleX() twice here. */
+    .progress path { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+    .in-ad, .in-be, .in-abde, .in-f { opacity: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .in-ad { animation: ad 10s linear infinite; }
+      .in-be { animation: be 10s linear infinite; }
+      .in-abde { animation: abde 10s linear infinite; }
+      .in-bcef { animation: bcef 10s linear infinite; }
+      .in-c { animation: c 10s linear infinite; }
+      .in-f { animation: f 10s linear infinite; }
+      .busy { animation: spin 0.9s linear infinite; }
+      .progress path { animation: progress 10s linear infinite; }
+    }
+    :is(#still, #stacked-still):target ~ g * { animation: none; }
+    :is(#stacked, #stacked-still):target ~ .card { width: 359px; height: 551px; }
+    :is(#stacked, #stacked-still):target ~ .result { transform: translate(-405px, 224px) scale(1.142857); }
+    :is(#stacked, #stacked-still):target ~ .progress { transform: translate(14px, 550.5px) scaleX(0.509); }
+
+    @keyframes ad { 0%, 14% { opacity: 1; } 15%, 52% { opacity: 0; } 53%, 64% { opacity: 1; } 65%, 99% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes be { 0%, 14% { opacity: 0; } 15%, 28% { opacity: 1; } 29%, 64% { opacity: 0; } 65%, 76% { opacity: 1; } 77%, 100% { opacity: 0; } }
+    @keyframes abde { 0%, 28% { opacity: 1; } 30%, 52% { opacity: 0; } 53%, 76% { opacity: 1; } 78%, 99% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes bcef { 0%, 14% { opacity: 0; } 15%, 52% { opacity: 1; } 53%, 64% { opacity: 0; } 65%, 99% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes c { 0%, 28% { opacity: 0; } 32%, 52% { opacity: 1; } 53%, 100% { opacity: 0; } }
+    @keyframes f { 0%, 76% { opacity: 0; } 78%, 99% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes progress { to { stroke-dashoffset: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+
+  <rect class="card" x="0.5" y="0.5" width="679" height="299" rx="14" fill="var(--card)" stroke="var(--line)" />
+
+  <g>
+    <!-- The line of code that supplies what shows now. -->
+    <rect class="mark in-c" x="20" y="109" width="320" height="26" rx="6" />
+    <rect class="mark in-abde" x="20" y="161" width="320" height="26" rx="6" />
+    <rect class="mark in-f" x="20" y="187" width="320" height="26" rx="6" />
+
+    <g class="code">
+      <text x="32" y="49">&lt;<tspan class="tag">Img</tspan></text>
+      <text x="50" y="75"><tspan class="attr">src</tspan>={[</text>
+      <text x="68" y="101"><tspan class="string">'/large.jpg'</tspan>,</text>
+      <text x="68" y="127"><tspan class="string">'/small.jpg'</tspan>,</text>
+      <text x="50" y="153">]}</text>
+      <text x="50" y="179"><tspan class="attr">loader</tspan>={&lt;<tspan class="tag">Spinner</tspan> /&gt;}</text>
+      <text x="50" y="205"><tspan class="attr">unloader</tspan>={&lt;<tspan class="tag">NoPhoto</tspan> /&gt;}</text>
+      <text x="32" y="231">/&gt;</text>
+    </g>
+
+    <!-- The result of each URL. -->
+    <g transform="translate(314 96)">
+      <g class="in-ad"><circle class="icon track" r="7" /><path class="icon busy" d="M0-7a7 7 0 0 1 7 7" /></g>
+      <path class="icon bad in-bcef" d="M-5-5 5 5M5-5-5 5" />
+    </g>
+    <g transform="translate(314 122)">
+      <g class="in-be"><circle class="icon track" r="7" /><path class="icon busy" d="M0-7a7 7 0 0 1 7 7" /></g>
+      <path class="icon good in-c" d="M-6 0-2 5 6-5" />
+      <path class="icon bad in-f" d="M-5-5 5 5M5-5-5 5" />
+    </g>
+  </g>
+
+  <!-- What the page shows. -->
+  <g class="result">
+    <clipPath id="frame"><rect x="372" y="28" width="280" height="204" rx="10" /></clipPath>
+    <g clip-path="url(#frame)">
+      <rect x="372" y="28" width="280" height="204" fill="var(--panel)" />
+
+      <g class="in-abde" transform="translate(512 130)">
+        <circle class="icon track" r="18" /><path class="icon busy" d="M0-18a18 18 0 0 1 18 18" />
+      </g>
+
+      <g class="in-c">
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5aa9e6" /><stop offset="1" stop-color="#ffd9a0" /></linearGradient>
+        <rect x="372" y="28" width="280" height="204" fill="url(#sky)" />
+        <circle cx="588" cy="84" r="20" fill="#fff3c4" />
+        <path d="M372 180 446 96l52 58 40-38 114 92v24H372Z" fill="#5b6c9e" />
+        <path d="m446 96 22 25-14 9-10-7-15 7-6-8Z" fill="#ffffff" />
+        <path d="M372 198c60-26 110-22 160-4s90 14 120 2v36H372Z" fill="#2f7d5b" />
+      </g>
+
+      <g class="in-f">
+        <g class="icon" stroke="var(--muted)" transform="translate(512 116)">
+          <rect x="-24" y="-19" width="48" height="38" rx="5" />
+          <circle cx="-10" cy="-6" r="4" />
+          <path d="m-24 12 14-11 9 7 11-11 14 12" />
+        </g>
+        <text class="label" x="512" y="166">No photo</text>
+      </g>
+    </g>
+    <rect x="372.5" y="28.5" width="279" height="203" rx="9.5" fill="none" stroke="var(--line)" />
+
+    <g>
+      <text class="label muted in-ad" x="512" y="264">Trying large.jpg</text>
+      <text class="label muted in-be" x="512" y="264">large.jpg failed, trying small.jpg</text>
+      <text class="label in-c" x="512" y="264">small.jpg loaded</text>
+      <text class="label in-f" x="512" y="264">Both failed, so unloader shows</text>
+    </g>
+  </g>
+
+  <!-- The time until the loop starts again. -->
+  <g class="progress" transform="translate(14 298.5)"><path d="M0 0h652" pathLength="1" /></g>
+</svg>
