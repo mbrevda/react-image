@@ -162,7 +162,7 @@ jobs:
 
       # The Vite+ task cache holds the result of each `vp run` task. A branch
       # restores its own newest results, or those of `master`. Vite+ does not
-      # track the Node version, so it is part of the key.
+      # track the Node version, so the key includes that version.
       - name: restore the test results
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
