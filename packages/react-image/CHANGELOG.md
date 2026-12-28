@@ -1,5 +1,32 @@
 # Changelog
 
+## [5.0.0](https://github.com/mbrevda/react-image/compare/v4.1.0...v5.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* The package ships only as an ES module and needs React 19 or later.
+* `useImage` always suspends while the image loads and throws an `ImageLoadError` when no Source loads, so each component that calls it needs a Suspense boundary and an error boundary above it. The `useSuspense` option is removed, and the `isLoading` and `error` fields are deprecated.
+* `imgPromise` is removed from `Img` and `useImage`. Its replacement is a function Source, which runs the custom load and returns a promise of the image URL.
+* The `useSuspense`, `loaderContainer`, and `unloaderContainer` props of `Img` are removed, and `crossorigin` is renamed to `crossOrigin`. When no Source loads, `Img` shows the Unloader and throws no error.
+
+### Features
+
+* cancel a pending load after `Img` unmounts ([#1031](https://github.com/mbrevda/react-image/issues/1031)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+* give `Img` its own Suspense boundary, and pass `ref` and `crossOrigin` to the `img` element ([#1030](https://github.com/mbrevda/react-image/issues/1030)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+* make `useImage` always suspend ([#1028](https://github.com/mbrevda/react-image/issues/1028)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+* replace `imgPromise` with function Sources ([#1029](https://github.com/mbrevda/react-image/issues/1029)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+
+
+### Bug fixes
+
+* include every Source, `decode`, and `crossOrigin` in the cache key, and never load images on the server ([#1027](https://github.com/mbrevda/react-image/issues/1027)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+
+
+### Build
+
+* publish only an ES module, for React 19 or later ([#1026](https://github.com/mbrevda/react-image/issues/1026)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+
 ## 4.1.0
 
 - Add support for React 18
