@@ -77,6 +77,8 @@ The pages fall into four sections: quick starts in `start`, concepts in `learn`,
 - The same check fails when a URL in `packages/site/urls.txt` no longer resolves. It adds each new page and heading to that file, and CI fails when the committed `urls.txt` is out of date. A moved page or heading keeps its old URL alive with a redirect in `astro.config.ts`.
 - The [starlight-links-validator](https://github.com/HiDeoo/starlight-links-validator) plugin fails the build on a broken internal link or anchor.
 
+The changelog pages are generated from `packages/react-image/CHANGELOG.md` by the [starlight-changelogs](https://github.com/HiDeoo/starlight-changelogs) plugin. `check:site` leaves the changelog pages out of `urls.txt`, because each release adds pages and would make the committed file out of date.
+
 A Reference entry is an h2 that holds only the export name in inline code, such as `` ## `ImgProps` ``, and the export name becomes its anchor. Its first code block declares the signature, followed by a collapsed type-level check that fails when the declaration differs from the export.
 
 CI deploys the site to Cloudflare Workers, as configured in `wrangler.jsonc`. A push to `master` updates the production site, and a push to any other branch uploads a Preview, which is linked as a deployment on the pull request. Each Preview is served with an `X-Robots-Tag: noindex` header, so search engines leave it out of their results. A fork does not have the Cloudflare account variable, so a push from a fork deploys nothing.

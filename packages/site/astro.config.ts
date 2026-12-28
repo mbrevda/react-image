@@ -8,6 +8,9 @@ import {spawn} from 'node:child_process'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import starlightChangelogs, {
+  makeChangelogsSidebarLinks,
+} from 'starlight-changelogs'
 import starlightLinksValidator from 'starlight-links-validator'
 import starlightThemeRapide from 'starlight-theme-rapide'
 import exportAnchors from '#src/exportAnchors.ts'
@@ -71,6 +74,7 @@ export default defineConfig({
       expressiveCode: {plugins: [pluginCollapsibleSections()]},
       plugins: [
         starlightThemeRapide(),
+        starlightChangelogs(),
         starlightLinksValidator({exclude: ['/cases/']}),
       ],
       sidebar: [
@@ -86,7 +90,15 @@ export default defineConfig({
           ],
           label: 'Reference',
         },
-        {items: ['upgrade/from-version-4'], label: 'Upgrade'},
+        {
+          items: [
+            'upgrade/from-version-4',
+            ...makeChangelogsSidebarLinks([
+              {base: 'changelog', label: 'Changelog', type: 'all'},
+            ]),
+          ],
+          label: 'Upgrade',
+        },
         {
           items: [
             'playground',
