@@ -5,6 +5,13 @@
   "packages": {
     "packages/react-image": {
       "release-type": "node",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "/package-lock.json",
+          "jsonpath": "$.packages['packages/react-image'].version"
+        }
+      ],
       "changelog-sections": [
         {"type": "feat", "section": "Features"},
         {"type": "fix", "section": "Bug fixes"},
