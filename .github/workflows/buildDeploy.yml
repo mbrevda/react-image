@@ -78,13 +78,6 @@ jobs:
       # identifies the run, so no token is needed. The tarball is uploaded
       # unchanged, with its preview version. A fork does not have the app, so a
       # push from a fork publishes nothing.
-      - name: pack a preview package
-        if: ${{ github.repository == 'mbrevda/react-image' }}
-        working-directory: dist/react-image
-        run: |
-          npm version --no-git-tag-version "0.0.0-$GITHUB_SHA"
-          npm pack --pack-destination "$RUNNER_TEMP"
-
       - name: start the package deployment
         id: deployment
         if: ${{ github.repository == 'mbrevda/react-image' }}
@@ -94,6 +87,13 @@ jobs:
           environment: NPM preview (${{ github.ref_name }})
           initial-status: in_progress
           transient-environment: true
+
+      - name: pack a preview package
+        if: ${{ github.repository == 'mbrevda/react-image' }}
+        working-directory: dist/react-image
+        run: |
+          npm version --no-git-tag-version "0.0.0-$GITHUB_SHA"
+          npm pack --pack-destination "$RUNNER_TEMP"
 
       - name: publish the preview package
         id: package
