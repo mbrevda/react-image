@@ -25,7 +25,7 @@
     "skills": "1.12.1",
     "typescript": "7.1.2",
     "vite-plus": "1.11.1",
-    "wrangler": "4.176.1"
+    "wrangler": "4.176.2"
   },
   "overrides": {
     "@ascorbic/loader-utils": {
