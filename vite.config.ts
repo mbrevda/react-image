@@ -58,6 +58,12 @@ const chromium = {
   },
 }
 
+// `PLAYWRIGHT_SERVER` is the address of the Playwright server in the CI
+// container that runs Firefox and WebKit. When it is not set, both browsers
+// start locally.
+const wsEndpoint = process.env.PLAYWRIGHT_SERVER
+const firefoxAndWebkit = wsEndpoint ? {connectOptions: {wsEndpoint}} : {}
+
 // The browser tests run in each of these browsers. Each project needs its own
 // instance names.
 function browsers(project: string): BrowserConfig {
@@ -67,7 +73,9 @@ function browsers(project: string): BrowserConfig {
     instances: (['chromium', 'firefox', 'webkit'] as const).map((browser) => ({
       browser,
       name: `${project} (${browser})`,
-      provider: playwright(browser === 'chromium' ? chromium : {}),
+      provider: playwright(
+        browser === 'chromium' ? chromium : firefoxAndWebkit,
+      ),
     })),
     provider: playwright(),
   }
@@ -332,6 +340,10 @@ export default defineConfig({
     '*.{md,ts,tsx}': 'sh dev/lintProse.sh --no-exit',
   },
   test: {
+    // The tests mostly wait for delayed images and need little CPU time, so more
+    // workers run than Vitest's default of one fewer than the CPU count, which
+    // gives three in CI.
+    maxWorkers: 9,
     projects: [
       {
         extends: true,
