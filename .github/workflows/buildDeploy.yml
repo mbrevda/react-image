@@ -126,28 +126,54 @@ jobs:
       # Argos uses OIDC to identify the job.
       id-token: write
       pull-requests: read
+    env:
+      # The runner has Chrome, so the Chromium tests run outside the container.
+      CHROME_PATH: /usr/bin/google-chrome
+      PLAYWRIGHT_SERVER: ws://127.0.0.1:3000
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The Playwright image has Firefox, WebKit, and the system packages that
+      # they need. It downloads while npm installs. The image and the server must
+      # have the same version as the `playwright` package. With the host network,
+      # the browsers reach the test server on localhost.
+      - name: start Firefox and WebKit
+        id: browsers
+        background: true
+        timeout-minutes: 3
+        run: |
+          version=$(jq -r .devDependencies.playwright packages/react-image/package.json)
+          docker run --detach --init --ipc=host --network=host \
+            --user pwuser --workdir /home/pwuser \
+            "mcr.microsoft.com/playwright:v$version-resolute" \
+            npx -y "playwright@$version" run-server --host 127.0.0.1 --port 3000
+          curl --silent --output /dev/null --retry 60 --retry-delay 1 \
+            --retry-all-errors http://127.0.0.1:3000
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
 
-      # The runner has Chrome, so Playwright does not download Chromium.
-      - name: install browsers
-        run: npx playwright install --with-deps firefox webkit
+      - wait: browsers
 
       # The Storybook tests send their screenshots to Argos. Argos gets the
       # identity of the job from GitHub (OIDC), thus no Argos token is necessary.
-      - name: test
-        run: npm test
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - parallel:
+          - name: Node tests
+            run: npm run test:node
+
+          - name: browser tests
+            run: npx vp test --project "browser*"
+
+          - name: Storybook tests
+            run: npx vp test --project "storybook*"
+            env:
+              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # The docs site and the test cases. The master branch goes to production.
   # Each other branch gets a Preview. Forks do not have the Cloudflare
