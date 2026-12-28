@@ -152,16 +152,34 @@ jobs:
             --user pwuser --workdir /home/pwuser \
             "mcr.microsoft.com/playwright:v$version-resolute" \
             npx -y "playwright@$version" run-server --host 127.0.0.1 --port 3000
-          curl --silent --output /dev/null --retry 60 --retry-delay 1 \
-            --retry-all-errors http://127.0.0.1:3000
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
 
-      - wait: browsers
+      # The Vite+ task cache holds the result of each `vp run` task. A branch
+      # restores its own newest results, or those of `master`. Vite+ does not
+      # track the Node version, so the key includes that version.
+      - name: restore the test results
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: test-results-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: test-results-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-
+
+      - name: wait for Firefox and WebKit, unless the test results are cached
+        run: |
+          for task in test:browser test:storybook; do
+            if ! npx vp run --dry-run --json "$task" |
+              jq --exit-status '[.plan[].steps[].cache.status] | all(. == "hit")'
+            then
+              curl --silent --output /dev/null --retry 180 --retry-delay 1 \
+                --retry-all-errors http://127.0.0.1:3000
+            fi
+          done
 
       # The Storybook tests send their screenshots to Argos. Argos gets the
       # identity of the job from GitHub (OIDC), thus no Argos token is necessary.
@@ -170,12 +188,16 @@ jobs:
             run: npm run test:node
 
           - name: browser tests
-            run: npx vp test --project "browser*"
+            run: npx vp run test:browser
 
           - name: Storybook tests
-            run: npx vp test --project "storybook*"
+            run: npx vp run test:storybook
             env:
               GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The Playwright image can still be downloading when the test results come
+      # from the cache.
+      - cancel: browsers
 
   # Each branch other than `master` gets a Preview of the docs site and the test
   # cases as soon as the build finishes, even when the lint or the tests fail.

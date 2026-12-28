@@ -64,6 +64,20 @@ const chromium = {
 const wsEndpoint = process.env.PLAYWRIGHT_SERVER
 const firefoxAndWebkit = wsEndpoint ? {connectOptions: {wsEndpoint}} : {}
 
+// The tests run again when a variable in `env` or a file that they loaded
+// changes. `input` leaves out the two folders that the tests write to, because a
+// new checkout does not have them. Vitest and Argos use the variables in
+// `untrackedEnv` to identify the CI job.
+const testCache = {
+  env: ['CHROME_PATH', 'PLAYWRIGHT_SERVER'],
+  input: [
+    {auto: true},
+    '!screenshots/**',
+    '!packages/react-image/node_modules/**',
+  ],
+  untrackedEnv: ['ACTIONS_ID_TOKEN_REQUEST_*', 'GITHUB_*'],
+}
+
 // The browser tests run in each of these browsers. Each project needs its own
 // instance names.
 function browsers(project: string): BrowserConfig {
@@ -334,6 +348,20 @@ export default defineConfig({
     tsconfig: `${lib}/tsconfig.lib.json`,
   },
   publicDir: `${lib}/dev/public`,
+  // CI runs the browser and Storybook tests through these tasks. `vp run` skips a
+  // task and replays its result when no file that the tests loaded has changed.
+  run: {
+    tasks: {
+      'test:browser': {
+        cache: testCache,
+        command: 'vp test run --project "browser*"',
+      },
+      'test:storybook': {
+        cache: testCache,
+        command: 'vp test run --project "storybook*"',
+      },
+    },
+  },
   staged: {
     '*': 'vp check --fix',
     // The prose check prints findings without stopping the commit.
