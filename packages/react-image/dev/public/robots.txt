@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://react-image.moshebrevda.com/sitemap-index.xml
