@@ -81,6 +81,8 @@ A Reference entry is an h2 that holds only the export name in inline code, such 
 
 CI deploys the site to Cloudflare Workers, as configured in `wrangler.jsonc`. A push to `master` updates the production site, and a push to any other branch uploads a Preview, which is linked as a deployment on the pull request. A fork does not have the Cloudflare account variable, so a push from a fork deploys nothing.
 
+Each push also publishes a preview package to [pkg.pr.new](https://pkg.pr.new), with the version `0.0.0-<commit SHA>`, and the pull request gets a deployment that links to it. A push from a fork publishes no package.
+
 ### Test cases
 
 The test cases are Storybook stories in `packages/react-image/tests/cases/*.stories.tsx`. Each story also runs as a test in Chromium, Firefox, and WebKit, with its assertions in the `play` function.
@@ -117,6 +119,25 @@ The voice for docs, comments, commits, and pull requests is set in [`PROSE.md`](
 - The post-checkout hook in the Pullfrog console runs `dev/setupPullfrog.sh`, which installs the pinned Vale and the dependencies of the pull request head.
 
 Names that Vale flags as misspelled go in `.vale/styles/config/vocabularies/ReactImage/accept.txt`. The `prose-review` and `pr` agent skills come from [`@mbrevda/agent-skills`](https://github.com/mbrevda/agent-skills), and `npm i` links them into `.agents/skills`.
+
+## Releases
+
+The title of a pull request must use the [Conventional Commits](https://www.conventionalcommits.org) format. For example: `fix: Img shows the Loader again after src changes`. A CI check examines the title. A squash merge uses the title as the commit message.
+
+release-please puts these types in the changelog:
+
+- `feat`: a new function. The next version is a minor version.
+- `fix`: a change that corrects a problem. The next version is a patch version.
+- `perf`: a change that makes the code faster. The next version is a patch version.
+- `revert`: a change that removes a change that you made before. The next version is a patch version.
+
+Use `docs`, `test`, `ci`, `build`, `refactor`, `style` or `chore` for other changes. release-please does not put these types in the changelog.
+
+For a change that is not compatible with the present version, add `!` after the type (for example `feat!:`). The next version is then a major version.
+
+Each push to `master` opens or updates a release pull request from [release-please](https://github.com/googleapis/release-please), with the next version number and the new changelog entries. The pull request is opened with `GITHUB_TOKEN`, so CI does not run on it. Merging it makes the Git tag and the GitHub release, and then publishes the package to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored.
+
+A failed publish is retried by running the "Release" workflow manually with the release tag, such as `v5.0.0`, as the `tag` input.
 
 ## License
 
