@@ -12,20 +12,20 @@
 
 ### Features
 
-* cancel a pending load after `Img` unmounts ([#1031](https://github.com/mbrevda/react-image/issues/1031)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
-* give `Img` its own Suspense boundary, and pass `ref` and `crossOrigin` to the `img` element ([#1030](https://github.com/mbrevda/react-image/issues/1030)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
-* make `useImage` always suspend ([#1028](https://github.com/mbrevda/react-image/issues/1028)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
-* replace `imgPromise` with function Sources ([#1029](https://github.com/mbrevda/react-image/issues/1029)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+* cancel a pending load after `Img` unmounts ([#1031](https://github.com/mbrevda/react-image/issues/1031)) ([f7e7714](https://github.com/mbrevda/react-image/commit/f7e7714fadb226cfaa66168ccd3531ca1af27bdc))
+* give `Img` its own Suspense boundary, and pass `ref` and `crossOrigin` to the `img` element ([#1030](https://github.com/mbrevda/react-image/issues/1030)) ([b36d81b](https://github.com/mbrevda/react-image/commit/b36d81b722763c51274671e2361581cc666c5bd5))
+* make `useImage` always suspend ([#1028](https://github.com/mbrevda/react-image/issues/1028)) ([4a602df](https://github.com/mbrevda/react-image/commit/4a602df57f31b3d1b83a284001b892da73465de9))
+* replace `imgPromise` with function Sources ([#1029](https://github.com/mbrevda/react-image/issues/1029)) ([76c0b6f](https://github.com/mbrevda/react-image/commit/76c0b6fb80f3c3b3a473b7961df0f76537b4ded7))
 
 
 ### Bug fixes
 
-* include every Source, `decode`, and `crossOrigin` in the cache key, and never load images on the server ([#1027](https://github.com/mbrevda/react-image/issues/1027)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+* include every Source, `decode`, and `crossOrigin` in the cache key, and never load images on the server ([#1027](https://github.com/mbrevda/react-image/issues/1027)) ([edb307d](https://github.com/mbrevda/react-image/commit/edb307d2fc54d9f9f38a01c9052bc3275e17fffc))
 
 
 ### Build
 
-* publish only an ES module, for React 19 or later ([#1026](https://github.com/mbrevda/react-image/issues/1026)) ([3b58445](https://github.com/mbrevda/react-image/commit/3b58445e51ba4f1c9e46d86fce253731acfb72a5))
+* publish only an ES module, for React 19 or later ([#1026](https://github.com/mbrevda/react-image/issues/1026)) ([4b51258](https://github.com/mbrevda/react-image/commit/4b51258f3fcd2c428f21d361237427325c0e0310))
 
 ## 4.1.0
 
