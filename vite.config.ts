@@ -58,8 +58,9 @@ const chromium = {
   },
 }
 
-// CI runs Firefox and WebKit in a container, and PLAYWRIGHT_SERVER is the
-// address of its Playwright server. Without it, the browsers start locally.
+// `PLAYWRIGHT_SERVER` is the address of the Playwright server in the CI
+// container that runs Firefox and WebKit. When it is not set, both browsers
+// start locally.
 const wsEndpoint = process.env.PLAYWRIGHT_SERVER
 const firefoxAndWebkit = wsEndpoint ? {connectOptions: {wsEndpoint}} : {}
 

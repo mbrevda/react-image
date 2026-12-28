@@ -127,7 +127,8 @@ jobs:
       id-token: write
       pull-requests: read
     env:
-      # The runner has Chrome, so the Chromium tests run outside the container.
+      # The runner has Chrome, so the Chromium tests run outside the Playwright
+      # container.
       CHROME_PATH: /usr/bin/google-chrome
       PLAYWRIGHT_SERVER: ws://127.0.0.1:3000
 
@@ -137,9 +138,10 @@ jobs:
           persist-credentials: false
 
       # The Playwright image has Firefox, WebKit, and the system packages that
-      # they need. It downloads while npm installs. The image and the server must
-      # have the same version as the `playwright` package. With the host network,
-      # the browsers reach the test server on localhost.
+      # they need, and is downloaded while `npm ci` runs. The image and the
+      # Playwright server in it must have the same version as the `playwright`
+      # package. With the host network, the browsers reach the test server on
+      # localhost.
       - name: start Firefox and WebKit
         id: browsers
         background: true
