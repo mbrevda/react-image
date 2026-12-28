@@ -64,11 +64,17 @@ const chromium = {
 const wsEndpoint = process.env.PLAYWRIGHT_SERVER
 const firefoxAndWebkit = wsEndpoint ? {connectOptions: {wsEndpoint}} : {}
 
-// A task gets only the environment variables in these lists. A change to one in
-// `env` runs the tests again. Vitest and Argos use the others to identify the
-// CI job.
+// The cache of a test task. A change to a variable in `env`, or to a file that
+// the tests loaded, runs the tests again. The tests write to the two folders in
+// `input`, which a new checkout does not have. Vitest and Argos use the
+// variables in `untrackedEnv` to identify the CI job.
 const testCache = {
   env: ['CHROME_PATH', 'PLAYWRIGHT_SERVER'],
+  input: [
+    {auto: true},
+    '!screenshots/**',
+    '!packages/react-image/node_modules/**',
+  ],
   untrackedEnv: ['ACTIONS_ID_TOKEN_REQUEST_*', 'GITHUB_*'],
 }
 
