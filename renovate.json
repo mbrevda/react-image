@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>mbrevda/tooling-configs"],
+  "extends": [
+    "github>mbrevda/tooling-configs",
+    "github>mbrevda/tooling-configs:pullfrog"
+  ],
   "automerge": true,
   "recreateWhen": "always"
 }
