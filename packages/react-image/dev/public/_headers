@@ -1,0 +1,4 @@
+# The noindex header keeps the test cases out of search results. In a Preview,
+# CI replaces this file with one that covers every page.
+/cases/*
+  X-Robots-Tag: noindex
