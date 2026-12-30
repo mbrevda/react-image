@@ -4,6 +4,5 @@
     "github>mbrevda/tooling-configs",
     "github>mbrevda/tooling-configs:pullfrog"
   ],
-  "automerge": true,
-  "recreateWhen": "always"
+  "automerge": true
 }
