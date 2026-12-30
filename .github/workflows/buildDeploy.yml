@@ -78,9 +78,13 @@ jobs:
       # identifies the run, so no token is needed. The tarball is uploaded
       # unchanged, with its preview version. A fork does not have the app, so a
       # push from a fork publishes nothing.
+      #
+      # A Renovate branch publishes nothing. Renovate merges by moving `master` to
+      # the commit of the branch, and pkg.pr.new accepts one package per commit, so
+      # a preview from the branch makes the publish on `master` fail.
       - name: start the package deployment
         id: deployment
-        if: ${{ github.repository == 'mbrevda/react-image' }}
+        if: ${{ github.repository == 'mbrevda/react-image' && !startsWith(github.ref, 'refs/heads/renovate/') }}
         uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
         with:
           token: ${{ github.token }}
@@ -89,7 +93,7 @@ jobs:
           transient-environment: true
 
       - name: pack a preview package
-        if: ${{ github.repository == 'mbrevda/react-image' }}
+        if: ${{ github.repository == 'mbrevda/react-image' && !startsWith(github.ref, 'refs/heads/renovate/') }}
         working-directory: dist/react-image
         run: |
           npm version --no-git-tag-version "0.0.0-$GITHUB_SHA"
@@ -97,7 +101,7 @@ jobs:
 
       - name: publish the preview package
         id: package
-        if: ${{ github.repository == 'mbrevda/react-image' }}
+        if: ${{ github.repository == 'mbrevda/react-image' && !startsWith(github.ref, 'refs/heads/renovate/') }}
         run: |
           npm exec -- pkg-pr-new publish --comment=off --json "$RUNNER_TEMP/pkg-pr-new.json" \
             "$RUNNER_TEMP/react-image-0.0.0-$GITHUB_SHA.tgz"
