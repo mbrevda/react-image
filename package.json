@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@mbrevda/agent-skills": "github:mbrevda/agent-skills#v1.0.0",
+    "@mbrevda/tooling-configs": "1.0.0",
     "@types/node": "26.6.12",
     "pkg-pr-new": "0.0.96",
     "skills": "1.12.2",
