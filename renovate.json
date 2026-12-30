@@ -2,23 +2,5 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>mbrevda/tooling-configs"],
   "automerge": true,
-  "rebaseWhen": "behind-base-branch",
-  "recreateWhen": "always",
-  "timezone": "UTC",
-  "packageRules": [
-    {"matchFileNames": [".github/workflows/pullfrog.yml"], "enabled": false}
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/prose\\.yml$/",
-        "/^dev/(lintProse|setupPullfrog)\\.sh$/"
-      ],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*VALE_VERSION(?:: |=)(?<currentValue>\\S+)"
-      ],
-      "extractVersionTemplate": "^v(?<version>.*)$"
-    }
-  ]
+  "recreateWhen": "always"
 }
