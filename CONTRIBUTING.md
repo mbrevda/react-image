@@ -46,14 +46,13 @@ The repository uses [Vite+](https://viteplus.dev) (the `vp` command) and Node 26
 
 ### Packages
 
-The repository is an npm workspace with four packages in `packages`, and only `react-image` is published to npm.
+The repository is an npm workspace with three packages in `packages`, and only `react-image` is published to npm.
 
-| Package                | Contents                              |
-| ---------------------- | ------------------------------------- |
-| `react-image`          | The library                           |
-| `site`                 | The docs site                         |
-| `agent-docs`           | The glossary and the decision records |
-| `oxlint-plugin-braces` | The lint rules for braces             |
+| Package       | Contents                              |
+| ------------- | ------------------------------------- |
+| `react-image` | The library                           |
+| `site`        | The docs site                         |
+| `agent-docs`  | The glossary and the decision records |
 
 The library tests are in `packages/react-image/tests`.
 
@@ -102,7 +101,7 @@ A service worker in `packages/react-image/dev/public/sw.js` changes two kinds of
 
 ### Format, lint, and type check
 
-`npm run check` checks the format, the lint rules, and the types, and `npm run check:fix` applies the automatic fixes. The settings for all packages are in the root `vite.config.ts`, and the brace rules are in `packages/oxlint-plugin-braces`.
+`npm run check` checks the format, the lint rules, and the types, and `npm run check:fix` applies the automatic fixes. The settings for all packages are in the root `vite.config.ts`, which extends the shared settings from [`@mbrevda/tooling-configs`](https://github.com/mbrevda/tooling-configs).
 
 `npm i` installs a Git pre-commit hook that runs `vp check --fix` on the staged files, with no output. `npx vp hooks disable` turns it off in a clone.
 

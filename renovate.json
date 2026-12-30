@@ -1,12 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "extends": ["github>mbrevda/tooling-configs"],
   "automerge": true,
-  "automergeType": "branch",
-  "minimumReleaseAge": "7 days",
   "rebaseWhen": "behind-base-branch",
   "recreateWhen": "always",
-  "semanticCommits": "enabled",
   "timezone": "UTC",
   "packageRules": [
     {"matchFileNames": [".github/workflows/pullfrog.yml"], "enabled": false}
