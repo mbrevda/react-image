@@ -26,11 +26,22 @@
     padding-block-end: 12rem;
   }
 
+  /* Keeps a focused link above the banner. */
+  :global(html:has(.consent:not([hidden]))) {
+    scroll-padding-block-end: 12rem;
+  }
+
+  @media print {
+    .consent:not([hidden]) {
+      display: none;
+    }
+  }
+
   .consent:not([hidden]) {
     position: fixed;
     inset-inline: 1rem;
     inset-block-end: 1rem;
-    z-index: var(--sl-z-index-nav);
+    z-index: var(--sl-z-index-navbar);
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;

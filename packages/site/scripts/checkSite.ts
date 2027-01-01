@@ -7,6 +7,9 @@ import {toString} from 'hast-util-to-string'
  * - Coverage: the Reference entries and the package exports are the same set.
  * - Cross-links: an export name in inline code on a quick start, Learn, or Guide
  *   page links to its Reference entry, and each entry links to a Learn page.
+ * - Consent: every page except the playground has the consent banner, which loads
+ *   the analytics. The playground is left out because its URL can hold a private
+ *   image URL.
  * - URLs: each page and heading in `packages/site/urls.txt` still resolves, as
  *   a page, a redirect, or an `id`. New pages and headings are added to the
  *   file, and CI fails when the committed file is out of date.
@@ -171,6 +174,19 @@ for (const page of pages.filter(({url}) =>
       )
     }
   })
+}
+
+// Consent: only the playground has no banner.
+for (const page of pages.filter(({redirect}) => !redirect)) {
+  let hasBanner = false
+  walk(page.tree, (node) => {
+    if (classes(node).includes('consent')) hasBanner = true
+  })
+  if (hasBanner === (page.url === '/playground')) {
+    errors.push(
+      `${page.url}: the page has ${hasBanner ? 'an unexpected' : 'no'} consent banner`,
+    )
+  }
 }
 
 // URLs: each listed URL resolves, and new URLs are added to the list.

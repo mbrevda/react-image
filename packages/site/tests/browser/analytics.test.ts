@@ -9,13 +9,13 @@ const cloudflare = 'https://static.cloudflareinsights.com/beacon.min.js'
  * Records the scripts that the page would add instead of adding them, so the
  * tests send no requests.
  */
-function recordScripts(): string[] {
-  const scripts: string[] = []
+function recordScripts(): HTMLScriptElement[] {
+  const scripts: HTMLScriptElement[] = []
   const append = vi
     .spyOn(document.head, 'append')
     .mockImplementation((...nodes) => {
       for (const node of nodes) {
-        if (node instanceof HTMLScriptElement) scripts.push(node.src)
+        if (node instanceof HTMLScriptElement) scripts.push(node)
       }
     })
   onTestFinished(() => {
@@ -51,6 +51,9 @@ test('loads nothing after the visitor declines', async () => {
   const scripts = recordScripts()
   openPage()
   await page.getByRole('button', {name: 'Decline'}).click()
+
+  expect(page.getByRole('region').query()).toBeNull()
+
   openPage()
 
   expect(page.getByRole('region').query()).toBeNull()
@@ -64,10 +67,23 @@ test('loads each script once after the visitor accepts', async () => {
   await page.getByRole('button', {name: 'Accept'}).click()
 
   expect(page.getByRole('region').query()).toBeNull()
-  expect(scripts).toStrictEqual([tagManager, cloudflare])
+  expect(scripts.map(({src}) => src)).toStrictEqual([tagManager, cloudflare])
 
-  const [consent] = globalThis.dataLayer ?? []
+  expect(scripts[1]?.dataset.cfBeacon).toBe(
+    '{"token":"2d1143e1f2aa4b8eadeffa548e506701"}',
+  )
+})
 
+test('denies ad storage before Tag Manager starts', async () => {
+  recordScripts()
+  openPage()
+  await page.getByRole('button', {name: 'Accept'}).click()
+
+  const [consent, start] = globalThis.dataLayer ?? []
+
+  // Tag Manager ignores a command that is an array.
+  expect(Object.prototype.toString.call(consent)).toBe('[object Arguments]')
+  expect(start).toHaveProperty('event', 'gtm.js')
   expect(Object.values(consent ?? {})).toStrictEqual([
     'consent',
     'default',
@@ -88,5 +104,5 @@ test('loads the scripts without the banner on the next page', async () => {
   openPage()
 
   expect(page.getByRole('region').query()).toBeNull()
-  expect(scripts).toStrictEqual([tagManager, cloudflare])
+  expect(scripts.map(({src}) => src)).toStrictEqual([tagManager, cloudflare])
 })
