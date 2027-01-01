@@ -53,6 +53,9 @@ export default function useLoadResult({
     // it, React logs an error.
     const settled = use(entry.promise)
     if (settled.status !== 'cancelled') {
+      // The cache may remove the entry now: this render took its result, so no
+      // component is waiting for React to render it again.
+      entry.read = true
       markRead(entry.promise)
       return settled
     }
