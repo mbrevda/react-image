@@ -55,6 +55,11 @@
 /learn/why#with-react-image
 /learn/why#without-react-image
 /playground
+/privacy
+/privacy#analytics
+/privacy#contact
+/privacy#hosting
+/privacy#the-stored-choice
 /reference/image-load-error
 /reference/image-load-error#ImageLoadError
 /reference/img

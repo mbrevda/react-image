@@ -13,6 +13,9 @@ declare const process: {argv: string[]; env: Record<string, string | undefined>}
 const lib = decodeURIComponent(
   new URL('packages/react-image', import.meta.url).pathname,
 )
+const site = decodeURIComponent(
+  new URL('packages/site', import.meta.url).pathname,
+)
 
 // `vp pack` builds the published package into this git-ignored folder.
 // `npm publish` operates from this folder.
@@ -164,7 +167,7 @@ export default defineConfig({
       // The Node tests use `node:test`. Vitest runs the other tests.
       {
         files: [
-          'packages/react-image/tests/browser/**',
+          'packages/*/tests/browser/**',
           'packages/react-image/tests/cases/**/*.test.ts',
         ],
         plugins: ['vitest'],
@@ -261,6 +264,15 @@ export default defineConfig({
           browser: browsers('browser'),
           include: ['tests/browser/**/*.test.{ts,tsx}'],
           name: 'browser',
+        },
+      },
+      {
+        extends: true,
+        root: site,
+        test: {
+          browser: browsers('browser-site'),
+          include: ['tests/browser/**/*.test.ts'],
+          name: 'browser-site',
         },
       },
       // Each story is also a test. Its `play` function has the assertions.

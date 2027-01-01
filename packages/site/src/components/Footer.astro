@@ -1,0 +1,31 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro'
+import ConsentBanner from '#src/components/ConsentBanner.astro'
+
+// The playground keeps its settings in the page URL, which can hold a private
+// image URL, so that page has no analytics.
+const hasAnalytics = Astro.locals.starlightRoute.id !== 'playground'
+---
+
+<Default />
+<p class='site-links'>
+  <a href='/privacy'>Privacy policy</a>
+</p>
+{hasAnalytics && <ConsentBanner />}
+
+<style>
+  .site-links {
+    margin-block: 1.5rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    text-align: center;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  a:hover {
+    color: var(--sl-color-white);
+  }
+</style>
