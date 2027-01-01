@@ -1,13 +1,14 @@
 import type {APIRoute} from 'astro'
 import {type CollectionEntry, getCollection} from 'astro:content'
 
-/** The folders of the docs pages, in the order of the sidebar. */
+/** The label and the page ids of each section, in the order of the sidebar. */
 const sections = [
-  ['start', 'Quick start'],
-  ['learn', 'Learn'],
-  ['guides', 'Guides'],
-  ['reference', 'Reference'],
-  ['upgrade', 'Upgrade'],
+  ['Quick start', /^start\//u],
+  ['Learn', /^learn\//u],
+  ['Guides', /^guides\//u],
+  ['Reference', /^reference\//u],
+  ['Upgrade', /^upgrade\//u],
+  ['Tools', /^(?:playground|report-a-bug)$/u],
 ] as const
 
 const intro = `# React Image
@@ -31,11 +32,11 @@ export const GET: APIRoute = async ({site}) => {
   const link = (title: string, path: string, description = ''): string =>
     `- [${title}](${new URL(path, site).href}): ${description}`
 
-  const lists = sections.map(([folder, label]) => {
+  const lists = sections.map(([label, ids]) => {
     const pages = docs
-      .filter(({id}) => id.startsWith(`${folder}/`))
+      .filter(({id}) => ids.test(id))
       .map(({data, id}) => link(data.title, `/${id}.md`, data.description))
-    if (folder === 'upgrade') {
+    if (label === 'Upgrade') {
       pages.push(
         link('Changelog', '/changelog.md', 'The changes in each version.'),
       )
