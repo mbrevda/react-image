@@ -9,9 +9,9 @@ An image component and hook for React that try a list of URLs in order, with a l
 [![MIT license](https://img.shields.io/npm/l/react-image?style=flat-square&color=0969da)](https://github.com/mbrevda/react-image/blob/master/LICENSE)
 
 **[Documentation](https://react-image.moshebrevda.com)** ·
-[Quick start](https://react-image.moshebrevda.com/start/img/) ·
-[Playground](https://react-image.moshebrevda.com/playground/) ·
-[Upgrade from version 4](https://react-image.moshebrevda.com/upgrade/from-version-4/)
+[Quick start](https://react-image.moshebrevda.com/start/img) ·
+[Playground](https://react-image.moshebrevda.com/playground) ·
+[Upgrade from version 4](https://react-image.moshebrevda.com/upgrade/from-version-4)
 
 <picture>
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mbrevda/react-image/master/.github/demo.svg#stacked-still" width="360" height="552">
@@ -47,7 +47,7 @@ export function Profile() {
 }
 ```
 
-The [`useImage`](https://react-image.moshebrevda.com/start/use-image/) hook returns the URL that loaded, for a component that renders its own `<img>` element. It suspends while the image loads and throws when every URL fails, so the component goes inside a Suspense boundary and an error boundary.
+The [`useImage`](https://react-image.moshebrevda.com/start/use-image) hook returns the URL that loaded, for a component that renders its own `<img>` element. It suspends while the image loads and throws when every URL fails, so the component goes inside a Suspense boundary and an error boundary.
 
 ## Features
 
@@ -55,17 +55,17 @@ The [`useImage`](https://react-image.moshebrevda.com/start/use-image/) hook retu
 - **No broken images:** `loader` shows during the load, and `unloader` shows when every URL fails.
 - **No partial paint:** by default, an image is decoded before it shows.
 - **Shared downloads:** components that show the same image share one download. If it is still pending when the last `Img` that uses it unmounts, the download stops.
-- **Custom requests:** a [function](https://react-image.moshebrevda.com/learn/function-sources/) in place of a URL can get a signed URL from an API or send an `Authorization` header.
+- **Custom requests:** a [function](https://react-image.moshebrevda.com/learn/function-sources) in place of a URL can get a signed URL from an API or send an `Authorization` header.
 - **Server rendering:** the server sends the loading state, and the browser loads the image after hydration.
 
 ## Documentation
 
-| Section                                                                              | Content                                           |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| [Learn](https://react-image.moshebrevda.com/learn/why/)                              | How loading, caching, and server rendering work   |
-| [Guides](https://react-image.moshebrevda.com/guides/fade-in-an-image-when-it-loads/) | Fades, lazy loading, signed URLs, and other tasks |
-| [Reference](https://react-image.moshebrevda.com/reference/img/)                      | Every prop, option, and type                      |
-| [Playground](https://react-image.moshebrevda.com/playground/)                        | Slow and failed loads to try in the browser       |
+| Section                                                                             | Content                                           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [Learn](https://react-image.moshebrevda.com/learn/why)                              | How loading, caching, and server rendering work   |
+| [Guides](https://react-image.moshebrevda.com/guides/fade-in-an-image-when-it-loads) | Fades, lazy loading, signed URLs, and other tasks |
+| [Reference](https://react-image.moshebrevda.com/reference/img)                      | Every prop, option, and type                      |
+| [Playground](https://react-image.moshebrevda.com/playground)                        | Slow and failed loads to try in the browser       |
 
 ## Contributing
 

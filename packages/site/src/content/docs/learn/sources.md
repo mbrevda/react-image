@@ -9,7 +9,7 @@ Every image that React Image shows comes from a Source list: one or more Sources
 
 ## Sources
 
-A **Source** is one URL, or one function that returns a promise of a URL. A plain string URL covers most images, and a [function Source](/learn/function-sources/) covers the rest, such as an image that needs to be requested with an `Authorization` header.
+A **Source** is one URL, or one function that returns a promise of a URL. A plain string URL covers most images, and a [function Source](/learn/function-sources) covers the rest, such as an image that needs to be requested with an `Authorization` header.
 
 ## Source lists
 
@@ -31,6 +31,6 @@ A single Source is a Source list of one, so `src='/photo.jpg'` and `src={['/phot
 
 A **Load failure** is the result when no Source in the Source list loads. An empty Source list is also a Load failure, and nothing is requested.
 
-A missing image, such as the avatar of a user who has none, is an expected result in most apps, so each API has a place for a Load failure: [`Img`](/reference/img/#Img) shows its [Unloader](/learn/img/#the-unloader), and [`useImage`](/reference/use-image/#useImage) throws an [`ImageLoadError`](/reference/image-load-error/#ImageLoadError) for the nearest error boundary.
+A missing image, such as the avatar of a user who has none, is an expected result in most apps, so each API has a place for a Load failure: [`Img`](/reference/img#Img) shows its [Unloader](/learn/img#the-unloader), and [`useImage`](/reference/use-image#useImage) throws an [`ImageLoadError`](/reference/image-load-error#ImageLoadError) for the nearest error boundary.
 
-[The Img component](/learn/img/) builds on Source lists to show an image with a loading state and a replacement for a Load failure.
+[The Img component](/learn/img) builds on Source lists to show an image with a loading state and a replacement for a Load failure.

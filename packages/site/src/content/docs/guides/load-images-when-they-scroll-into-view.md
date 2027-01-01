@@ -3,15 +3,15 @@ title: Load images when they scroll into view
 description: Render Img only when its place on the page comes near the viewport, with an IntersectionObserver.
 ---
 
-This Guide ends with a `LazyImg` component that starts the load of an [`Img`](/reference/img/#Img) only when its place on the page is within 200 pixels of the viewport.
+This Guide ends with a `LazyImg` component that starts the load of an [`Img`](/reference/img#Img) only when its place on the page is within 200 pixels of the viewport.
 
-`loading='lazy'` on [`Img`](/reference/img/#Img) does not delay the load, because the library downloads the image with an `Image` object before the `<img>` element exists. For an image with one Source and no Loader or Unloader, a plain `<img loading='lazy'>` is enough.
+`loading='lazy'` on [`Img`](/reference/img#Img) does not delay the load, because the library downloads the image with an `Image` object before the `<img>` element exists. For an image with one Source and no Loader or Unloader, a plain `<img loading='lazy'>` is enough.
 
 ## Steps
 
 1. Render a wrapper element, and observe it with an `IntersectionObserver` in a ref callback.
 2. When the wrapper comes near the viewport, set a state flag and disconnect the observer.
-3. Render the [`Img`](/reference/img/#Img) only when the flag is set, and the Loader before that.
+3. Render the [`Img`](/reference/img#Img) only when the flag is set, and the Loader before that.
 
 ## Result
 
@@ -40,4 +40,4 @@ export function LazyImg(props: ImgProps) {
 }
 ```
 
-`LazyImg` takes the same props as [`Img`](/reference/img/#Img), through [`ImgProps`](/reference/img/#ImgProps).
+`LazyImg` takes the same props as [`Img`](/reference/img#Img), through [`ImgProps`](/reference/img#ImgProps).

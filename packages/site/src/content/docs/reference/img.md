@@ -20,7 +20,7 @@ type Equals<A, B> =
 true satisfies Equals<typeof Img, typeof actual>
 ```
 
-Renders an `<img>` element for the first Source in `src` that loads. The [Loader](/learn/img/#the-loader) shows while the Source list loads, and the [Unloader](/learn/img/#the-unloader) shows on a [Load failure](/learn/sources/#load-failures). `Img` has [its own Suspense boundary](/learn/img/#its-own-suspense-boundary) and renders the Loader on the server.
+Renders an `<img>` element for the first Source in `src` that loads. The [Loader](/learn/img#the-loader) shows while the Source list loads, and the [Unloader](/learn/img#the-unloader) shows on a [Load failure](/learn/sources#load-failures). `Img` has [its own Suspense boundary](/learn/img#its-own-suspense-boundary) and renders the Loader on the server.
 
 ## `ImgProps`
 
@@ -47,10 +47,10 @@ true satisfies Equals<ImgProps, actual>
 
 Every prop of the `<img>` element except `src` is passed to it, `ref` and `crossOrigin` included.
 
-| Prop        | Default    | Description                                                                                            |
-| ----------- | ---------- | ------------------------------------------------------------------------------------------------------ |
-| `src`       | (required) | A [Source or a Source list](/learn/sources/), tried in order                                           |
-| `loader`    | `null`     | The [Loader](/learn/img/#the-loader), rendered while the Source list loads                             |
-| `unloader`  | `null`     | The [Unloader](/learn/img/#the-unloader), rendered on a Load failure                                   |
-| `decode`    | `true`     | Whether the image is [decoded](/learn/decoding-and-the-cache/#decoding) before it shows                |
-| `container` | (none)     | A function that [wraps](/learn/img/#wrapping-the-image) the loaded `<img>` element, and not the Loader |
+| Prop        | Default    | Description                                                                                           |
+| ----------- | ---------- | ----------------------------------------------------------------------------------------------------- |
+| `src`       | (required) | A [Source or a Source list](/learn/sources), tried in order                                           |
+| `loader`    | `null`     | The [Loader](/learn/img#the-loader), rendered while the Source list loads                             |
+| `unloader`  | `null`     | The [Unloader](/learn/img#the-unloader), rendered on a Load failure                                   |
+| `decode`    | `true`     | Whether the image is [decoded](/learn/decoding-and-the-cache#decoding) before it shows                |
+| `container` | (none)     | A function that [wraps](/learn/img#wrapping-the-image) the loaded `<img>` element, and not the Loader |

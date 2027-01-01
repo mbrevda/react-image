@@ -19,6 +19,7 @@
     "react-error-boundary": "6.1.7",
     "starlight-changelogs": "0.7.2",
     "starlight-links-validator": "0.27.2",
+    "starlight-md-txt": "0.2.1",
     "starlight-theme-rapide": "0.7.0"
   }
 }

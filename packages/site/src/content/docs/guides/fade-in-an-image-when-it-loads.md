@@ -3,14 +3,14 @@ title: Fade in an image when it loads
 description: Fade in the image that Img renders, with the Web Animations API.
 ---
 
-This Guide ends with an [`Img`](/reference/img/#Img) whose image fades in over 300 ms when it appears, with no external CSS.
+This Guide ends with an [`Img`](/reference/img#Img) whose image fades in over 300 ms when it appears, with no external CSS.
 
-It builds on [props for the `<img>` element](/learn/img/#props-for-the-img-element).
+It builds on [props for the `<img>` element](/learn/img#props-for-the-img-element).
 
 ## Steps
 
 1. Write a ref callback that calls `animate` on its element.
-2. Pass it as the `ref` of [`Img`](/reference/img/#Img). The `<img>` element mounts only when the image has loaded and decoded, so the animation starts when the image appears.
+2. Pass it as the `ref` of [`Img`](/reference/img#Img). The `<img>` element mounts only when the image has loaded and decoded, so the animation starts when the image appears.
 
 ## Result
 
@@ -26,4 +26,4 @@ export function Photo() {
 }
 ```
 
-An image that is already in the [cache](/learn/decoding-and-the-cache/#caching) fades in too, because its `<img>` element mounts again.
+An image that is already in the [cache](/learn/decoding-and-the-cache#caching) fades in too, because its `<img>` element mounts again.
