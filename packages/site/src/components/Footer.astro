@@ -8,7 +8,7 @@ const hasAnalytics = Astro.locals.starlightRoute.id !== 'playground'
 ---
 
 <Default />
-<p class='site-links'>
+<p class='site-links' data-pagefind-ignore>
   <a href='/privacy'>Privacy policy</a>
 </p>
 {hasAnalytics && <ConsentBanner />}
