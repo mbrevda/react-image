@@ -258,7 +258,7 @@ jobs:
       # blocks crawling would hide the header from search engines.
       - name: keep the preview out of search results
         run: |
-          printf '/*\n  X-Robots-Tag: noindex\n' > dist/site/_headers
+          printf '\n/*\n  X-Robots-Tag: noindex\n' >> dist/site/_headers
 
       # Wrangler names the Preview after the branch, and writes its URLs to the
       # output file.

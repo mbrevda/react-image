@@ -1,0 +1,69 @@
+---
+import {Icon} from '@astrojs/starlight/components'
+
+const prompt = `Add react-image to this project. Read ${new URL('/llms.txt', Astro.site).href}, then the pages you need from it.`
+---
+
+<p class='agent-prompt not-content'>
+  <button type='button' data-prompt={prompt}>
+    <Icon name='document' />
+    Copy prompt for your agent
+  </button>
+  <span role='status'></span>
+</p>
+
+<script>
+  const SHOW_MS = 2000
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    'button[data-prompt]',
+  )) {
+    const status = button.nextElementSibling
+    let timer: ReturnType<typeof setTimeout> | undefined
+    button.addEventListener('click', async () => {
+      let message = 'Copied'
+      try {
+        await navigator.clipboard.writeText(button.dataset.prompt ?? '')
+      } catch {
+        message = 'Copy failed'
+      }
+      if (!status) return
+      status.textContent = message
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        status.textContent = ''
+      }, SHOW_MS)
+    })
+  }
+
+  export {}
+</script>
+
+<style>
+  .agent-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: center;
+    margin-block-end: 2.5rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  button {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999rem;
+    background: transparent;
+    color: var(--sl-color-white);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--sl-color-text-accent);
+  }
+</style>

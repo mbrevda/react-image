@@ -1,8 +1,22 @@
-# The noindex header keeps the test cases out of search results. In a Preview,
-# CI replaces this file with one that covers every page.
+# `Link` points agents to the index of the docs. `Vary` keeps a cache from
+# sending the HTML of a page to a request for Markdown.
+/*
+  Link: </llms.txt>; rel="describedby"; type="text/plain"
+  Vary: Accept
+
+/
+  Link: </index.md>; rel="alternate"; type="text/markdown"
+
+# The noindex header keeps the test cases, the Markdown files, and the version
+# pages out of search results. The Markdown files repeat the docs pages, and the
+# version pages repeat the changelog page. In a Preview, CI adds the header to
+# every page.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
 /cases/*
   X-Robots-Tag: noindex
 
-# The version pages repeat the entries of the changelog page.
 /changelog/version/*
   X-Robots-Tag: noindex
