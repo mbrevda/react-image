@@ -1,7 +1,10 @@
 ---
 import {Icon} from '@astrojs/starlight/components'
 
-const prompt = `Add react-image to this project. Read ${new URL('/llms.txt', Astro.site).href}, then the pages you need from it.`
+// `Astro.site` is undefined when `starlight-md-txt` renders the page as
+// Markdown, so the URL is written in full.
+const prompt =
+  'Add react-image to this project. Read https://react-image.moshebrevda.com/llms.txt, then the pages you need from it.'
 ---
 
 <p class='agent-prompt not-content'>
@@ -55,7 +58,7 @@ const prompt = `Add react-image to this project. Read ${new URL('/llms.txt', Ast
     gap: 0.5em;
     align-items: center;
     padding: 0.5rem 1.125rem;
-    border: 1px solid var(--sl-color-gray-5);
+    border: 1px solid var(--sl-color-gray-3);
     border-radius: 999rem;
     background: transparent;
     color: var(--sl-color-white);
