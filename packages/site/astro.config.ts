@@ -93,9 +93,12 @@ export default defineConfig({
         {
           items: [
             'upgrade/from-version-4',
-            ...makeChangelogsSidebarLinks([
-              {base: 'changelog', label: 'Changelog', type: 'all'},
-            ]),
+            {
+              items: makeChangelogsSidebarLinks([
+                {base: 'changelog', type: 'recent'},
+              ]),
+              label: 'Changelog',
+            },
           ],
           label: 'Upgrade',
         },
