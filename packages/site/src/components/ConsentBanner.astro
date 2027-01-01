@@ -17,7 +17,12 @@
   import setUpAnalytics from '#src/analytics.ts'
 
   const banner = document.querySelector<HTMLElement>('.consent')
-  if (banner && !import.meta.env.DEV) setUpAnalytics(banner)
+  if (banner && !import.meta.env.DEV) {
+    // Inside the main content, the banner would stay below the sidebar at any
+    // `z-index`.
+    document.body.append(banner)
+    setUpAnalytics(banner)
+  }
 </script>
 
 <style>
@@ -29,12 +34,6 @@
   /* Keeps a focused link above the banner. */
   :global(html:has(.consent:not([hidden]))) {
     scroll-padding-block-end: 12rem;
-  }
-
-  @media print {
-    .consent:not([hidden]) {
-      display: none;
-    }
   }
 
   .consent:not([hidden]) {
@@ -55,6 +54,12 @@
     box-shadow: var(--sl-shadow-lg);
     color: var(--sl-color-gray-2);
     font-size: var(--sl-text-sm);
+  }
+
+  @media print {
+    .consent:not([hidden]) {
+      display: none;
+    }
   }
 
   p {
