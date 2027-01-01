@@ -25,14 +25,14 @@
     "pkg-pr-new": "0.0.96",
     "skills": "1.12.2",
     "typescript": "7.1.2",
-    "vite-plus": "1.11.1",
+    "vite-plus": "1.12.0",
     "wrangler": "4.177.0"
   },
   "overrides": {
     "@ascorbic/loader-utils": {
       "astro": ">=7"
     },
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vite-plus": "$vite-plus",
     "vitest": "5.1.2"
   }
