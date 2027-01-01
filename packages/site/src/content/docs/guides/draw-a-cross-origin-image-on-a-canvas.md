@@ -1,6 +1,8 @@
 ---
 title: Draw a cross-origin image on a canvas
 description: Load an image from another origin in CORS mode with useImage, and draw it on a canvas that can be read back.
+seo:
+  title: Draw a cross-origin image on a canvas in React
 ---
 
 This Guide ends with a component that draws an image from another origin on a `<canvas>`, and can read the pixels back, for example with `toDataURL`. The canvas renders only after the image has downloaded and decoded, and the browser has the image in its cache.

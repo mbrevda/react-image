@@ -1,6 +1,8 @@
 ---
 title: Use the image source in server-rendered HTML (SSR/SSG)
 description: Put the image in the server HTML with a Loader that is an image element, so the browser starts the download before hydration.
+seo:
+  title: Server-render an image in React (SSR and SSG)
 ---
 
 This Guide ends with an [`Img`](/reference/img#Img) whose server HTML holds an `<img>` element, so the browser starts the download as it reads the HTML, and crawlers and browsers without JavaScript get the image.

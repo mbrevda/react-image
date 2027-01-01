@@ -1,6 +1,8 @@
 ---
 title: Send an authorization header with an image request
 description: Load a private image with fetch and an Authorization header, and show it with Img.
+seo:
+  title: Send an Authorization header with an image in React
 ---
 
 This Guide ends with an [`Img`](/reference/img#Img) that loads a private photo with a `fetch` request that sends an `Authorization` header.

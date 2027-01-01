@@ -1,17 +1,60 @@
 ---
 title: React Image
 description: A React component and hook that load an image from a list of URLs, with a loading state and a replacement for a broken image.
+seo:
+  title: React image component and hook with fallback URLs
 template: splash
 hero:
   tagline: An image component and hook for React 19 that try a list of URLs in order, decode the image before it shows, and work with Suspense.
   actions:
-    - text: Quick start with Img
+    - text: Get started
       link: /start/img
       icon: right-arrow
-    - text: Quick start with useImage
-      link: /start/use-image
-      variant: secondary
-    - text: Learn
-      link: /learn/why
+    - text: Try the playground
+      link: /playground
       variant: minimal
 ---
+
+import Demo from '#src/components/Demo.astro'
+
+<Demo />
+
+## Install
+
+```sh
+npm install react-image
+```
+
+## Load an image with a fallback
+
+[`Img`](/reference/img#Img) tries the URLs in `src` in order. `loader` shows during the load, and `unloader` shows when every URL fails.
+
+```tsx
+import {Img} from 'react-image'
+
+export function Profile() {
+  return (
+    <Img
+      src={['/photos/large.jpg', '/photos/small.jpg']}
+      alt='Profile photo'
+      loader={<span>Loading…</span>}
+      unloader={<span>No photo</span>}
+    />
+  )
+}
+```
+
+The [`useImage`](/start/use-image) hook tries the same list of URLs for a component that renders its own `<img>` element, and leaves the loading and failure states to Suspense and an error boundary.
+
+## When to use it
+
+React Image suits images that can fail or load slowly, and that need at least one of these:
+
+- a [fallback URL](/learn/sources), or a replacement when no URL loads
+- a loading state, or a [fade](/guides/fade-in-an-image-when-it-loads) when the image is ready
+- to [appear together](/guides/show-images-at-the-same-time) as a set
+- a request with a [signed URL](/guides/load-an-image-with-a-signed-url) or an [authorization header](/guides/send-an-authorization-header)
+
+A plain `<img>` element is enough for an image with one reliable URL and no loading state. On a server-rendered page, it also starts to load before React does, because the browser finds it in the HTML.
+
+[Why React Image](/learn/why) compares the code for a plain `<img>` element with the code for `Img`.

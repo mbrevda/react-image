@@ -2,3 +2,7 @@
 # CI replaces this file with one that covers every page.
 /cases/*
   X-Robots-Tag: noindex
+
+# The version pages repeat the entries of the changelog page.
+/changelog/version/*
+  X-Robots-Tag: noindex

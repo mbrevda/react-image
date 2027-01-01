@@ -1,4 +1,7 @@
 /
+/#install
+/#load-an-image-with-a-fallback
+/#when-to-use-it
 /guides/draw-a-cross-origin-image-on-a-canvas
 /guides/draw-a-cross-origin-image-on-a-canvas#result
 /guides/draw-a-cross-origin-image-on-a-canvas#steps

@@ -1,6 +1,8 @@
 ---
 title: Load a private image with a signed URL
 description: Load an image from private storage, such as an Amazon S3 bucket, with a short-lived signed URL from an API.
+seo:
+  title: Load a private S3 image with a signed URL in React
 ---
 
 This Guide ends with an [`Img`](/reference/img#Img) that loads a photo from a private Amazon S3 bucket with a [presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html). The token is in the query string of the URL, so the browser loads it with a plain `GET` request, and no `blob:` URL is needed.

@@ -1,6 +1,8 @@
 ---
 title: Fade in an image when it loads
 description: Fade in the image that Img renders, with the Web Animations API.
+seo:
+  title: Fade in an image on load in React
 ---
 
 This Guide ends with an [`Img`](/reference/img#Img) whose image fades in over 300 ms when it appears, with no external CSS.

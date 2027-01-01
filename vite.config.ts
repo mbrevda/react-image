@@ -130,8 +130,10 @@ export default defineConfig({
         rules: {'import/no-nodejs-modules': 'off'},
       },
       {
-        // Storybook finds the stories and the config by their file names.
+        // Storybook finds the stories and the config by their file names. An
+        // Astro component file is named after its tag, in Pascal case.
         files: [
+          'packages/site/src/components/**/*.astro',
           'packages/react-image/tests/cases/**/*.stories.tsx',
           'packages/react-image/dev/storybook/**',
         ],

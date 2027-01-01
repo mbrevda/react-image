@@ -1,6 +1,8 @@
 ---
 title: Upgrade from version 4
 description: The changes from react-image 4 to 5, and the code for each one.
+seo:
+  title: Upgrade react-image from version 4 to 5
 ---
 
 Version 5 needs React 19 or later and ships only as an ES module, so an app on React 18 or on CommonJS should stay on version 4.

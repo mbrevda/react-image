@@ -1,5 +1,6 @@
 import {satteri} from '@astrojs/markdown-satteri'
 import react from '@astrojs/react'
+import sitemap from '@astrojs/sitemap'
 import starlight from '@astrojs/starlight'
 import {pluginCollapsibleSections} from '@expressive-code/plugin-collapsible-sections'
 import type {AstroIntegration} from 'astro'
@@ -13,10 +14,12 @@ import starlightChangelogs, {
 } from 'starlight-changelogs'
 import starlightLinksValidator from 'starlight-links-validator'
 import starlightMdTxt from 'starlight-md-txt'
+import starlightSeo from 'starlight-seo'
 import starlightThemeRapide from 'starlight-theme-rapide'
 import exportAnchors from '#src/exportAnchors.ts'
 
 const repo = 'https://github.com/mbrevda/react-image'
+const npm = 'https://www.npmjs.com/package/react-image'
 const library = fileURLToPath(new URL('../react-image', import.meta.url))
 const casesPort = 6006
 
@@ -67,6 +70,8 @@ const testCases: AstroIntegration = {
 export default defineConfig({
   integrations: [
     react(),
+    // The version pages repeat the entries of the changelog page.
+    sitemap({filter: (page) => !page.includes('/changelog/version/')}),
     testCases,
     starlight({
       customCss: ['./src/styles/links.css', './src/styles/playground.css'],
@@ -79,6 +84,18 @@ export default defineConfig({
         starlightLinksValidator({exclude: ['/cases/']}),
         // Writes each docs page as Markdown, such as /start/img.md.
         starlightMdTxt({absoluteLinks: true, alternateLink: true}),
+        starlightSeo({
+          audit: false,
+          exclude: ['/404'],
+          extend: './src/seo.ts',
+          image: {
+            alt: 'Img tries large.jpg, which fails, then shows small.jpg.',
+            height: 630,
+            src: '/og.png',
+            width: 1200,
+          },
+          publisher: {name: 'React Image', sameAs: [repo, npm]},
+        }),
       ],
       sidebar: [
         {items: ['start/img', 'start/use-image'], label: 'Quick start'},
@@ -131,6 +148,7 @@ export default defineConfig({
     resolve: {
       alias: {
         // The site uses the version of the package and the test fixtures.
+        '#github': fileURLToPath(new URL('../../.github', import.meta.url)),
         '#react-image': library,
         '#tests': `${library}/tests`,
         // The site uses the library source, not the built package.

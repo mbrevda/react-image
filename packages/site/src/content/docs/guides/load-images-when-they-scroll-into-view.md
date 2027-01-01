@@ -1,6 +1,8 @@
 ---
 title: Load images when they scroll into view
 description: Render Img only when its place on the page comes near the viewport, with an IntersectionObserver.
+seo:
+  title: Lazy load images on scroll in React
 ---
 
 This Guide ends with a `LazyImg` component that starts the load of an [`Img`](/reference/img#Img) only when its place on the page is within 200 pixels of the viewport.
