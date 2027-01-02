@@ -1,5 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/Hero.astro'
+import AgentPrompt from '#src/components/AgentPrompt.astro'
 import Demo from '#src/components/Demo.astro'
 
 // The 404 page also has a hero.
@@ -9,7 +10,10 @@ const isHome = Astro.locals.starlightRoute.id === ''
 {isHome ? (
   <div class='home-hero'>
     <Demo />
-    <Default />
+    <div class='text'>
+      <Default />
+      <AgentPrompt />
+    </div>
   </div>
 ) : (
   <Default />
@@ -18,7 +22,11 @@ const isHome = Astro.locals.starlightRoute.id === ''
 <style>
   .home-hero :global(.hero) {
     grid-template-columns: 100%;
-    padding-block: 2rem 3rem;
+    padding-block: 2rem 1.5rem;
+  }
+
+  .text {
+    padding-block-end: 3rem;
   }
 
   .home-hero :global(.stack) {
@@ -48,8 +56,12 @@ const isHome = Astro.locals.starlightRoute.id === ''
       order: 1;
     }
 
+    .text {
+      padding-block-end: 0;
+    }
+
     .home-hero :global(.hero) {
-      padding-block: 0;
+      padding-block: 0 1.5rem;
     }
 
     .home-hero :global(h1) {

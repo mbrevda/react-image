@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Content-Signal: search=yes, ai-train=yes, ai-input=yes
 
 Sitemap: https://react-image.moshebrevda.com/sitemap-index.xml
