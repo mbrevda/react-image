@@ -5,7 +5,8 @@ import starlight from '@astrojs/starlight'
 import {pluginCollapsibleSections} from '@expressive-code/plugin-collapsible-sections'
 import type {AstroIntegration} from 'astro'
 import {defineConfig} from 'astro/config'
-import {spawn} from 'node:child_process'
+import {execFileSync, spawn} from 'node:child_process'
+import {existsSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -32,6 +33,28 @@ const storybookBin = path.join(
   path.dirname(storybookPackage),
   'dist/bin/dispatcher.js',
 )
+
+const docs = fileURLToPath(new URL('src/content/docs', import.meta.url))
+
+function git(...args: string[]): string {
+  return execFileSync('git', args, {cwd: docs, encoding: 'utf8'}).trim()
+}
+
+// In a shallow clone, every file appears to change in the oldest commit that was
+// fetched.
+const hasHistory = git('rev-parse', '--is-shallow-repository') === 'false'
+
+/** The date of the last commit that changed the source of a page. */
+function lastModified(url: string): string | undefined {
+  const {pathname} = new URL(url)
+  const page = `${docs}${pathname === '/' ? '/index' : pathname}`
+  const file =
+    pathname === '/changelog'
+      ? `${library}/CHANGELOG.md`
+      : [`${page}.md`, `${page}.mdx`].find((name) => existsSync(name))
+  if (!hasHistory || !file) return undefined
+  return git('log', '-1', '--format=%cI', '--', file) || undefined
+}
 
 // `astro dev` also starts Storybook with the test cases. The build puts the
 // test cases in /cases/. In development, /cases/ goes to Storybook.
@@ -71,7 +94,10 @@ export default defineConfig({
   integrations: [
     react(),
     // The version pages repeat the entries of the changelog page.
-    sitemap({filter: (page) => !page.includes('/changelog/version/')}),
+    sitemap({
+      filter: (page) => !page.includes('/changelog/version/'),
+      serialize: (item) => ({...item, lastmod: lastModified(item.url)}),
+    }),
     testCases,
     starlight({
       components: {
