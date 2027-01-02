@@ -1,0 +1,35 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro'
+import Demo from '#src/components/Demo.astro'
+
+// The 404 page also has a hero.
+const isHome = Astro.locals.starlightRoute.id === ''
+---
+
+{isHome ? (
+  <div class='home-hero'>
+    <Demo />
+    <Default />
+  </div>
+) : (
+  <Default />
+)}
+
+<style>
+  .home-hero :global(.hero) {
+    grid-template-columns: 100%;
+    padding-block: 2rem 1rem;
+  }
+
+  .home-hero :global(.stack) {
+    text-align: center;
+  }
+
+  .home-hero :global(.copy) {
+    align-items: center;
+  }
+
+  .home-hero :global(.actions) {
+    justify-content: center;
+  }
+</style>

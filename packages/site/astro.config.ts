@@ -74,6 +74,7 @@ export default defineConfig({
     sitemap({filter: (page) => !page.includes('/changelog/version/')}),
     testCases,
     starlight({
+      components: {Hero: './src/components/Hero.astro'},
       customCss: ['./src/styles/links.css', './src/styles/playground.css'],
       description: 'A React component and hook that load images.',
       editLink: {baseUrl: `${repo}/edit/master/packages/site/`},
@@ -139,7 +140,8 @@ export default defineConfig({
   outDir: '../../dist/site',
   // The service worker that delays or fails image requests.
   publicDir: `${library}/dev/public`,
-  site: 'https://react-image.moshebrevda.com',
+  // For a branch build, CI sets `SITE_URL` to the address of that branch's Preview.
+  site: process.env.SITE_URL ?? 'https://react-image.moshebrevda.com',
   trailingSlash: 'never',
   vite: {
     // The playground adds `?delay` and `?fail` to the fixture URLs. These do

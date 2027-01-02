@@ -15,46 +15,13 @@ hero:
       variant: minimal
 ---
 
-import Demo from '#src/components/Demo.astro'
+## When a plain `<img>` is not enough
 
-<Demo />
+Uploads get deleted, image hosts go down, and signed URLs expire. A plain `<img>` element then shows a broken image. React Image takes a list of URLs, tries them in order, and shows a replacement when none of them loads.
 
-## Install
+- **No broken images:** when a URL fails, the next of its [fallback URLs](/learn/sources) is tried without showing the browser's broken-image icon.
+- **No half-drawn photos:** each image is decoded before it shows, and can [fade in](/guides/fade-in-an-image-when-it-loads).
+- **Images that appear together:** a [set of images](/guides/show-images-at-the-same-time) shows once every image in it has loaded or failed, instead of popping in one by one.
+- **Private images:** a function can take the place of a URL, to fetch a [signed URL](/guides/load-an-image-with-a-signed-url) or send an [authorization header](/guides/send-an-authorization-header).
 
-```sh
-npm install react-image
-```
-
-## Load an image with a fallback
-
-[`Img`](/reference/img#Img) tries the URLs in `src` in order. `loader` shows during the load, and `unloader` shows when every URL fails.
-
-```tsx
-import {Img} from 'react-image'
-
-export function Profile() {
-  return (
-    <Img
-      src={['/photos/large.jpg', '/photos/small.jpg']}
-      alt='Profile photo'
-      loader={<span>Loading…</span>}
-      unloader={<span>No photo</span>}
-    />
-  )
-}
-```
-
-The [`useImage`](/start/use-image) hook tries the same list of URLs for a component that renders its own `<img>` element, and leaves the loading and failure states to Suspense and an error boundary.
-
-## When to use it
-
-React Image suits images that can fail or load slowly, and that need at least one of these:
-
-- a [fallback URL](/learn/sources), or a replacement when no URL loads
-- a loading state, or a [fade](/guides/fade-in-an-image-when-it-loads) when the image is ready
-- to [appear together](/guides/show-images-at-the-same-time) as a set
-- a request with a [signed URL](/guides/load-an-image-with-a-signed-url) or an [authorization header](/guides/send-an-authorization-header)
-
-A plain `<img>` element is enough for an image with one reliable URL and no loading state. On a server-rendered page, it also starts to load before React does, because the browser finds it in the HTML.
-
-[Why React Image](/learn/why) compares the code for a plain `<img>` element with the code for `Img`.
+An image with one reliable URL and no loading state needs only a plain `<img>`. [Why React Image](/learn/why) compares the code for a plain `<img>` and for React Image.
