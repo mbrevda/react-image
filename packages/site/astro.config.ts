@@ -74,7 +74,10 @@ export default defineConfig({
     sitemap({filter: (page) => !page.includes('/changelog/version/')}),
     testCases,
     starlight({
-      components: {Hero: './src/components/Hero.astro'},
+      components: {
+        Footer: './src/components/Footer.astro',
+        Hero: './src/components/Hero.astro',
+      },
       customCss: ['./src/styles/links.css', './src/styles/playground.css'],
       description: 'A React component and hook that load images.',
       editLink: {baseUrl: `${repo}/edit/master/packages/site/`},

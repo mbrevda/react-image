@@ -7,6 +7,11 @@
 /
   Link: </index.md>; rel="alternate"; type="text/markdown"
 
+# The playground URL can hold a private image URL, so the next page gets only
+# the origin as its referrer.
+/playground
+  Referrer-Policy: strict-origin
+
 # The noindex header keeps the test cases, the Markdown files, and the version
 # pages out of search results. The Markdown files repeat the docs pages, and the
 # version pages repeat the changelog page. In a Preview, CI adds the header to

@@ -1,0 +1,108 @@
+---
+const {hasPolicyLink} = Astro.props
+
+export type Props = {hasPolicyLink: boolean}
+---
+
+<section
+  class='consent'
+  aria-label='Analytics consent'
+  data-pagefind-ignore
+  hidden
+>
+  <p>
+    Allow using cookies for anonymous analytics to help understand how the site
+    is used.{' '}
+    {hasPolicyLink && (
+      <>
+        See the <a href='/privacy'>privacy policy</a>.
+      </>
+    )}
+  </p>
+  <div class='choices'>
+    <button type='button' data-consent='denied'>
+      Decline
+    </button>
+    <button type='button' data-consent='granted'>
+      Accept
+    </button>
+  </div>
+</section>
+
+<script>
+  import setUpAnalytics from '#src/analytics.ts'
+
+  const banner = document.querySelector<HTMLElement>('.consent')
+  if (banner && !import.meta.env.DEV) {
+    // Inside the main content, the banner would stay below the sidebar at any
+    // `z-index`.
+    document.body.append(banner)
+    setUpAnalytics(banner)
+  }
+</script>
+
+<style>
+  /* Leaves room to scroll the end of the page above the banner. */
+  :global(body:has(.consent:not([hidden]))) {
+    padding-block-end: 12rem;
+  }
+
+  /* Keeps a focused link above the banner. */
+  :global(html:has(.consent:not([hidden]))) {
+    scroll-padding-block-end: 12rem;
+  }
+
+  .consent:not([hidden]) {
+    position: fixed;
+    inset-inline: 1rem;
+    inset-block-end: 1rem;
+    z-index: var(--sl-z-index-navbar);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-nav);
+    box-shadow: var(--sl-shadow-lg);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+
+  @media print {
+    .consent:not([hidden]) {
+      display: none;
+    }
+  }
+
+  p {
+    flex: 1 1 18rem;
+    margin: 0;
+  }
+
+  a {
+    color: var(--sl-color-text-accent);
+  }
+
+  .choices {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  button {
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--sl-color-gray-3);
+    border-radius: 999rem;
+    background: transparent;
+    color: var(--sl-color-white);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--sl-color-text-accent);
+  }
+</style>
