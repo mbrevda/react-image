@@ -20,7 +20,3 @@ The data shows which pages are read and how visitors move through the docs. It i
 ## Changing your choice
 
 Your browser stores your choice. To change it, clear this site's data in your browser settings, and the banner appears again.
-
-## Contact
-
-Questions about this policy can be sent through [moshebrevda.com](https://moshebrevda.com).
