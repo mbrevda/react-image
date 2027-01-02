@@ -1,3 +1,9 @@
+---
+const {hasPolicyLink} = Astro.props
+
+export type Props = {hasPolicyLink: boolean}
+---
+
 <section
   class='consent'
   aria-label='Analytics consent'
@@ -6,7 +12,12 @@
 >
   <p>
     Allow using cookies for anonymous analytics to help understand how the site
-    is used. See the <a href='/privacy'>privacy policy</a>.
+    is used.{' '}
+    {hasPolicyLink && (
+      <>
+        See the <a href='/privacy'>privacy policy</a>.
+      </>
+    )}
   </p>
   <div class='choices'>
     <button type='button' data-consent='denied'>

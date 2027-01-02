@@ -56,10 +56,10 @@
 /learn/why#without-react-image
 /playground
 /privacy
-/privacy#analytics
+/privacy#changing-your-choice
 /privacy#contact
-/privacy#hosting
-/privacy#the-stored-choice
+/privacy#how-it-is-used
+/privacy#what-is-collected
 /reference/image-load-error
 /reference/image-load-error#ImageLoadError
 /reference/img

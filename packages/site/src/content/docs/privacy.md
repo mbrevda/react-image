@@ -1,30 +1,25 @@
 ---
 title: Privacy policy
-description: The data that this site collects, and how to change an analytics choice.
+description: The data that this site collects, how it is used, and how to change an analytics choice.
 editUrl: false
 pagination: false
 ---
 
-This site loads analytics only after a visitor accepts it in the banner. Until then, and after Decline, no request is sent to the analytics tools.
+This site collects analytics data only if you accept it in the banner.
 
-## Analytics
+## What is collected
 
-After a visitor accepts, every page except the [playground](/playground) loads two tools:
+If you accept, third-party analytics tools record the pages you view, the links you click to other sites, page load times, your approximate location, and your type of browser and device. They use cookies to recognize a returning visit.
 
-- Google Analytics, through Google Tag Manager, sets cookies whose names start with `_ga`. It records the pages viewed, clicks on links to other sites, the approximate location, and the type of browser and device.
-- Cloudflare Web Analytics records page views and load times, and sets no cookies.
+If you decline, no analytics cookies are set.
 
-The data shows how the docs are used. It is not used for advertising, and the site denies Google's consent settings for ad storage, ad user data, and ad personalization.
+## How it is used
 
-The playground is excluded because its URL holds the image URLs that a visitor types.
+The data shows which pages are read and how visitors move through the docs. It is not used for advertising.
 
-## The stored choice
+## Changing your choice
 
-The browser stores the choice in local storage, under the name `analytics-consent`. To change it, clear the data of this site in the browser settings, and the banner shows again. If the browser blocks local storage, the banner shows on every page.
-
-## Hosting
-
-Cloudflare hosts the site and processes the IP address and browser details of each request to deliver the pages.
+Your browser stores your choice. To change it, clear this site's data in your browser settings, and the banner appears again.
 
 ## Contact
 
