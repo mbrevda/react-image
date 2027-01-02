@@ -9,7 +9,7 @@ This site collects analytics data only if you accept it in the banner.
 
 ## What is collected
 
-If you accept, third-party analytics tools record the pages you view, the links you click to other sites, page load times, your approximate location, and your type of browser and device. They use cookies to recognize a returning visit.
+If you accept, third-party analytics tools record the pages you view, the links you click to other sites, page load times, your approximate location, and your type of browser and device. Some of the tools use cookies to recognize a returning visit; Cloudflare Web Analytics sets no cookies.
 
 If you decline, no analytics cookies are set.
 
