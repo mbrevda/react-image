@@ -30,7 +30,7 @@
   },
   "overrides": {
     "@ascorbic/loader-utils": {
-      "astro": ">=7"
+      "astro": "7.5.3"
     },
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vite-plus": "$vite-plus",
