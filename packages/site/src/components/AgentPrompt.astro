@@ -1,19 +1,17 @@
 ---
 import {Icon} from '@astrojs/starlight/components'
 
-// `Astro.site` is undefined when `starlight-md-txt` renders the page as
-// Markdown, so the URL is written in full.
 const prompt =
   'Add react-image to this project. Read https://react-image.moshebrevda.com/llms.txt, then the pages you need from it.'
 ---
 
-<p class='agent-prompt not-content'>
+<div class='agent-prompt'>
   <button type='button' data-prompt={prompt}>
     <Icon name='document' />
     Copy prompt for your agent
   </button>
   <span role='status'></span>
-</p>
+</div>
 
 <script>
   const SHOW_MS = 2000
@@ -49,7 +47,6 @@ const prompt =
     gap: 0.5rem 1rem;
     align-items: center;
     justify-content: center;
-    margin-block-end: 2.5rem;
     color: var(--sl-color-gray-2);
   }
 
