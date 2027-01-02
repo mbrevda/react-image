@@ -7,22 +7,28 @@ const {id} = Astro.locals.starlightRoute
 // image URL, so that page has no analytics.
 const hasAnalytics = id !== 'playground'
 const hasPolicyLink = id !== 'privacy'
+const author =
+  'https://moshebrevda.com/?utm_source=react-image&utm_medium=docs&utm_content=footer'
 ---
 
 <Default />
-{hasPolicyLink && (
-  <p class='site-links' data-pagefind-ignore>
-    <a href='/privacy'>Privacy policy</a>
-  </p>
-)}
+<div class='site-links' data-pagefind-ignore>
+  <span>
+    Built by <a href={author}>Moshe Brevda</a>
+  </span>
+  {hasPolicyLink && <a href='/privacy'>Privacy policy</a>}
+</div>
 {hasAnalytics && <ConsentBanner hasPolicyLink={hasPolicyLink} />}
 
 <style>
   .site-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    justify-content: center;
     margin-block: 1.5rem;
     color: var(--sl-color-gray-3);
     font-size: var(--sl-text-sm);
-    text-align: center;
   }
 
   a {
