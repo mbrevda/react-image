@@ -1,6 +1,8 @@
 ---
 title: Load multiple images at once
 description: Show a set of images in one commit, with one Loader for the set and one Unloader for each image.
+seo:
+  title: Load multiple images at once in React
 ---
 
 Multiple images can be grouped together so that they all appear at the same time, once each photo has loaded or failed. The group has one Loader, and each photo has its own Unloader, which shows only when that photo has a [Load failure](/learn/sources#load-failures).

@@ -1,0 +1,40 @@
+---
+import demo from '#github/demo.svg?url'
+---
+
+<picture class='demo not-content'>
+  <source
+    media='(max-width: 600px) and (prefers-reduced-motion: reduce)'
+    srcset={`${demo}#stacked-still`}
+    width='360'
+    height='552'
+  />
+  <source
+    media='(max-width: 600px)'
+    srcset={`${demo}#stacked`}
+    width='360'
+    height='552'
+  />
+  <source
+    media='(prefers-reduced-motion: reduce)'
+    srcset={`${demo}#still`}
+    width='680'
+    height='300'
+  />
+  <img
+    src={demo}
+    width='680'
+    height='300'
+    alt='Img shows a spinner while it tries large.jpg. That URL fails, so Img tries small.jpg, which loads and shows. When both URLs fail, Img shows the text No photo.'
+  />
+</picture>
+
+<style>
+  .demo img {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    margin-inline: auto;
+  }
+</style>

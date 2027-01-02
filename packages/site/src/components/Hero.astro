@@ -1,0 +1,71 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro'
+import Demo from '#src/components/Demo.astro'
+
+// The 404 page also has a hero.
+const isHome = Astro.locals.starlightRoute.id === ''
+---
+
+{isHome ? (
+  <div class='home-hero'>
+    <Demo />
+    <Default />
+  </div>
+) : (
+  <Default />
+)}
+
+<style>
+  .home-hero :global(.hero) {
+    grid-template-columns: 100%;
+    padding-block: 2rem 3rem;
+  }
+
+  .home-hero :global(.stack) {
+    text-align: center;
+  }
+
+  .home-hero :global(.copy) {
+    align-items: center;
+  }
+
+  .home-hero :global(.actions) {
+    justify-content: center;
+  }
+
+  /* Below this width, the code in the demo would be too small to read beside
+     the text. */
+  @media (min-width: 64rem) {
+    .home-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+      gap: 3rem;
+      align-items: center;
+      padding-block: 3rem 5rem;
+    }
+
+    .home-hero > :global(.demo) {
+      order: 1;
+    }
+
+    .home-hero :global(.hero) {
+      padding-block: 0;
+    }
+
+    .home-hero :global(h1) {
+      font-size: 3.25rem;
+    }
+
+    .home-hero :global(.stack) {
+      text-align: start;
+    }
+
+    .home-hero :global(.copy) {
+      align-items: flex-start;
+    }
+
+    .home-hero :global(.actions) {
+      justify-content: flex-start;
+    }
+  }
+</style>

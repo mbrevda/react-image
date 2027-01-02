@@ -56,8 +56,17 @@ jobs:
           cache: npm
       - run: npm ci
 
+      # A Preview is served at a subdomain made from the branch name: lowercase,
+      # with each run of characters other than letters and digits replaced by one
+      # hyphen. Cloudflare adds a suffix to some of these addresses, which this
+      # step does not account for.
       - name: build
-        run: npm run build
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/master ]; then
+            slug=$(echo "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')
+            export SITE_URL="https://$slug.dev.react-image.moshebrevda.com"
+          fi
+          npm run build
 
       # The build adds each new page and heading to urls.txt. A difference
       # means that the committed list is out of date.

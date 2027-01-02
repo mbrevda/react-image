@@ -1,6 +1,8 @@
 ---
 title: Keep the old image on screen while the next one loads
 description: Show the previous image in place of the Loader when Img gets a new Source list.
+seo:
+  title: Keep the previous image while the next one loads in React
 ---
 
 This Guide ends with a gallery that shows the previous photo as the Loader, so a photo stays on screen until the next one has loaded.

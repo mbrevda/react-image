@@ -8,6 +8,7 @@
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/react": "7.1.11",
+    "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.4",
     "@expressive-code/plugin-collapsible-sections": "0.44.4",
     "astro": "7.5.3",
@@ -17,9 +18,11 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-error-boundary": "6.1.7",
+    "sharp": "0.35.6",
     "starlight-changelogs": "0.7.2",
     "starlight-links-validator": "0.27.2",
     "starlight-md-txt": "0.2.1",
+    "starlight-seo": "1.0.0",
     "starlight-theme-rapide": "0.7.0"
   }
 }

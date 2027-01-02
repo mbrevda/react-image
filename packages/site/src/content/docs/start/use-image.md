@@ -1,6 +1,8 @@
 ---
 title: Quick start with useImage
 description: Install react-image and render an image element with the URL from the useImage hook.
+seo:
+  title: 'useImage: a React hook that loads images with Suspense'
 sidebar:
   label: useImage
   order: 2

@@ -1,6 +1,8 @@
 ---
 title: Quick start with Img
 description: Install react-image and render an image from a Source list, with a Loader and an Unloader.
+seo:
+  title: React image component with a fallback and loading state
 sidebar:
   label: Img
   order: 1

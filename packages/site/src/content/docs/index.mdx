@@ -1,17 +1,27 @@
 ---
 title: React Image
 description: A React component and hook that load an image from a list of URLs, with a loading state and a replacement for a broken image.
+seo:
+  title: React image component and hook with fallback URLs
 template: splash
 hero:
   tagline: An image component and hook for React 19 that try a list of URLs in order, decode the image before it shows, and work with Suspense.
   actions:
-    - text: Quick start with Img
+    - text: Get started
       link: /start/img
       icon: right-arrow
-    - text: Quick start with useImage
-      link: /start/use-image
-      variant: secondary
-    - text: Learn
-      link: /learn/why
+    - text: Try the playground
+      link: /playground
       variant: minimal
 ---
+
+## When a plain `<img>` is not enough
+
+Uploads get deleted, image hosts go down, and signed URLs expire. A plain `<img>` element then shows a broken image. React Image takes a list of URLs, tries them in order, and shows a replacement when none of them loads.
+
+- **No broken images:** when a URL fails, the next of its [fallback URLs](/learn/sources) is tried without showing the browser's broken-image icon.
+- **No half-drawn photos:** each image is decoded before it shows, and can [fade in](/guides/fade-in-an-image-when-it-loads).
+- **Images that appear together:** a [set of images](/guides/show-images-at-the-same-time) shows once every image in it has loaded or failed, instead of popping in one by one.
+- **Private images:** a function can take the place of a URL, to fetch a [signed URL](/guides/load-an-image-with-a-signed-url) or send an [authorization header](/guides/send-an-authorization-header).
+
+An image with one reliable URL and no loading state needs only a plain `<img>`. [Why React Image](/learn/why) compares the code for a plain `<img>` and for React Image.

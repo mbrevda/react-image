@@ -1,6 +1,8 @@
 ---
 title: Why React Image
 description: The work that a plain image element leaves to each app, and what React Image does instead.
+seo:
+  title: React img loading state and error handling
 sidebar:
   order: 1
 ---
