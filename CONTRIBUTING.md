@@ -82,6 +82,10 @@ A Reference entry is an h2 that holds only the export name in inline code, such 
 
 CI deploys the site to Cloudflare Workers, as configured in `wrangler.jsonc`. A push to `master` updates the production site, and a push to any other branch uploads a Preview, which is linked as a deployment on the pull request. Each Preview is served with an `X-Robots-Tag: noindex` header, so search engines leave it out of their results. In production, `packages/react-image/dev/public/_headers` sets the same header only on the test cases at `/cases/`. A fork does not have the Cloudflare account variable, so a push from a fork deploys nothing.
 
+Page URLs have no trailing slash, except `/cases/`, because Storybook loads its files by relative path.
+
+The [starlight-md-txt](https://github.com/max-ostapenko/starlight-md-txt) plugin writes a Markdown copy of each docs page, such as `/start/img.md`. For a request with `Accept: text/markdown`, a rewrite rule in the Cloudflare dashboard adds `.md` to any path that has no dot and no trailing slash. Where the resulting path has no file, such as `/cases.md`, `packages/react-image/dev/public/_redirects` maps it to a page that exists.
+
 Each push also publishes a preview package to [pkg.pr.new](https://pkg.pr.new), with the version `0.0.0-<commit SHA>`, and the pull request gets a deployment that links to it. No package is published for a fork or for a `renovate/**` branch.
 
 ### Test cases

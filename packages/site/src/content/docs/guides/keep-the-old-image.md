@@ -5,12 +5,12 @@ description: Show the previous image in place of the Loader when Img gets a new 
 
 This Guide ends with a gallery that shows the previous photo as the Loader, so a photo stays on screen until the next one has loaded.
 
-It builds on [the Loader](/learn/img/#the-loader) and [what happens when `src` changes](/learn/img/#changing-src).
+It builds on [the Loader](/learn/img#the-loader) and [what happens when `src` changes](/learn/img#changing-src).
 
 ## Steps
 
 1. Keep the index of the previous photo in state, next to the current one, and update both when the photo changes.
-2. Pass an `<img>` element of the previous photo as the `loader` of [`Img`](/reference/img/#Img), with the same props, so both elements have the same size and position.
+2. Pass an `<img>` element of the previous photo as the `loader` of [`Img`](/reference/img#Img), with the same props, so both elements have the same size and position.
 
 ## Result
 

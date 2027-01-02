@@ -73,16 +73,17 @@ async function readPage(file: string, url: string): Promise<Page> {
 
 async function readPages(folder = site, url = '/'): Promise<Page[]> {
   const entries = await readdir(folder, {withFileTypes: true})
-  const nested = await Promise.all(
+  const found = await Promise.all(
     entries.map(async (entry) => {
       if (entry.isDirectory() && !ignored.has(entry.name)) {
-        return readPages(path.join(folder, entry.name), `${url}${entry.name}/`)
+        const nested = url === '/' ? `/${entry.name}` : `${url}/${entry.name}`
+        return readPages(path.join(folder, entry.name), nested)
       }
       if (entry.name !== 'index.html') return []
       return [await readPage(path.join(folder, entry.name), url)]
     }),
   )
-  return nested.flat()
+  return found.flat()
 }
 
 const pages = await readPages()
@@ -197,7 +198,7 @@ for (const url of listed) {
 
 const current = new Set<string>()
 for (const page of pages) {
-  if (page.redirect || page.url === '/404/') continue
+  if (page.redirect || page.url === '/404') continue
   current.add(page.url)
   walk(page.tree, (heading, ancestors) => {
     const inContent = ancestors.some((node) =>

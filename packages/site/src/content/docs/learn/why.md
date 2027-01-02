@@ -44,7 +44,7 @@ The component still has gaps:
 
 ## With React Image
 
-The same photo with [`Img`](/reference/img/#Img):
+The same photo with [`Img`](/reference/img#Img):
 
 ```tsx collapse={1-1}
 import {Img} from 'react-image'
@@ -61,7 +61,7 @@ export function Photo({urls}: {urls: string[]}) {
 }
 ```
 
-- [`Img`](/reference/img/#Img) tries each URL in order, decodes the image before it shows it, and starts again from the first URL when `src` changes.
-- [`useImage`](/reference/use-image/#useImage) does the same work as a hook that suspends, so an image works with Suspense, transitions, and error boundaries like any other data.
+- [`Img`](/reference/img#Img) tries each URL in order, decodes the image before it shows it, and starts again from the first URL when `src` changes.
+- [`useImage`](/reference/use-image#useImage) does the same work as a hook that suspends, so an image works with Suspense, transitions, and error boundaries like any other data.
 - Components that show the same image share one download, and a download that no component needs anymore is aborted.
 - During server-side rendering, the server sends the loading state, and the browser loads the image after hydration.

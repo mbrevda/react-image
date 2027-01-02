@@ -12,6 +12,7 @@ import starlightChangelogs, {
   makeChangelogsSidebarLinks,
 } from 'starlight-changelogs'
 import starlightLinksValidator from 'starlight-links-validator'
+import starlightMdTxt from 'starlight-md-txt'
 import starlightThemeRapide from 'starlight-theme-rapide'
 import exportAnchors from '#src/exportAnchors.ts'
 
@@ -76,6 +77,8 @@ export default defineConfig({
         starlightThemeRapide(),
         starlightChangelogs(),
         starlightLinksValidator({exclude: ['/cases/']}),
+        // Writes each docs page as Markdown, such as /start/img.md.
+        starlightMdTxt({absoluteLinks: true, alternateLink: true}),
       ],
       sidebar: [
         {items: ['start/img', 'start/use-image'], label: 'Quick start'},
@@ -120,6 +123,7 @@ export default defineConfig({
   // The service worker that delays or fails image requests.
   publicDir: `${library}/dev/public`,
   site: 'https://react-image.moshebrevda.com',
+  trailingSlash: 'never',
   vite: {
     // The playground adds `?delay` and `?fail` to the fixture URLs. These do
     // not work on a `data:` URL.

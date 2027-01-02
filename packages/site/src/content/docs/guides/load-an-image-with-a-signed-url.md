@@ -3,14 +3,14 @@ title: Load a private image with a signed URL
 description: Load an image from private storage, such as an Amazon S3 bucket, with a short-lived signed URL from an API.
 ---
 
-This Guide ends with an [`Img`](/reference/img/#Img) that loads a photo from a private Amazon S3 bucket with a [presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html). The token is in the query string of the URL, so the browser loads it with a plain `GET` request, and no `blob:` URL is needed.
+This Guide ends with an [`Img`](/reference/img#Img) that loads a photo from a private Amazon S3 bucket with a [presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html). The token is in the query string of the URL, so the browser loads it with a plain `GET` request, and no `blob:` URL is needed.
 
-It builds on [function Sources](/learn/function-sources/#function-sources) and [function identity](/learn/function-sources/#function-identity).
+It builds on [function Sources](/learn/function-sources#function-sources) and [function identity](/learn/function-sources#function-identity).
 
 ## Steps
 
 1. On the server, add an API route that checks the user and returns a signed URL for the photo, for example from `getSignedUrl` in `@aws-sdk/s3-request-presigner`.
-2. Write a [`SourceFunction`](/reference/source/#SourceFunction) that requests the signed URL from the route with the `signal`, and returns it.
+2. Write a [`SourceFunction`](/reference/source#SourceFunction) that requests the signed URL from the route with the `signal`, and returns it.
 3. Keep the function stable with `useCallback`, and pass it to `src`.
 
 ## Result

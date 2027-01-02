@@ -23,7 +23,7 @@ type Equals<A, B> =
 true satisfies Equals<typeof useImage, typeof actual>
 ```
 
-Returns the URL of the first Source in `srcList` that loads, as `src`. The calling component [suspends](/learn/use-image/#suspending-while-the-image-loads) while the Source list loads, and the hook [throws](/learn/use-image/#throwing-on-a-load-failure) an [`ImageLoadError`](/reference/image-load-error/#ImageLoadError) on a Load failure. On the server, the hook throws an error with the message `react-image: images load only in the browser`, so React renders the nearest Suspense fallback and [renders that part again in the browser](/learn/server-rendering/#useimage-on-the-server).
+Returns the URL of the first Source in `srcList` that loads, as `src`. The calling component [suspends](/learn/use-image#suspending-while-the-image-loads) while the Source list loads, and the hook [throws](/learn/use-image#throwing-on-a-load-failure) an [`ImageLoadError`](/reference/image-load-error#ImageLoadError) on a Load failure. On the server, the hook throws an error with the message `react-image: images load only in the browser`, so React renders the nearest Suspense fallback and [renders that part again in the browser](/learn/server-rendering#useimage-on-the-server).
 
 `isLoading` and `error` remain from version 4 and are deprecated. `isLoading` is always `false` and `error` is always `null`, and the first read of each logs a warning in development.
 
@@ -47,8 +47,8 @@ type Equals<A, B> =
 true satisfies Equals<useImageProps, actual>
 ```
 
-| Option        | Default     | Description                                                                                               |
-| ------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
-| `srcList`     | (required)  | A [Source or a Source list](/learn/sources/), tried in order                                              |
-| `decode`      | `true`      | Whether the image is [decoded](/learn/decoding-and-the-cache/#decoding) before the hook returns           |
-| `crossOrigin` | `undefined` | The [CORS mode](/learn/decoding-and-the-cache/#cross-origin-images) of the load, as on an `<img>` element |
+| Option        | Default     | Description                                                                                              |
+| ------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `srcList`     | (required)  | A [Source or a Source list](/learn/sources), tried in order                                              |
+| `decode`      | `true`      | Whether the image is [decoded](/learn/decoding-and-the-cache#decoding) before the hook returns           |
+| `crossOrigin` | `undefined` | The [CORS mode](/learn/decoding-and-the-cache#cross-origin-images) of the load, as on an `<img>` element |

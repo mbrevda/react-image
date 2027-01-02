@@ -6,7 +6,7 @@
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./dist/site",
-    "html_handling": "auto-trailing-slash",
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },
   "observability": {"enabled": true, "logs": {"enabled": true}},

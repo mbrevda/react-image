@@ -3,9 +3,9 @@ title: Report a bug
 description: How to report a bug in react-image, with a playground link and a test case.
 ---
 
-A bug report from the [playground](/playground/) carries a link that reproduces the bug, a browser test, and the versions.
+A bug report from the [playground](/playground) carries a link that reproduces the bug, a browser test, and the versions.
 
-1. Open the [playground](/playground/).
+1. Open the [playground](/playground).
 2. Set the Sources and the options that show the problem.
 3. Click **Report a bug**, which opens a prefilled GitHub issue with the playground link, a test case, and the versions.
 4. Describe what happens and what was expected.

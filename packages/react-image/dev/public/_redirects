@@ -1,0 +1,12 @@
+# Storybook loads its files by relative path, so the test cases stay at /cases/
+# while every other page has no trailing slash.
+/cases /cases/ 301
+/cases/ /cases 200
+
+# For a request with `Accept: text/markdown`, a Cloudflare rule on
+# moshebrevda.com adds `.md` to a path that has no dot and no trailing slash.
+# These lines map the resulting paths that have no file, such as /cases.md, to
+# one that exists.
+/.md /index.md 200
+/cases.md /cases/ 302
+/changelog/version/:version.md /changelog.md 200

@@ -6,7 +6,7 @@ sidebar:
   order: 2
 ---
 
-This quick start ends with a component that renders its own `<img>` element from the URL that [`useImage`](/reference/use-image/#useImage) loads, inside a Suspense boundary and an error boundary.
+This quick start ends with a component that renders its own `<img>` element from the URL that [`useImage`](/reference/use-image#useImage) loads, inside a Suspense boundary and an error boundary.
 
 ## Install
 
@@ -18,9 +18,9 @@ The package needs React 19 or later, and it is available only as an ES module. T
 
 ## Render an image
 
-1. Call [`useImage`](/reference/use-image/#useImage) with a [Source list](/learn/sources/#source-lists) in `srcList`, and render the `src` that it returns.
-2. Put a `<Suspense>` element around the component, for the [loading state](/learn/use-image/#suspending-while-the-image-loads).
-3. Put an error boundary around the component, for the [Load failure](/learn/use-image/#throwing-on-a-load-failure).
+1. Call [`useImage`](/reference/use-image#useImage) with a [Source list](/learn/sources#source-lists) in `srcList`, and render the `src` that it returns.
+2. Put a `<Suspense>` element around the component, for the [loading state](/learn/use-image#suspending-while-the-image-loads).
+3. Put an error boundary around the component, for the [Load failure](/learn/use-image#throwing-on-a-load-failure).
 
 ```tsx
 import {Suspense} from 'react'
